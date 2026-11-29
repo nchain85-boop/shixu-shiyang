@@ -160,5 +160,23 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "i:daikon": {
+  "file": "daikon.jpg",
+  "title": "Daikon",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:chicken-breast": {
+  "file": "chicken-breast.jpg",
+  "title": "Chicken breast",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
