@@ -28,6 +28,7 @@ const budgetOf = (r: Recipe, serves: number) => Math.round(r.ings.reduce((sum, x
 /** Hero: the season's showcase dish, served at a larger crop than the card photos. */
 const HERO_ID = 'hui-yipinguo'
 const HERO_SRC = PHOTOS['r:' + HERO_ID]?.url?.replace(/&w=\d+&h=\d+&fit=crop&crop=entropy/, '&w=760&h=1060&fit=crop&crop=focalpoint&fp-x=.5&fp-y=.6')
+const STORY_SRC = PHOTOS['r:shiitake-chicken']?.url?.replace(/&w=\d+&h=\d+/, '&w=700&h=392')
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** Live countdown to the next term, ticking from the demo clock. */
@@ -399,14 +400,17 @@ export default function J01() {
 
       {/* Editorial story + calendar */}
       <section className="px-gutter pt-6">
-        <button onClick={() => push('J08', {})} className="press flex h-[148px] w-full overflow-hidden rounded-panel bg-night text-left shadow-float">
-          <span className="relative w-[56%] shrink-0">
-            <Dish art={{ ...RECIPE['shiitake-chicken'].art, v: 'bowl' }} bg="night" className="absolute inset-0" />
-          </span>
-          <span className="flex min-w-0 flex-col justify-center gap-1 px-4">
-            <span className="text-micro font-bold tracking-[0.16em] text-sun">{trf("{0} · 3 幕", STORY.category)}</span>
-            <span className="font-serif text-title-2 text-white">{STORY.title}</span>
-            <span className="line-clamp-2 text-caption text-white/70">{tr("外婆说，经过第一场寒潮的萝卜，只剩清甜。")}</span>
+        <button onClick={() => push('J08', {})} className="press relative block h-[196px] w-full overflow-hidden rounded-panel bg-night text-left shadow-float">
+          {STORY_SRC ? <img src={STORY_SRC} alt="" width={700} height={392} decoding="async" draggable={false} className="absolute left-0 top-0 block h-[196px] w-full object-cover" />
+            : <Dish art={{ ...RECIPE['shiitake-chicken'].art, v: 'bowl' }} bg="night" className="absolute inset-0" />}
+          <span aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgb(var(--c-night))_8%,rgb(var(--c-night)/.75)_38%,transparent_72%)]" />
+          <span className="glass-dark absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-black tracking-[0.12em] text-sun">{trf("{0} · 3 幕", STORY.category)}</span>
+          <span className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-4">
+            <span className="min-w-0 flex-1">
+              <span className={cn('block font-serif text-white', isEn() ? 'text-title-3 line-clamp-2' : 'text-title-2')}>{STORY.title}</span>
+              <span className="mt-0.5 block truncate text-caption text-white/75">{tr("外婆说，经过第一场寒潮的萝卜，只剩清甜。")}</span>
+            </span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sun text-night shadow-sun"><ArrowRight className="h-4 w-4" strokeWidth={2.6} /></span>
           </span>
         </button>
         <button onClick={() => push('J04', {})} className="press mt-2.5 flex h-14 w-full items-center gap-3 rounded-card bg-card px-4 shadow-card">
