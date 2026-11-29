@@ -1,0 +1,112 @@
+import * as React from 'react'
+import { Camera, X, CheckCircle2, Share2, Download } from 'lucide-react'
+import { Page, NavBar } from '@/components/shell'
+import { Segmented } from '@/components/ui/segmented'
+import { Textarea } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Switch } from '@/components/ui/switch'
+import { Dish, Art } from '@/art'
+import { useApp } from '@/store/app'
+import { RECIPE, CAT_LABEL } from '@/data/recipes'
+import { TODAY } from '@/data/misc'
+import { ConfirmDialog } from '@/components/ui/dialog'
+
+const CAT_TO_RECORD: Record<string, string> = { stirfry: '家常炒菜', soup: '汤炖', braise: '汤炖', main: '主食', salad: '凉拌', steam: '蒸菜', light: '主食', dessert: '甜品' }
+
+/** R06 烹饪完成与记录 */
+export default function R06({ sessionId }: { sessionId: string }) {
+  const s = useApp((st) => st.sessions.find((x) => x.id === sessionId))
+  const [snap] = React.useState(() => s)
+  const addRecord = useApp((st) => st.addRecord)
+  const endSession = useApp((st) => st.endSession)
+  const pop = useApp((st) => st.pop)
+  const [photo, setPhoto] = React.useState<string | null>(null)
+  const [note, setNote] = React.useState('')
+  const [taste, setTaste] = React.useState<'淡' | '好' | '咸'>('好')
+  const [state, setState] = React.useState<'edit' | 'saving' | 'saved'>('edit')
+  const [poster, setPoster] = React.useState(false)
+  const [leave, setLeave] = React.useState(false)
+  const fileRef = React.useRef<HTMLInputElement>(null)
+  if (!snap) return null
+  const r = RECIPE[snap.recipeId]
+  const minutes = Math.max(1, Math.round(r.steps.reduce((a, b) => a + b.min, 0) * 1.1))
+  const recId = 'R-' + snap.id
+
+  const save = () => {
+    setState('saving')
+    setTimeout(() => {
+      addRecord({ id: recId, date: TODAY, recipeId: r.id, name: r.name, cat: CAT_TO_RECORD[r.cat], minutes, groups: ['蔬菜', '蛋白质类'], tags: [], serves: snap.serves, note, taste: { 淡: '偏淡', 好: '刚好', 咸: '偏咸' }[taste], photo: !!photo, term: '小雪' })
+      endSession(snap.id); setState('saved')
+    }, 700)
+  }
+  if (state === 'saved') return (
+    <Page tabBar={false} bottom={<div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={() => { pop(); useApp.getState().popToRoot('jieqi') }}>回节气</Button>
+      <Button className="flex-[1.4]" onClick={() => { pop(); const st = useApp.getState(); st.switchTab('me'); st.popToRoot('me'); st.push('M05', { id: recId }) }}>查看记录</Button></div>}>
+      <div className="flex flex-col items-center px-gutter text-center" style={{ paddingTop: 'calc(var(--safe-top) + 40px)' }}>
+        <div className="relative"><Dish art={r.art} bg="night" className="h-44 w-44" rounded="rounded-full" /><CheckCircle2 className="absolute -bottom-1 -right-1 h-12 w-12 rounded-full bg-white fill-ok text-white" /></div>
+        <Art name="party-popper" size={40} className="mt-5" />
+        <h1 className="mt-2 font-display text-title-1 text-ink">记录已保存</h1>
+        <p className="mt-1 text-callout text-ink-2">{r.name} · 11 月 28 日 · {minutes} 分钟 · {snap.serves} 人份</p>
+        <p className="mt-1 text-footnote text-ink-3">已计入「我的 · 下厨回顾」近 30 天统计</p>
+        <Button variant="secondary" className="mt-5" onClick={() => setPoster(true)}><Share2 className="h-4 w-4" />生成分享海报</Button>
+      </div>
+      <PosterSheet open={poster} onOpenChange={setPoster} name={r.name} note={note} art={r.art} photo={photo} />
+    </Page>
+  )
+  return (
+    <Page tabBar={false} bottom={<div className="glass rounded-[30px] p-1.5"><Button className="w-full" disabled={state === 'saving'} onClick={save}>{state === 'saving' ? '正在保存…' : '保存记录'}</Button></div>}>
+      <NavBar title="本次完成" onBack={() => setLeave(true)} />
+      <div className="px-gutter">
+        <div className="rounded-panel bg-night p-4 text-white shadow-float">
+          <div className="text-micro font-bold tracking-[0.16em] text-sun">本次完成</div>
+          <div className="mt-1 text-title-2">{r.name}</div>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+            {[[`${snap.serves} 人`, '份量'], [`${minutes} 分钟`, '有效耗时'], [`${r.steps.length}/${r.steps.length}`, '已确认步骤']].map(([v, l]) => <div key={l} className="rounded-inner bg-white/10 py-2.5"><div className="tnum text-headline">{v}</div><div className="text-micro text-white/60">{l}</div></div>)}
+          </div>
+        </div>
+        <h2 className="mt-5 text-headline text-ink">成品照片 <span className="text-caption font-normal text-ink-3">选填</span></h2>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPhoto(URL.createObjectURL(f)) }} />
+        {photo ? (
+          <div className="relative mt-2 h-44 overflow-hidden rounded-panel"><img src={photo} alt="成品照片预览" className="h-full w-full object-cover" />
+            <button aria-label="移除照片" onClick={() => setPhoto(null)} className="glass-chip press absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full"><X className="h-4 w-4" /></button></div>
+        ) : (
+          <button onClick={() => fileRef.current?.click()} className="press mt-2 flex h-32 w-full flex-col items-center justify-center gap-1.5 rounded-panel border-2 border-dashed border-[#D6CFEA] bg-card text-ink-3">
+            <Camera className="h-7 w-7 text-primary" /><span className="text-footnote font-bold">拍照或从相册选择</span>
+          </button>
+        )}
+        <h2 className="mt-5 text-headline text-ink">口味</h2>
+        <Segmented className="mt-2" value={taste} onChange={setTaste} options={[{ value: '淡', label: '偏淡' }, { value: '好', label: '刚好' }, { value: '咸', label: '偏咸' }]} />
+        <h2 className="mt-5 text-headline text-ink">心得</h2>
+        <Textarea className="mt-2" value={note} onChange={(e) => setNote(e.target.value)} maxLength={140} placeholder="下次想改进的地方，比如：番茄再多炒一会儿" aria-describedby="note-count" />
+        <p id="note-count" className="mt-1 text-right text-caption text-ink-3">{note.length}/140</p>
+        <p className="text-caption text-ink-3">分类：{CAT_LABEL[r.cat]} · 保存后才会计入统计</p>
+      </div>
+      <ConfirmDialog open={leave} onOpenChange={setLeave} title="放弃这次记录？" description="未保存的照片和心得会丢失，也不会计入统计。" cancelText="继续编辑" confirmText="放弃" destructive onConfirm={() => { setLeave(false); endSession(snap.id); pop() }} />
+    </Page>
+  )
+}
+
+function PosterSheet({ open, onOpenChange, name, note, art, photo }: { open: boolean; onOpenChange: (o: boolean) => void; name: string; note: string; art: any; photo: string | null }) {
+  const [withNote, setWithNote] = React.useState(true)
+  const [withPhoto, setWithPhoto] = React.useState(!!photo)
+  const canShare = typeof navigator !== 'undefined' && 'share' in navigator
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      {open && (
+        <SheetContent title="分享海报" footer={<div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={() => onOpenChange(false)}><Download className="h-4 w-4" />保存图片</Button>
+          {canShare && <Button className="flex-1" onClick={() => navigator.share?.({ title: name, text: `我在时序食养做了${name}` }).catch(() => {})}><Share2 className="h-4 w-4" />分享</Button>}</div>}>
+          <div className="mx-auto w-[240px] overflow-hidden rounded-panel bg-night text-white shadow-float">
+            {withPhoto && photo ? <img src={photo} alt="" className="h-[200px] w-full object-cover" /> : <Dish art={art} bg="night" className="h-[200px] w-full" />}
+            <div className="p-4"><div className="text-micro font-bold text-sun">小雪 · 11 月 28 日</div><div className="font-serif text-title-2">{name}</div>
+              {withNote && note && <p className="mt-1 text-caption text-white/70">“{note}”</p>}<div className="mt-3 text-micro text-white/50">时序食养 · 跟着节气吃</div></div>
+          </div>
+          <div className="mt-4 rounded-card bg-card px-4 shadow-card">
+            <label className="flex h-[52px] items-center justify-between border-b border-line"><span className="text-callout">显示心得</span><Switch checked={withNote} onCheckedChange={setWithNote} /></label>
+            <label className="flex h-[52px] items-center justify-between"><span className="text-callout">使用我的照片</span><Switch checked={withPhoto} disabled={!photo} onCheckedChange={setWithPhoto} /></label>
+          </div>
+        </SheetContent>
+      )}
+    </Sheet>
+  )
+}

@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #F7F5FB;
+  --card: #FFFFFF;
+  --ink: #17122B;
+  --ink-2: #4A4560;
+  --ink-3: #77728C;
+  --line: #ECE8F4;
+  --safe-top: 54px;      /* status bar + dynamic island inside the device frame */
+  --safe-bottom: 34px;   /* home indicator */
+  --gutter: 20px;
+  color-scheme: light;
+}
+@media (max-width: 380px) { :root { --gutter: 16px; } }
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: #0d0820;
+  color: var(--ink);
+  font-family: theme('fontFamily.sans');
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+.tnum { font-variant-numeric: tabular-nums; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+:focus-visible { outline: 2.5px solid #7657F4; outline-offset: 2px; border-radius: 10px; }
+button { -webkit-user-select: none; user-select: none; }
+
+/* ---------- Pressable: iOS-like press feedback (~160ms) ---------- */
+.press { transition: transform .16s ease, opacity .16s ease, background-color .22s ease, box-shadow .22s ease; }
+.press:active { transform: scale(.97); }
+.press-soft:active { opacity: .7; }
+
+@layer components {
+/* ---------- Liquid Glass ----------
+   Modelled on Apple's Liquid Glass (iOS 26 HIG, Materials): a lensing layer that sits in the
+   navigation plane above content. Ingredients: strong backdrop blur + saturation boost so the
+   content colour flows through, a bright specular rim on the light-facing edge, a soft inner
+   shadow for thickness, an outer shadow that separates the layer, and a moving highlight on
+   the selected item. With "降低透明度" the material falls back to an opaque surface. */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.38) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255,255,255,.95),
+    inset 0 -1px 1px rgba(255,255,255,.35),
+    inset 0 0 0 0.5px rgba(255,255,255,.55),
+    inset 0 -10px 18px -12px rgba(80,52,177,.18),
+    0 10px 34px rgba(30,14,80,.20),
+    0 2px 6px rgba(30,14,80,.10);
+}
+.glass::before {           /* specular rim: brighter on the top-left, fading round the edge */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
+  background: linear-gradient(140deg, rgba(255,255,255,.95), rgba(255,255,255,.15) 38%, rgba(255,255,255,0) 55%, rgba(255,255,255,.45) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.glass::after {            /* soft sheen across the upper half, reads as curvature */
+  content: ''; position: absolute; inset: 1px 1px 50% 1px; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0));
+}
+.glass-dark {
+  position: relative; isolation: isolate;
+  background: linear-gradient(180deg, rgba(40,26,90,.48), rgba(20,12,46,.38));
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: inset 0 1px 0.5px rgba(255,255,255,.35), inset 0 0 0 0.5px rgba(255,255,255,.22), 0 6px 20px rgba(0,0,0,.25);
+}
+.glass-chip {              /* small round glass buttons floating over imagery */
+  position: relative; isolation: isolate;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.30));
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: inset 0 1px 0.5px rgba(255,255,255,.95), inset 0 0 0 0.5px rgba(255,255,255,.6), 0 4px 14px rgba(20,10,60,.18);
+}
+.lens {                    /* the selected-tab capsule: tinted glass droplet */
+  background: radial-gradient(120% 140% at 30% 0%, rgba(255,255,255,.85), rgba(233,226,255,.9) 45%, rgba(214,202,255,.85));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,1), inset 0 -2px 6px rgba(118,87,244,.22), 0 2px 8px rgba(80,52,177,.18);
+}
+
+}
+
+/* Accessibility settings (M07) */
+.reduce-transparency .glass, .reduce-transparency .glass-chip { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.reduce-transparency .glass-dark { background: #21154A; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.reduce-transparency .glass::after { display: none; }
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition-duration: 0s !important; }
+
+/* Device frame (desktop preview) */
+.device {
+  width: 390px; height: 844px; border-radius: 56px; position: relative; overflow: hidden;
+  background: var(--bg);
+  box-shadow: 0 0 0 11px #0b0718, 0 0 0 13px #3a2d63, 0 40px 120px rgba(0,0,0,.55);
+}
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 20px; background: #000; z-index: 80; }
+@media (max-width: 500px) {
+  .device { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+  .island { display: none; }
+  :root { --safe-top: max(env(safe-area-inset-top), 12px); --safe-bottom: max(env(safe-area-inset-bottom), 10px); }
+  .status-bar { display: none !important; }
+}
+
+/* Snow drift on the 小雪 hero */
+.snowfield span { position: absolute; top: -8px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.8); animation: snow linear infinite; }

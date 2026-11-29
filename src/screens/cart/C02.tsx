@@ -1,0 +1,167 @@
+import * as React from 'react'
+import { Search, ArrowRight, Info } from 'lucide-react'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Art } from '@/art'
+import { useApp } from '@/store/app'
+import { RECIPE } from '@/data/recipes'
+import { INGREDIENTS } from '@/data/ingredients'
+import { scaleQty, cartUnitFor, keyOf, lineNeed, lineQty, fmtQty, stepFor, linePrice } from '@/lib/cart'
+import { cn, yuan } from '@/lib/utils'
+
+interface Draft { ing: string; unit: string; need: number; qty: string; on: boolean; units: string[] }
+
+/** C02 添加或调整采购 — one sheet for recipe gaps, a single ingredient, manual add, and editing a line. */
+export function CartSheet() {
+  const sheet = useApp((s) => s.sheet)
+  const open = sheet?.name === 'c02'
+  const p = open ? sheet.params : null
+  const cart = useApp((s) => s.cart)
+  const upsert = useApp((s) => s.upsertSources)
+  const setPlan = useApp((s) => s.setPlan)
+  const openSheet = useApp((s) => s.openSheet)
+  const showToast = useApp((s) => s.showToast)
+  const [rows, setRows] = React.useState<Draft[]>([])
+  const [q, setQ] = React.useState('')
+  const [busy, setBusy] = React.useState(false)
+
+  React.useEffect(() => {
+    if (!p) return
+    setQ(''); setBusy(false)
+    if (p.mode === 'recipe' && p.recipeId) {
+      const r = RECIPE[p.recipeId]
+      const serves = p.serves ?? r.serves
+      setRows(r.ings.map((x) => {
+        const scaled = scaleQty(x.q, r.serves, serves, x.u)
+        const cu = cartUnitFor(x.id, scaled, x.u)
+        const line = cart.find((l) => l.key === keyOf(x.id, cu.unit))
+        const pre = p.preselect ? p.preselect.includes(x.id) : !x.season && !(line?.done)
+        return { ing: x.id, unit: cu.unit, need: cu.qty, qty: String(cu.qty), on: pre, units: [cu.unit] }
+      }))
+    } else if (p.mode === 'ingredient' && p.ing) {
+      const i = INGREDIENTS[p.ing]
+      const u = i.unit === 'g' ? 'g' : i.unit
+      setRows([{ ing: p.ing, unit: u, need: u === 'g' ? 500 : 1, qty: u === 'g' ? '500' : '1', on: true, units: u === 'g' ? ['g', '个'] : [u] }])
+    } else if (p.mode === 'edit' && p.lineKey) {
+      const l = cart.find((x) => x.key === p.lineKey)
+      if (l) setRows([{ ing: l.ing, unit: l.unit, need: lineNeed(l), qty: String(lineQty(l)), on: true, units: [l.unit] }])
+    } else setRows([])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, p?.mode, p?.recipeId, p?.ing, p?.lineKey, p?.serves])
+
+  if (!open || !p) return <Sheet open={false} />
+  const r = p.recipeId ? RECIPE[p.recipeId] : null
+  const set = (i: number, patch: Partial<Draft>) => setRows((rs) => rs.map((x, k) => (k === i ? { ...x, ...patch } : x)))
+  const chosen = rows.filter((x) => x.on)
+  const invalid = chosen.some((x) => !(+x.qty > 0))
+  const close = () => openSheet(null)
+  const preview = (x: Draft) => {
+    const line = cart.find((l) => l.key === keyOf(x.ing, x.unit))
+    const sameIngOtherUnit = cart.find((l) => l.ing === x.ing && l.unit !== x.unit)
+    const mine = line?.sources.find((s) => s.recipeId === (r?.id ?? null))
+    const before = line ? lineNeed(line) : 0
+    const after = r ? before - (mine?.qty ?? 0) + +x.qty : before + +x.qty
+    return { line, mine, before, after, sameIngOtherUnit }
+  }
+  const submit = () => {
+    if (invalid || !chosen.length) return
+    setBusy(true)
+    setTimeout(() => {
+      if (p.mode === 'edit' && p.lineKey) {
+        const v = +chosen[0].qty
+        setPlan(p.lineKey, v === chosen[0].need ? null : v)
+        showToast({ msg: '已更新计划采购量' })
+      } else {
+        upsert(chosen.map((x) => ({ ing: x.ing, unit: x.unit, qty: +x.qty, recipeId: r?.id ?? null, serves: p.serves ?? r?.serves ?? 2 })))
+        showToast({ msg: `已加入 ${chosen.length} 项${r ? ` · ${r.name}` : ''}`, action: { label: '查看清单', run: () => useApp.getState().switchTab('cart') } })
+      }
+      setBusy(false); close()
+    }, 400)
+  }
+  const pool = Object.values(INGREDIENTS).filter((i) => q && (i.name.includes(q) || i.alias?.includes(q))).slice(0, 8)
+  const title = p.mode === 'recipe' ? '加入缺料' : p.mode === 'edit' ? '调整采购量' : p.mode === 'ingredient' ? '加入购物车' : '手动添加'
+
+  return (
+    <Sheet open onOpenChange={(o) => !o && close()}>
+      <SheetContent title={title} height={p.mode === 'recipe' || p.mode === 'manual' ? 'large' : 'auto'}
+        description={r ? `${r.name} · ${p.serves ?? r.serves} 人份 · 勾选家里没有的食材` : p.mode === 'edit' ? '修改计划量不会改动食谱需求' : '数量以可换算单位合并到清单'}
+        footer={
+          <Button className="w-full" disabled={invalid || !chosen.length || busy} onClick={submit}>
+            {busy ? '正在保存…' : p.mode === 'edit' ? '保存修改' : `加入 ${chosen.length} 项`}
+          </Button>
+        }>
+        {p.mode === 'manual' && (
+          <div className="mb-3">
+            <div className="relative">
+              <Search className="absolute left-3.5 top-3.5 h-5 w-5 text-ink-3" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜食材名或别名，如 西红柿" aria-label="搜索食材"
+                className="h-12 w-full rounded-input border border-line bg-card pl-11 pr-3 text-callout outline-none focus:border-violet focus:ring-4 focus:ring-violet/15" />
+            </div>
+            {q && (
+              <div className="mt-2 rounded-card bg-card px-3 shadow-card">
+                {pool.map((i) => (
+                  <button key={i.id} onClick={() => { setRows((rs) => [...rs.filter((x) => x.ing !== i.id), { ing: i.id, unit: i.unit === 'g' ? 'g' : i.unit, need: i.unit === 'g' ? 500 : 1, qty: i.unit === 'g' ? '500' : '1', on: true, units: [i.unit] }]); setQ('') }}
+                    className="press-soft flex h-[52px] w-full items-center gap-3 border-b border-line text-left last:border-0">
+                    <Art name={i.art} size={28} /><span className="flex-1 text-callout text-ink">{i.name}{i.alias && <span className="ml-1 text-caption text-ink-3">{i.alias}</span>}</span><span className="text-caption text-primary">添加</span>
+                  </button>
+                ))}
+                {!pool.length && <p className="py-4 text-center text-footnote text-ink-3">食材库里没有「{q}」</p>}
+              </div>
+            )}
+            {!rows.length && !q && <p className="mt-3 text-center text-footnote text-ink-3">常用：<button className="font-bold text-primary" onClick={() => setQ('白萝卜')}>白萝卜</button> · <button className="font-bold text-primary" onClick={() => setQ('葱')}>小葱</button> · <button className="font-bold text-primary" onClick={() => setQ('橘')}>橘子</button></p>}
+          </div>
+        )}
+        <div className="space-y-2.5">
+          {rows.map((x, i) => {
+            const ing = INGREDIENTS[x.ing]
+            const pv = preview(x)
+            const bad = x.on && !(+x.qty > 0)
+            return (
+              <div key={x.ing + x.unit} className={cn('rounded-card bg-card p-3 shadow-card transition-opacity', !x.on && 'opacity-60')}>
+                <div className="flex items-center gap-1">
+                  {p.mode !== 'edit' && <Checkbox checked={x.on} onCheckedChange={(v) => set(i, { on: !!v })} aria-label={`选择${ing.name}`} className="-ml-2" />}
+                  <span className="grid h-11 w-11 place-items-center rounded-thumb bg-violet-mist"><Art name={ing.art} size={30} /></span>
+                  <span className="ml-2 min-w-0 flex-1">
+                    <span className="block text-callout font-bold text-ink">{ing.name}</span>
+                    <span className="block text-caption text-ink-3">{r ? `本菜需要 ${fmtQty(x.need, x.unit)}` : p.mode === 'edit' ? `需求合计 ${fmtQty(x.need, x.unit)}` : '手动添加'}</span>
+                  </span>
+                  <span className="tnum text-footnote font-bold text-primary">{yuan(linePrice(x.ing, +x.qty || 0, x.unit))}</span>
+                </div>
+                {x.on && (
+                  <>
+                    <div className="mt-2 flex items-center gap-2 pl-1">
+                      <div className="flex h-10 items-center rounded-full bg-[#EEEAF6] p-1">
+                        <button aria-label="减少" onClick={() => set(i, { qty: String(Math.max(0, (+x.qty || 0) - stepFor(x.unit))) })} className="press grid h-8 w-8 place-items-center rounded-full bg-card text-primary shadow-sm">−</button>
+                        <input inputMode="decimal" value={x.qty} onChange={(e) => set(i, { qty: e.target.value.replace(/[^\d.]/g, '') })} aria-label={`${ing.name}采购量`} aria-invalid={bad}
+                          className="tnum w-14 bg-transparent text-center text-callout font-bold text-ink outline-none" />
+                        <button aria-label="增加" onClick={() => set(i, { qty: String((+x.qty || 0) + stepFor(x.unit)) })} className="press grid h-8 w-8 place-items-center rounded-full bg-card text-primary shadow-sm">+</button>
+                      </div>
+                      <select value={x.unit} onChange={(e) => set(i, { unit: e.target.value })} aria-label="单位" className="h-10 rounded-full border border-line bg-card px-3 text-footnote font-bold text-ink">
+                        {x.units.map((u) => <option key={u}>{u}</option>)}
+                      </select>
+                    </div>
+                    {bad && <p role="alert" className="mt-1.5 pl-1 text-caption font-bold text-bad">请输入大于 0 的数量</p>}
+                    {!bad && pv.line && p.mode !== 'edit' && (
+                      <p className="mt-2 flex flex-wrap items-center gap-1 rounded-thumb bg-violet-mist px-2.5 py-1.5 text-caption text-ink-2">
+                        {r && pv.mine && <>本菜 {fmtQty(pv.mine.qty, x.unit)}<ArrowRight className="h-3 w-3" /><b className="text-primary">{fmtQty(+x.qty, x.unit)}</b> · </>}
+                        全清单 {fmtQty(pv.before, x.unit)}<ArrowRight className="h-3 w-3" /><b className="text-primary">{fmtQty(pv.after, x.unit)}</b>
+                        {pv.line.sources.filter((s) => s.recipeId !== (r?.id ?? null)).map((s) => <span key={s.recipeId ?? 'm'}> · {s.recipeId ? RECIPE[s.recipeId].name : '手动'}保持 {fmtQty(s.qty, x.unit)}</span>)}
+                        {pv.line.done && pv.after > pv.before && <span className="w-full font-bold text-[#8A6100]">已备齐的量不够，将移回待买</span>}
+                      </p>
+                    )}
+                    {!pv.line && pv.sameIngOtherUnit && (
+                      <p className="mt-2 flex items-start gap-1.5 rounded-thumb bg-sun-soft px-2.5 py-1.5 text-caption text-[#6B4C00]">
+                        <Info className="mt-px h-3.5 w-3.5 shrink-0" />清单里已有 {fmtQty(lineNeed(pv.sameIngOtherUnit), pv.sameIngOtherUnit.unit)}，「{x.unit}」与「{pv.sameIngOtherUnit.unit}」无法换算，将分为两条
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}

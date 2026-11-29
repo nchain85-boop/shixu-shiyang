@@ -1,0 +1,152 @@
+import * as React from 'react'
+import { ChevronLeft, Search, X, Clock, TrendingUp, ChevronRight, SlidersHorizontal } from 'lucide-react'
+import { Page, RecipeRow, Empty, SupplyBadge } from '@/components/shell'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ConfirmDialog } from '@/components/ui/dialog'
+import { Art } from '@/art'
+import { useApp } from '@/store/app'
+import { RECIPES } from '@/data/recipes'
+import { INGREDIENTS } from '@/data/ingredients'
+import { TERMS } from '@/data/terms'
+import { termsOfYear, fmtMD } from '@/lib/solar'
+
+type Kind = 'all' | 'recipe' | 'ing' | 'term'
+
+/** J02 全局搜索 */
+export default function J02({ q: initial = '', from }: { q?: string; from?: 'recipes' }) {
+  const pop = useApp((s) => s.pop)
+  const push = useApp((s) => s.push)
+  const history = useApp((s) => s.searchHistory)
+  const setHistory = useApp((s) => s.setSearchHistory)
+  const [text, setText] = React.useState(initial)
+  const [q, setQ] = React.useState(initial)
+  const [kind, setKind] = React.useState<Kind>(from === 'recipes' ? 'recipe' : 'all')
+  const [confirm, setConfirm] = React.useState(false)
+  const composing = React.useRef(false)
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  React.useEffect(() => { if (!initial) setTimeout(() => inputRef.current?.focus(), 350) }, [initial])
+  React.useEffect(() => { if (initial) setHistory([initial, ...history.filter((h) => h !== initial)].slice(0, 8)) /* eslint-disable-next-line */ }, [])
+
+  const submit = (w: string) => {
+    const v = w.trim(); if (!v) return
+    setText(v); setQ(v); inputRef.current?.blur()
+    setHistory([v, ...history.filter((h) => h !== v)].slice(0, 8))
+  }
+  const res = React.useMemo(() => {
+    if (!q) return { recipes: [], ings: [], terms: [] }
+    const recipes = RECIPES.map((r) => {
+      const hitIng = r.ings.map((x) => INGREDIENTS[x.id]).find((i) => i.name.includes(q) || i.alias?.includes(q))
+      const field = r.name.includes(q) ? null : hitIng ? `含${hitIng.name}` : r.desc.includes(q) ? '简介提到' : undefined
+      return field === undefined ? null : { id: r.id, field }
+    }).filter(Boolean) as { id: string; field: string | null }[]
+    const ings = Object.values(INGREDIENTS).filter((i) => i.name.includes(q) || i.alias?.includes(q))
+    const year = termsOfYear(2026)
+    const terms = year.filter((t) => TERMS[t.id].name.includes(q) || TERMS[t.id].foods.some((f) => INGREDIENTS[f]?.name.includes(q)))
+    return { recipes, ings, terms }
+  }, [q])
+  const count = { all: res.recipes.length + res.ings.length + res.terms.length, recipe: res.recipes.length, ing: res.ings.length, term: res.terms.length }
+
+  return (
+    <Page tabBar={false}>
+      <div className="sticky top-0 z-30 bg-bg/90 pb-2 backdrop-blur-xl" style={{ paddingTop: 'var(--safe-top)' }}>
+        <div className="flex items-center gap-1 px-3 pt-1">
+          <button onClick={pop} aria-label="返回" className="press grid h-11 w-11 place-items-center"><ChevronLeft className="h-6 w-6 text-ink" strokeWidth={2.4} /></button>
+          <form className="relative flex-1" onSubmit={(e) => { e.preventDefault(); if (!composing.current) submit(text) }}>
+            <Search className="absolute left-3.5 top-3.5 h-5 w-5 text-ink-3" />
+            <input ref={inputRef} value={text} enterKeyHint="search" type="search" aria-label="搜索食谱、食材或节气" placeholder="搜食谱、食材或节气"
+              onCompositionStart={() => (composing.current = true)} onCompositionEnd={() => (composing.current = false)}
+              onChange={(e) => { setText(e.target.value); if (!e.target.value) setQ('') }}
+              className="h-12 w-full rounded-input border border-transparent bg-card pl-11 pr-11 text-callout shadow-card outline-none focus:border-violet focus:ring-4 focus:ring-violet/15 [&::-webkit-search-cancel-button]:hidden" />
+            {text && <button type="button" aria-label="清除" onClick={() => { setText(''); setQ(''); inputRef.current?.focus() }} className="absolute right-0.5 top-0.5 grid h-11 w-11 place-items-center"><span className="grid h-5 w-5 place-items-center rounded-full bg-ink-3/40"><X className="h-3 w-3 text-white" strokeWidth={3} /></span></button>}
+          </form>
+          <button onClick={() => submit(text)} className="press-soft h-11 px-2 text-callout font-bold text-primary">搜索</button>
+        </div>
+        {q && (
+          <Tabs value={kind} onValueChange={(v) => setKind(v as Kind)} className="px-gutter pt-2">
+            <TabsList className="w-full">
+              {([['all', '全部'], ['recipe', '食谱'], ['ing', '食材'], ['term', '节气']] as const).map(([k, l]) => <TabsTrigger key={k} value={k}>{l} <span className="tnum text-micro opacity-70">{count[k]}</span></TabsTrigger>)}
+            </TabsList>
+          </Tabs>
+        )}
+      </div>
+
+      {!q && (
+        <div className="px-gutter pt-2">
+          {!!history.length && (
+            <>
+              <div className="flex items-center justify-between"><h2 className="text-headline text-ink">最近搜索</h2><button onClick={() => setConfirm(true)} className="press-soft h-11 text-footnote font-medium text-ink-3">清空历史</button></div>
+              <div className="divide-y divide-line rounded-card bg-card px-4 shadow-card">
+                {history.map((h) => (
+                  <div key={h} className="flex h-[52px] items-center gap-3">
+                    <button onClick={() => submit(h)} className="press-soft flex flex-1 items-center gap-3 text-left text-callout text-ink"><Clock className="h-4 w-4 text-ink-3" />{h}</button>
+                    <button aria-label={`删除 ${h}`} onClick={() => setHistory(history.filter((x) => x !== h))} className="press-soft grid h-11 w-11 place-items-center"><X className="h-4 w-4 text-ink-3" /></button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+          <h2 className="mt-6 text-headline text-ink">小雪时令</h2>
+          <div className="mt-2 divide-y divide-line rounded-card bg-card px-4 shadow-card">
+            {[['白萝卜', 'x:daikon', '食材'], ['冬笋', 'x:bamboo', '食材'], ['腌笃鲜', 'pot-of-food', '食谱'], ['小雪', 'snowflake', '节气']].map(([w, a, k]) => (
+              <button key={w} onClick={() => submit(w)} className="press-soft flex h-[52px] w-full items-center gap-3 text-left"><Art name={a} size={24} /><span className="flex-1 text-callout text-ink">{w}</span><span className="text-caption text-ink-3">{k}</span></button>
+            ))}
+          </div>
+          <h2 className="mt-6 text-headline text-ink">快手做饭</h2>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {['番茄', '鸡蛋', '豆腐', '面', '汤'].map((w) => <button key={w} onClick={() => submit(w)} className="press flex h-9 items-center gap-1 rounded-full bg-card px-3.5 text-footnote font-medium text-ink-2 shadow-card"><TrendingUp className="h-3.5 w-3.5 text-primary" />{w}</button>)}
+          </div>
+        </div>
+      )}
+
+      {q && count[kind] === 0 && (
+        <Empty art="magnifying-glass-tilted-left" title={`没有找到「${q}」`} text="试试更短的关键词，或换成食材名称">
+          <button className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary" onClick={() => { setText(''); setQ(''); inputRef.current?.focus() }}>修改关键词</button>
+          {kind !== 'all' && <button className="press h-10 rounded-full border border-line bg-card px-4 text-footnote font-bold text-ink-2" onClick={() => setKind('all')}>清除筛选</button>}
+        </Empty>
+      )}
+      {q && count[kind] > 0 && (
+        <div className="space-y-5 px-gutter pt-2">
+          {(kind === 'all' || kind === 'recipe') && !!res.recipes.length && (
+            <section>
+              <div className="flex items-center justify-between"><h2 className="text-headline text-ink">食谱 · {res.recipes.length}</h2>
+                <button onClick={() => push('R01', { q, title: `“${q}”的食谱` })} className="press-soft flex h-11 items-center gap-1 text-footnote font-bold text-primary"><SlidersHorizontal className="h-4 w-4" />在食谱中筛选</button></div>
+              <div className="divide-y divide-line rounded-card bg-card px-3 shadow-card">
+                {res.recipes.slice(0, kind === 'all' ? 3 : 50).map((r) => <RecipeRow key={r.id} id={r.id} highlight={r.field && <span className="rounded bg-sun-soft px-1 font-bold text-[#7A5600]">{r.field}</span>} />)}
+              </div>
+            </section>
+          )}
+          {(kind === 'all' || kind === 'ing') && !!res.ings.length && (
+            <section>
+              <h2 className="pb-2 text-headline text-ink">食材 · {res.ings.length}</h2>
+              <div className="divide-y divide-line rounded-card bg-card px-3 shadow-card">
+                {res.ings.map((i) => (
+                  <button key={i.id} onClick={() => push('J07', { id: i.id, from: 'explore' })} className="press-soft flex min-h-[64px] w-full items-center gap-3 py-2 text-left">
+                    <span className="grid h-12 w-12 place-items-center rounded-thumb bg-violet-mist"><Art name={i.art} size={32} /></span>
+                    <span className="flex-1"><span className="block text-callout font-bold text-ink">{i.name}{i.alias && <span className="ml-1.5 text-caption font-normal text-ink-3">又名{i.alias}</span>}</span>
+                      <span className="mt-0.5 block text-caption text-ink-3">{i.origin ?? '产地待核实'}</span></span>
+                    <SupplyBadge s={i.supply} /><ChevronRight className="h-4 w-4 text-ink-3" />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          {(kind === 'all' || kind === 'term') && !!res.terms.length && (
+            <section>
+              <h2 className="pb-2 text-headline text-ink">节气 · {res.terms.length}</h2>
+              <div className="divide-y divide-line rounded-card bg-card px-3 shadow-card">
+                {res.terms.map((t) => (
+                  <button key={t.id} onClick={() => push('J05', { id: t.id })} className="press-soft flex min-h-[60px] w-full items-center gap-3 py-2 text-left">
+                    <span className="grid h-11 w-11 place-items-center rounded-full bg-night"><Art name={TERMS[t.id].icon} size={26} /></span>
+                    <span className="flex-1"><span className="block font-serif text-callout font-bold text-ink">{TERMS[t.id].name}</span><span className="block text-caption text-ink-3">{fmtMD(t.start)} · {TERMS[t.id].hint}</span></span>
+                    <ChevronRight className="h-4 w-4 text-ink-3" />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+      <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="清空搜索历史？" description={`将删除 ${history.length} 条最近搜索，热门词不受影响。`} confirmText="清空" destructive onConfirm={() => { setHistory([]); setConfirm(false) }} />
+    </Page>
+  )
+}

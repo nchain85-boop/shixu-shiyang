@@ -1,0 +1,192 @@
+import * as React from 'react'
+import { Search, SlidersHorizontal, X, RotateCcw, ChevronRight } from 'lucide-react'
+import { Page, LargeTitle, NavBar, RecipeRow, RecipeCard, Chip, Empty, SectionHeader } from '@/components/shell'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Switch } from '@/components/ui/switch'
+import { Button } from '@/components/ui/button'
+import { Art, Dish } from '@/art'
+import { useApp, type Prefs } from '@/store/app'
+import { RECIPES, CATS, CUISINES, CAT_LABEL, CUISINE_LABEL, totalTime, DIFF, type Cat, type Cuisine, type Recipe } from '@/data/recipes'
+import { INGREDIENTS } from '@/data/ingredients'
+import { TERMS } from '@/data/terms'
+import type { TermId } from '@/lib/solar'
+import { cn } from '@/lib/utils'
+
+export interface Filters { q?: string; cat?: Cat | 'quick'; cats?: Cat[]; cuisine?: Cuisine; maxTime?: number; diffs: number[]; tools: string[]; term?: TermId; ing?: string; fitMe: boolean }
+const EMPTY: Filters = { diffs: [], tools: [], fitMe: true }
+const TOOLS = ['炒锅', '汤锅', '蒸锅', '砂锅', '平底锅', '电饭锅']
+
+export function applyFilters(f: Filters, prefs: Prefs, ignoreFit = false): Recipe[] {
+  let list = RECIPES.filter((r) => {
+    if (prefs.allergyMode === 'list' && r.allergens.some((a) => prefs.allergies.includes(a))) return false // hard rule
+    if (f.q && !(r.name.includes(f.q) || r.desc.includes(f.q) || r.ings.some((x) => INGREDIENTS[x.id].name.includes(f.q!)))) return false
+    if (f.cat === 'quick' && totalTime(r) > 20) return false
+    if (f.cat && f.cat !== 'quick' && r.cat !== f.cat) return false
+    if (f.cats && !f.cats.includes(r.cat)) return false
+    if (f.cuisine && r.cuisine !== f.cuisine) return false
+    if (f.maxTime && totalTime(r) > f.maxTime) return false
+    if (f.diffs.length && !f.diffs.includes(r.diff)) return false
+    if (f.tools.length && !r.tools.some((t) => f.tools.includes(t))) return false
+    if (f.term && !r.terms.includes(f.term)) return false
+    if (f.ing && !r.ings.some((x) => x.id === f.ing)) return false
+    return true
+  })
+  if (f.fitMe && !ignoreFit) list = [...list].sort((a, b) => score(b, prefs) - score(a, prefs))
+  return list
+}
+const score = (r: Recipe, p: Prefs) => (p.cuisines.includes(r.cuisine) ? 2 : 0) + (r.tools.some((t) => p.tools.includes(t)) ? 1 : 0) + (r.terms.includes('xiaoxue') ? 1.5 : 0) + r.rating / 10
+
+export const filterLabels = (f: Filters) => {
+  const out: { k: keyof Filters | 'diff' | 'tool'; v?: any; label: string }[] = []
+  if (f.maxTime) out.push({ k: 'maxTime', label: `≤${f.maxTime} 分钟` })
+  if (f.cats) out.push({ k: 'cats', label: f.cats.map((c) => CAT_LABEL[c]).join('/') })
+  if (f.term) out.push({ k: 'term', label: TERMS[f.term].name })
+  if (f.ing) out.push({ k: 'ing', label: `含${INGREDIENTS[f.ing].name}` })
+  if (f.cuisine) out.push({ k: 'cuisine', label: CUISINE_LABEL[f.cuisine] })
+  f.diffs.forEach((d) => out.push({ k: 'diff', v: d, label: DIFF[d] }))
+  f.tools.forEach((t) => out.push({ k: 'tool', v: t, label: t }))
+  return out
+}
+
+/** R01 食谱列表 — compare quickly; categories & regional cuisines for browsing. */
+export default function R01({ title, ...init }: Partial<Filters> & { title?: string }) {
+  const push = useApp((s) => s.push)
+  const prefs = useApp((s) => s.prefs)
+  const records = useApp((s) => s.records)
+  const [f, setF] = React.useState<Filters>({ ...EMPTY, ...init })
+  const [sheet, setSheet] = React.useState(false)
+  const scrollRef = React.useRef<HTMLDivElement>(null)
+  const list = React.useMemo(() => applyFilters(f, prefs), [f, prefs])
+  const labels = filterLabels(f)
+  const browsing = !title && !f.q && !f.cat && !f.cuisine && labels.length === 0
+  const update = (p: Partial<Filters>) => { setF((x) => ({ ...x, ...p })); scrollRef.current?.scrollTo({ top: 0 }) }
+  const remove = (l: ReturnType<typeof filterLabels>[number]) =>
+    update(l.k === 'diff' ? { diffs: f.diffs.filter((d) => d !== l.v) } : l.k === 'tool' ? { tools: f.tools.filter((t) => t !== l.v) } : { [l.k]: undefined } as any)
+  const lastCooked = records.find((r) => list.some((x) => x.id === r.recipeId))
+
+  return (
+    <Page innerRef={scrollRef}>
+      {title ? <NavBar title={title} subtitle={`找到 ${list.length} 道`} right={<FilterBtn n={labels.length} onClick={() => setSheet(true)} />} />
+        : <LargeTitle title="食谱" sub={`${RECIPES.length} 道 · 按${TERMS.xiaoxue.name}与你的偏好排序`} right={<FilterBtn n={labels.length} onClick={() => setSheet(true)} />} />}
+      <div className="px-gutter">
+        <button onClick={() => push('J02', { from: 'recipes', q: f.q })} className="press flex h-12 w-full items-center gap-2.5 rounded-input bg-card px-4 text-left shadow-card">
+          <Search className="h-5 w-5 text-ink-3" /><span className={cn('flex-1 truncate text-callout', f.q ? 'font-bold text-ink' : 'text-ink-3')}>{f.q || '搜菜名或食材'}</span>
+          {f.q && <span role="button" aria-label="清除关键词" onClick={(e) => { e.stopPropagation(); update({ q: undefined }) }} className="grid h-8 w-8 place-items-center"><X className="h-4 w-4 text-ink-3" /></span>}
+        </button>
+      </div>
+      <div className="no-scrollbar flex gap-2 overflow-x-auto px-gutter pb-1 pt-3" role="tablist" aria-label="分类">
+        {[{ id: undefined, label: '全部', art: 'fork-and-knife-with-plate' }, { id: 'quick', label: '快手', art: 'stopwatch' }, ...CATS].map((c) => {
+          const on = f.cat === c.id
+          return (
+            <button key={c.label} role="tab" aria-selected={on} onClick={() => update({ cat: c.id as any })}
+              className={cn('press flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-1.5 pr-3.5 text-footnote transition-all duration-300', on ? 'bg-primary font-bold text-white shadow-cta' : 'bg-card font-medium text-ink-2 shadow-card')}>
+              <span className={cn('grid h-7 w-7 place-items-center rounded-full', on ? 'bg-white/20' : 'bg-violet-mist')}><Art name={c.art} size={20} /></span>{c.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {browsing ? (
+        <>
+          <section className="pt-5">
+            <SectionHeader title="按菜系" sub="八大菜系与西餐 · 点开看该菜系全部" />
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-gutter pb-1">
+              {CUISINES.map((c) => {
+                const n = RECIPES.filter((r) => r.cuisine === c.id).length
+                return (
+                  <button key={c.id} onClick={() => push('R01', { cuisine: c.id, title: c.label })} className={cn('press relative flex h-[112px] w-[104px] shrink-0 flex-col justify-end overflow-hidden rounded-card p-2.5 text-left shadow-card', prefs.cuisines.includes(c.id) ? 'bg-night' : 'bg-card')}>
+                    <Art name={c.art} size={46} className="absolute right-1.5 top-2 drop-shadow-lg" />
+                    <span className={cn('text-headline', prefs.cuisines.includes(c.id) ? 'text-sun' : 'text-ink')}>{c.label}</span>
+                    <span className={cn('text-micro', prefs.cuisines.includes(c.id) ? 'text-white/70' : 'text-ink-3')}>{c.sub} · {n} 道</span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+          {lastCooked && (
+            <div className="px-gutter pt-4">
+              <button onClick={() => push('R02', { id: lastCooked.recipeId })} className="press flex h-[60px] w-full items-center gap-3 rounded-card bg-sun-soft px-3">
+                <Art name="alarm-clock" size={28} /><span className="flex-1 text-left"><span className="block text-callout font-bold text-ink">最近做过 · {lastCooked.name}</span><span className="text-caption text-[#6B4C00]">11 月 28 日 · {lastCooked.minutes} 分钟 · 再做一次</span></span><ChevronRight className="h-4 w-4 text-ink-3" />
+              </button>
+            </div>
+          )}
+          {CATS.map((c) => {
+            const rs = applyFilters({ ...EMPTY, cat: c.id }, prefs)
+            return (
+              <section key={c.id} className="pt-6">
+                <SectionHeader title={c.label} sub={`${rs.length} 道`} action="看全部" onAction={() => update({ cat: c.id })} />
+                <div className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto px-gutter pb-2 scroll-px-gutter">{rs.slice(0, 6).map((r) => <RecipeCard key={r.id} id={r.id} width={152} />)}</div>
+              </section>
+            )
+          })}
+        </>
+      ) : (
+        <div className="px-gutter pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {labels.map((l) => <Chip key={l.label} active onRemove={() => remove(l)}>{l.label}</Chip>)}
+            <span className="ml-auto text-footnote font-bold text-ink-2" aria-live="polite">找到 {list.length} 道</span>
+          </div>
+          {list.length ? (
+            <div className="mt-3 divide-y divide-line rounded-card bg-card px-3 shadow-card">
+              {list.map((r) => {
+                const rec = records.find((x) => x.recipeId === r.id)
+                return <RecipeRow key={r.id} id={r.id} highlight={rec ? <span className="font-bold text-primary">做过 · {+rec.date.slice(5, 7)} 月 {+rec.date.slice(8)} 日 · 再做一次</span> : r.reason ? <span className="font-bold text-ok">{r.reason}</span> : <span className="text-ink-3">{CUISINE_LABEL[r.cuisine]} · {CAT_LABEL[r.cat]} · ★ {r.rating}</span>} />
+              })}
+            </div>
+          ) : (
+            <Empty art="cooking" title="当前没有符合条件的菜" text={prefs.allergyMode === 'list' && prefs.allergies.length ? `已持续排除含 ${prefs.allergies.join('、')} 的菜` : '试试放宽耗时或去掉一个条件'}>
+              <button onClick={() => update({ ...EMPTY, q: f.q })} className="press flex h-10 items-center gap-1 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary"><RotateCcw className="h-4 w-4" />清除一般条件</button>
+              {f.q && <button onClick={() => push('J02', { from: 'recipes', q: f.q })} className="press h-10 rounded-full border border-line bg-card px-4 text-footnote font-bold text-ink-2">修改关键词</button>}
+            </Empty>
+          )}
+        </div>
+      )}
+      <FilterSheet open={sheet} onOpenChange={setSheet} value={f} onApply={(v) => { update(v); setSheet(false) }} />
+    </Page>
+  )
+}
+
+function FilterBtn({ n, onClick }: { n: number; onClick: () => void }) {
+  return (
+    <button onClick={onClick} aria-label={`筛选，已应用 ${n} 个条件`} className="press relative grid h-11 w-11 place-items-center rounded-[16px] bg-card shadow-card">
+      <SlidersHorizontal className="h-5 w-5 text-ink" />
+      {n > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-micro font-black text-white ring-2 ring-bg">{n}</span>}
+    </button>
+  )
+}
+
+/** R01a 食谱筛选 — edits a draft; only 「查看 N 道」 writes the list. */
+function FilterSheet({ open, onOpenChange, value, onApply }: { open: boolean; onOpenChange: (o: boolean) => void; value: Filters; onApply: (f: Filters) => void }) {
+  const prefs = useApp((s) => s.prefs)
+  const [d, setD] = React.useState(value)
+  React.useEffect(() => { if (open) setD(value) }, [open, value])
+  const n = applyFilters(d, prefs, true).length
+  const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v])
+  const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (<div className="pt-4"><div className="pb-2 text-footnote font-bold text-ink-2">{title}</div><div className="flex flex-wrap gap-2">{children}</div></div>)
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      {open && (
+        <SheetContent title="筛选食谱" height="large"
+          footer={<div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={() => setD({ ...EMPTY, q: d.q })}>重置</Button><Button className="flex-[2]" onClick={() => onApply(d)}>查看 {n} 道</Button></div>}>
+          <Group title="耗时">
+            {[undefined, 15, 20, 30, 60].map((t) => <Chip key={t ?? 0} active={d.maxTime === t} onClick={() => setD({ ...d, maxTime: t })}>{t ? `${t} 分钟内` : '不限'}</Chip>)}
+          </Group>
+          <Group title="难度（可多选）">{[1, 2, 3].map((x) => <Chip key={x} active={d.diffs.includes(x)} onClick={() => setD({ ...d, diffs: toggle(d.diffs, x) })}>{DIFF[x]}</Chip>)}</Group>
+          <Group title="厨具（可多选）">{TOOLS.map((t) => <Chip key={t} active={d.tools.includes(t)} onClick={() => setD({ ...d, tools: toggle(d.tools, t) })}>{t}</Chip>)}</Group>
+          <Group title="菜系">{CUISINES.map((c) => <Chip key={c.id} active={d.cuisine === c.id} onClick={() => setD({ ...d, cuisine: d.cuisine === c.id ? undefined : c.id })}>{c.label}</Chip>)}</Group>
+          <div className="pt-4">
+            <label className="text-footnote font-bold text-ink-2" htmlFor="term-sel">节气</label>
+            <select id="term-sel" value={d.term ?? ''} onChange={(e) => setD({ ...d, term: (e.target.value || undefined) as TermId })} className="mt-2 h-12 w-full rounded-input border border-line bg-card px-3 text-callout">
+              <option value="">不限节气</option>{Object.values(TERMS).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          </div>
+          <div className="mt-5 flex items-center justify-between rounded-card bg-card p-4 shadow-card">
+            <div><div className="text-callout font-bold text-ink">仅看适合我</div><div className="text-caption text-ink-3">按清淡口味、常用厨具和喜爱菜系排序；过敏限制始终生效</div></div>
+            <Switch checked={d.fitMe} onCheckedChange={(v) => setD({ ...d, fitMe: v })} aria-label="仅看适合我" />
+          </div>
+          <p className="pt-3 text-center text-footnote text-ink-3" aria-live="polite">按当前条件可找到 {n} 道</p>
+        </SheetContent>
+      )}
+    </Sheet>
+  )
+}
