@@ -5,7 +5,7 @@ const lazy = (f: () => Promise<{ default: React.ComponentType<any> }>) => React.
 
 /** Screen IDs follow the IA (J = 节气, R = 食谱, C = 购物车, M = 我的). */
 export const SCREENS: Record<string, { C: React.ComponentType<any>; meta?: Meta }> = {
-  J01: { C: lazy(() => import('@/screens/jieqi/J01')) },
+  J01: { C: lazy(() => import('@/screens/jieqi/J01')), meta: { lightStatus: true } },
   J02: { C: lazy(() => import('@/screens/jieqi/J02')), meta: { hideTabBar: true } },
   J04: { C: lazy(() => import('@/screens/jieqi/J04')) },
   J05: { C: lazy(() => import('@/screens/jieqi/J05')), meta: { lightStatus: true } },
