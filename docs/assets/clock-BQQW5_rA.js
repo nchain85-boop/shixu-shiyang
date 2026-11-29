@@ -1,0 +1,1 @@
+import{x as a}from"./index-Bsc6VvK6.js";const e=Date.now(),o=()=>new Date(a.getTime()+(Date.now()-e)),i=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(t);export{o as a,i as y};

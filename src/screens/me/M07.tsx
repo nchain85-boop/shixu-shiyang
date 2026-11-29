@@ -1,4 +1,4 @@
-import { tr, trf } from '@/lib/i18n'
+import { tr, trf, tSoft } from '@/lib/i18n'
 import { Page, NavBar } from '@/components/shell'
 import { Switch } from '@/components/ui/switch'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
@@ -69,7 +69,7 @@ export default function M07() {
                 <AccordionContent>
                   <ul className="space-y-1.5 text-caption">
                     {Object.entries(PHOTOS).map(([k, p]) => (
-                      <li key={k}><b className="text-ink">{k.startsWith('hero:') ? trf("首页大图 · {0}", RECIPE[k.slice(5)]?.name) : k.startsWith('r:') ? RECIPE[k.slice(2)]?.name : INGREDIENTS[k.slice(2)]?.name}</b> · {tr("摄影")} {p.authorUrl ? <a href={p.authorUrl} target="_blank" rel="noreferrer" className="text-primary">{p.author}</a> : p.author} · <a href={p.page} target="_blank" rel="noreferrer" className="text-primary">{p.source}</a> · {p.licenseUrl ? <a href={p.licenseUrl} target="_blank" rel="noreferrer" className="text-primary">{p.license}</a> : p.license}</li>
+                      <li key={k}><b className="text-ink">{k.startsWith('hero:') ? trf("首页大图 · {0}", RECIPE[k.slice(5)]?.name) : k.startsWith('r:') ? RECIPE[k.slice(2)]?.name : INGREDIENTS[k.slice(2)]?.name}</b> · {tr("摄影")} {p.authorUrl ? <a href={p.authorUrl} target="_blank" rel="noreferrer" className="text-primary">{tSoft(p.author)}</a> : tSoft(p.author)} · {p.page ? <a href={p.page} target="_blank" rel="noreferrer" className="text-primary">{p.source}</a> : tSoft(p.source)} · {p.licenseUrl ? <a href={p.licenseUrl} target="_blank" rel="noreferrer" className="text-primary">{p.license}</a> : tSoft(p.license)}</li>
                     ))}
                   </ul>
                   <p className="mt-2 text-caption text-ink-3">{tr("照片按各自许可使用，从来源网站直接加载。")}</p>

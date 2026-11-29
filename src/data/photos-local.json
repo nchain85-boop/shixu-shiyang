@@ -1,0 +1,164 @@
+{
+ "i:rice-cake": {
+  "file": "rice-cake.jpg",
+  "title": "Rice cakes",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:mascarpone": {
+  "file": "mascarpone.jpg",
+  "title": "Mascarpone",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:tremella": {
+  "file": "tremella.jpg",
+  "title": "Dried snow fungus",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:osmanthus": {
+  "file": "osmanthus.jpg",
+  "title": "Osmanthus syrup",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:oyster-sauce": {
+  "file": "oyster-sauce.jpg",
+  "title": "Thick dark sauce on a spoon",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:sesame-oil": {
+  "file": "sesame-oil.jpg",
+  "title": "Sesame oil",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:rock-sugar": {
+  "file": "rock-sugar.jpg",
+  "title": "Rock sugar",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:wine": {
+  "file": "shaoxing-wine.jpg",
+  "title": "Shaoxing cooking wine",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:vinegar": {
+  "file": "zhenjiang-vinegar.jpg",
+  "title": "Zhenjiang vinegar",
+  "author": "Omnivore's Cookbook (omnivorescookbook.com)",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:tripe": {
+  "file": "tripe.jpg",
+  "title": "Honeycomb tripe",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:ham": {
+  "file": "cured-pork.jpg",
+  "title": "Cured pork belly",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:ribs": {
+  "file": "pork-ribs.jpg",
+  "title": "Pork ribs",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:pork-lean": {
+  "file": "pork-tenderloin.jpg",
+  "title": "Pork tenderloin",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:winter-melon": {
+  "file": "winter-melon.jpg",
+  "title": "Winter melon",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:yam": {
+  "file": "chinese-yam.jpg",
+  "title": "Yam",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:lotus-root": {
+  "file": "lotus-root.jpg",
+  "title": "Lotus root",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:bamboo": {
+  "file": "winter-bamboo.jpg",
+  "title": "Peeled bamboo shoots",
+  "author": "Ying Chen",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:osmanthus-lotus": {
+  "file": "osmanthus-lotus.jpg",
+  "title": "Osmanthus sticky-rice lotus root",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ }
+}
