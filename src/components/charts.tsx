@@ -4,16 +4,16 @@ import { tr, trf, comma, tSoft, isEn } from '@/lib/i18n'
  * calendar heat-map, pictograph, radar). Rules (dataviz skill): one axis, thin marks with 4px
  * rounded data-ends, 2px surface gaps, recessive hairline grid, text in ink tokens, a legend for
  * ≥2 series, selective direct labels, and a table view behind every chart.
- * Categorical order (validated, light surface): #5034B1 · #E9A800 · #1F9A8A · #D9622B.
+ * Categorical order (validated, light surface): per-season --s1…--s4 (see index.css).
  */
 import * as React from 'react'
 import { Table2 } from 'lucide-react'
 import { Art } from '@/art'
 import { cn } from '@/lib/utils'
 
-export const SERIES = ['#5034B1', '#E9A800', '#1F9A8A', '#D9622B']
-export const MUTED = '#CFC9DE'
-const SEQ = ['#F1EEFA', '#D9D0F7', '#B3A2F0', '#8A70E6', '#5F43C8', '#3A2296'] // one hue, light → dark
+export const SERIES = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)']
+export const MUTED = 'rgb(var(--c-muted))'
+const SEQ = ['rgb(var(--c-primary) / .08)', 'rgb(var(--c-primary) / .2)', 'rgb(var(--c-primary) / .38)', 'rgb(var(--c-primary) / .58)', 'rgb(var(--c-primary) / .8)', 'rgb(var(--c-primary-700))'] // one hue, light → dark
 
 /* ---------- Chart card: insight headline + subtitle + body + footnote + table toggle ---------- */
 export function ChartCard({ title, sub, children, foot, table, className, action }: {
@@ -139,9 +139,9 @@ export function BulletBars({ data, bands, target, max, unit = '' , fmt = (v: num
           <div key={d.label} className="flex items-center gap-2" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
             <span className={cn("shrink-0 text-footnote text-ink-2", isEn() ? "w-[76px]" : "w-[60px]")}>{tSoft(d.label)}</span>
             <div className="relative h-7 flex-1">
-              <div className="absolute inset-y-0 rounded-[4px] bg-[#F3F1F8]" style={{ left: pct(bands[0]), width: `calc(${pct(bands[1])} - ${pct(bands[0])})` }} />
-              <div className="absolute inset-y-0 right-0 rounded-r-[4px] bg-[#E6E2EF]" style={{ left: pct(bands[1]) }} />
-              <div className={cn('absolute left-0 top-1.5 h-4 rounded-r-[4px] transition-all duration-500', hover === i && 'brightness-110')} style={{ width: pct(Math.min(d.value, max)), background: d.value >= target ? SERIES[0] : '#8A70E6' }} />
+              <div className="absolute inset-y-0 rounded-[4px] bg-fill/60" style={{ left: pct(bands[0]), width: `calc(${pct(bands[1])} - ${pct(bands[0])})` }} />
+              <div className="absolute inset-y-0 right-0 rounded-r-[4px] bg-line" style={{ left: pct(bands[1]) }} />
+              <div className={cn('absolute left-0 top-1.5 h-4 rounded-r-[4px] transition-all duration-500', hover === i && 'brightness-110')} style={{ width: pct(Math.min(d.value, max)), background: d.value >= target ? SERIES[0] : 'rgb(var(--c-primary) / .55)' }} />
               <span className="tnum absolute top-1.5 -translate-x-full pr-1.5 text-[11px] font-bold leading-4 text-white" style={{ left: pct(Math.min(d.value, max)) }}>{fmt(d.value)}</span>
               <div className="absolute -bottom-0.5 -top-0.5 w-0.5 bg-ink" style={{ left: pct(target) }} />
             </div>
@@ -163,7 +163,7 @@ export function CalendarHeat({ days, selected, onSelect, today }: {
 }) {
   const weeks: typeof days[] = []
   for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7))
-  const color = (n: number) => (n === 0 ? '#F3F1F8' : n === 1 ? '#B3A2F0' : '#5034B1')
+  const color = (n: number) => (n === 0 ? 'rgb(var(--c-fill))' : n === 1 ? 'rgb(var(--c-primary) / .4)' : 'rgb(var(--c-primary))')
   return (
     <div>
       <div className="grid grid-cols-[34px_repeat(7,1fr)] gap-1 text-center text-micro text-ink-3">
@@ -177,7 +177,7 @@ export function CalendarHeat({ days, selected, onSelect, today }: {
               <button key={d.date} disabled={!d.inRange} onClick={() => onSelect?.(d.date)}
                 aria-label={trf("{0} 月 {1} 日 · {2}", +d.date.slice(5, 7), +d.date.slice(8), d.inRange ? trf("{0} 次", d.count) : tr("不在范围内"))}
                 className={cn('relative aspect-square rounded-[6px] transition-transform', d.inRange ? 'press' : 'opacity-40', selected === d.date && 'ring-2 ring-ink ring-offset-1', today === d.date && selected !== d.date && 'ring-2 ring-sun-deep ring-offset-1')}
-                style={{ background: d.inRange ? color(d.count) : 'transparent', border: d.inRange ? 'none' : '1px dashed #E3DFEC' }}>
+                style={{ background: d.inRange ? color(d.count) : 'transparent', border: d.inRange ? 'none' : '1px dashed rgb(var(--c-line))' }}>
                 {d.count > 1 && <span className="absolute inset-0 grid place-items-center text-[10px] font-black text-white">{d.count}</span>}
               </button>
             ))}
@@ -206,7 +206,7 @@ export function MatrixHeat({ rows, cols, highlightCol }: { rows: { label: string
             <span className="self-center truncate text-right text-caption text-ink-2 pr-1">{tSoft(r.label)}</span>
             {r.counts.map((v, ci) => (
               <span key={ci} className={cn('grid aspect-square place-items-center rounded-[5px] text-[10px] font-bold', ci === highlightCol && 'ring-1 ring-ink/40')}
-                style={{ background: step(v), color: v / max > 0.5 ? '#fff' : '#4A4560' }}
+                style={{ background: step(v), color: v / max > 0.5 ? '#fff' : 'rgb(var(--c-ink-2))' }}
                 onMouseEnter={(e) => { const b = (e.target as HTMLElement).getBoundingClientRect(), p = (e.target as HTMLElement).closest('.relative')!.getBoundingClientRect(); setHover({ r: ri, c: ci, x: b.left - p.left + b.width / 2, y: b.top - p.top }) }}
                 onMouseLeave={() => setHover(null)}>{v || ''}</span>
             ))}
@@ -252,8 +252,8 @@ export function Radar({ axes, values, size = 240 }: { axes: string[]; values: nu
   const poly = (v: (i: number) => number) => axes.map((_, i) => pt(i, v(i)).join(',')).join(' ')
   return (
     <svg viewBox={`0 0 ${size} ${size + 6}`} className="mx-auto w-full max-w-[280px]" role="img" aria-label={axes.map((a, i) => `${tr(a)} ${values[i]}%`).join(comma())}>
-      {[0.25, 0.5, 0.75, 1].map((s) => <polygon key={s} points={poly(() => s)} fill={s === 1 ? '#FAF9FD' : 'none'} stroke="#E3DFEC" strokeWidth="1" />)}
-      {axes.map((_, i) => { const [x, y] = pt(i, 1); return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#E3DFEC" /> })}
+      {[0.25, 0.5, 0.75, 1].map((s) => <polygon key={s} points={poly(() => s)} fill={s === 1 ? 'rgb(var(--c-fill) / .5)' : 'none'} stroke="rgb(var(--c-line))" strokeWidth="1" />)}
+      {axes.map((_, i) => { const [x, y] = pt(i, 1); return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="rgb(var(--c-line))" /> })}
       <polygon points={poly((i) => values[i] / 100)} fill={SERIES[0]} fillOpacity=".85" stroke={SERIES[0]} strokeWidth="2" strokeLinejoin="round" />
       {axes.map((a, i) => {
         const [x, y] = pt(i, values[i] / 100), [lx, ly] = pt(i, 1.22)
@@ -287,11 +287,11 @@ export function LineChart({ points, unit = tr("分钟"), height = 150, target }:
     <div ref={ref} className="relative" onMouseLeave={() => setHover(null)}>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={trf("趋势：{0}", points.map((p) => trf("{0} {1}", p.label, p.value ?? tr("无记录"))).join(comma()))}
         onMouseMove={(e) => { const b = (e.currentTarget as SVGElement).getBoundingClientRect(); const rx = ((e.clientX - b.left) / b.width) * W; setHover(Math.max(0, Math.min(points.length - 1, Math.round(((rx - padL) / (W - padL - 8)) * (points.length - 1))))) }}>
-        {ticks.map((t) => <g key={t}><line x1={padL} x2={W - 4} y1={y(t)} y2={y(t)} stroke="#ECE8F4" /><text x={padL - 6} y={y(t) + 3} textAnchor="end" className="fill-ink-3 text-[10px] tnum">{t}</text></g>)}
-        {target && <g><line x1={padL} x2={W - 4} y1={y(target)} y2={y(target)} stroke="#17122B" strokeWidth="1" strokeDasharray="0" opacity=".5" /><text x={W - 6} y={y(target) - 4} textAnchor="end" className="fill-ink text-[10px] font-bold">{trf("平均 {0}", target)}</text></g>}
+        {ticks.map((t) => <g key={t}><line x1={padL} x2={W - 4} y1={y(t)} y2={y(t)} stroke="rgb(var(--c-line))" /><text x={padL - 6} y={y(t) + 3} textAnchor="end" className="fill-ink-3 text-[10px] tnum">{t}</text></g>)}
+        {target && <g><line x1={padL} x2={W - 4} y1={y(target)} y2={y(target)} stroke="rgb(var(--c-ink))" strokeWidth="1" strokeDasharray="0" opacity=".5" /><text x={W - 6} y={y(target) - 4} textAnchor="end" className="fill-ink text-[10px] font-bold">{trf("平均 {0}", target)}</text></g>}
         {segs.map((d, i) => <path key={i} d={d + `L${x(points.length - 1)},${H - padB}`} fill="none" />)}
         {segs.map((d, i) => <path key={'l' + i} d={d} fill="none" stroke={SERIES[0]} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />)}
-        {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={padT} y2={H - padB} stroke="#77728C" strokeWidth="1" />}
+        {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={padT} y2={H - padB} stroke="rgb(var(--c-ink-3))" strokeWidth="1" />}
         {points.map((p, i) => p.value !== null && <circle key={i} cx={x(i)} cy={y(p.value)} r={hover === i ? 5.5 : 4} fill={SERIES[0]} stroke="#fff" strokeWidth="2" />)}
         {points.map((p, i) => (i % Math.ceil(points.length / 6) === 0 || i === points.length - 1) && <text key={'t' + i} x={x(i)} y={H - 6} textAnchor="middle" className="fill-ink-3 text-[10px]">{p.label}</text>)}
       </svg>
@@ -331,7 +331,7 @@ export function Ring({ value, total, size = 72, label }: { value: number; total:
   const r = size / 2 - 6, c = 2 * Math.PI * r
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`${label} ${value}/${total}`}>
-      <svg viewBox={`0 0 ${size} ${size}`} className="-rotate-90"><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#EEEAF6" strokeWidth="8" />
+      <svg viewBox={`0 0 ${size} ${size}`} className="-rotate-90"><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(var(--c-fill))" strokeWidth="8" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={SERIES[0]} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(value / total) * c} ${c}`} /></svg>
       <span className="tnum absolute inset-0 grid place-items-center text-footnote font-black text-ink">{value}/{total}</span>
     </div>

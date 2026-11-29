@@ -132,7 +132,7 @@ export function CartSheet() {
                 {x.on && (
                   <>
                     <div className="mt-2 flex items-center gap-2 pl-1">
-                      <div className="flex h-10 items-center rounded-full bg-[#EEEAF6] p-1">
+                      <div className="flex h-10 items-center rounded-full bg-fill p-1">
                         <button aria-label={tr("减少")} onClick={() => set(i, { qty: String(Math.max(0, (+x.qty || 0) - stepFor(x.unit))) })} className="press grid h-8 w-8 place-items-center rounded-full bg-card text-primary shadow-sm">−</button>
                         <input inputMode="decimal" value={x.qty} onChange={(e) => set(i, { qty: e.target.value.replace(/[^\d.]/g, '') })} aria-label={trf("{0}采购量", ing.name)} aria-invalid={bad}
                           className="tnum w-14 bg-transparent text-center text-callout font-bold text-ink outline-none" />

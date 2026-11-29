@@ -56,7 +56,7 @@ export default function M02() {
             {TASTES.map(([t, a]) => {
               const on = d.tastes.includes(t)
               return (
-                <button key={t} onClick={() => tog('tastes', t)} aria-pressed={on} className={cn('press relative flex flex-col items-center rounded-inner py-3 transition-all duration-300', on ? 'bg-violet-soft ring-2 ring-primary' : 'bg-[#F5F3FA]')}>
+                <button key={t} onClick={() => tog('tastes', t)} aria-pressed={on} className={cn('press relative flex flex-col items-center rounded-inner py-3 transition-all duration-300', on ? 'bg-violet-soft ring-2 ring-primary' : 'bg-fill/60')}>
                   <Art name={a} size={36} /><span className={cn('mt-1 text-footnote', on ? 'font-bold text-primary' : 'text-ink-2')}>{tr(t)}</span>
                   {on && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-primary"><Check className="h-3 w-3 text-white" strokeWidth={3} /></span>}
                 </button>
@@ -74,7 +74,7 @@ export default function M02() {
           {d.allergyMode === 'list' && (
             <div className="mt-3 grid grid-cols-4 gap-2">
               {ALLERGENS.map(([a, art]) => { const on = d.allergies.includes(a); return (
-                <button key={a} onClick={() => tog('allergies', a)} aria-pressed={on} className={cn('press flex flex-col items-center rounded-inner py-2.5', on ? 'bg-bad-soft ring-2 ring-bad' : 'bg-[#F5F3FA]')}><Art name={art} size={28} /><span className={cn('mt-1 text-caption', on ? 'font-bold text-bad' : 'text-ink-2')}>{tr(a)}</span></button>) })}
+                <button key={a} onClick={() => tog('allergies', a)} aria-pressed={on} className={cn('press flex flex-col items-center rounded-inner py-2.5', on ? 'bg-bad-soft ring-2 ring-bad' : 'bg-fill/60')}><Art name={art} size={28} /><span className={cn('mt-1 text-caption', on ? 'font-bold text-bad' : 'text-ink-2')}>{tr(a)}</span></button>) })}
             </div>
           )}
           {d.allergyMode === 'unset' && <p className="mt-2 text-caption text-ink-3">{tr("未设置时，含常见过敏原的菜会在详情页显示提示")}</p>}

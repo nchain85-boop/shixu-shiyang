@@ -10,7 +10,7 @@ const buttonVariants = cva(
       variant: {
         default: 'bg-primary text-white shadow-cta hover:bg-primary-600',
         sun: 'bg-sun text-ink shadow-sun hover:bg-sun-deep',
-        secondary: 'bg-violet-soft text-primary hover:bg-[#ddd3ff]',
+        secondary: 'bg-violet-soft text-primary hover:bg-violet-mist',
         outline: 'border border-line bg-card text-ink hover:bg-violet-mist',
         ghost: 'text-primary hover:bg-violet-mist',
         dark: 'bg-night text-white hover:bg-night-2',

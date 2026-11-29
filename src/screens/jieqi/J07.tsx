@@ -30,7 +30,7 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
     </section>
   )
   const Hero = (
-    <div className="relative mx-gutter overflow-hidden rounded-panel bg-gradient-to-br from-[#EFE9FF] to-[#FFF3D1] p-5 shadow-card">
+    <div className="relative mx-gutter overflow-hidden rounded-panel bg-gradient-to-br from-violet-soft to-[#FFF3D1] p-5 shadow-card">
       <div className="relative z-10 w-[58%]">
         <div className="flex flex-wrap items-center gap-1.5"><SupplyBadge s={i.supply} /><span className="text-caption text-ink-3">{GROUP_LABEL[i.group]}</span></div>
         <h1 className="mt-2 font-display text-[32px] font-black leading-9 text-ink">{i.name}</h1>
@@ -39,7 +39,7 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
       </div>
       {i.photo
         ? <div className="absolute inset-y-0 right-0 w-[46%] [mask-image:linear-gradient(to_right,transparent,#000_30%)]"><IngImg ing={i} size={150} fill /></div>
-        : <Art name={i.art} size={150} className="absolute -right-4 top-1/2 -translate-y-1/2 drop-shadow-[0_18px_20px_rgba(40,20,100,.25)]" alt={i.name} />}
+        : <Art name={i.art} size={150} className="absolute -right-4 top-1/2 -translate-y-1/2 drop-shadow-[0_18px_20px_rgb(var(--c-shadow)/.25)]" alt={i.name} />}
     </div>
   )
   return (

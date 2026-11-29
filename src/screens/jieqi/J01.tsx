@@ -106,7 +106,7 @@ export default function J01() {
       <div className="px-gutter pt-4">
         <button onClick={() => push('J05', { id: term.id })} className="press relative block h-[204px] w-full overflow-hidden rounded-hero bg-night text-left shadow-float" aria-label={trf("{0}，{1}，查看节气详情", term.name, term.hint)}>
           <Dish art={RECIPE['daikon-chicken'].art} bg="night" className="absolute inset-y-0 right-[-36px] w-[250px]" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#160E2E] via-[#160E2E]/85 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-night via-night/85 to-transparent" />
           {!reduceMotion && (
             <div className="snowfield pointer-events-none absolute inset-0" aria-hidden>
               {Array.from({ length: 14 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDuration: `${6 + (i % 5)}s`, animationDelay: `${-i * 0.7}s`, opacity: 0.35 + (i % 3) * 0.2, width: 2 + (i % 3), height: 2 + (i % 3) }} />)}
@@ -186,7 +186,7 @@ export default function J01() {
 
       {/* Seasonal dietary advice — styled like the reference's offer banner */}
       <div className="px-gutter pt-5">
-        <div className="relative overflow-hidden rounded-panel bg-gradient-to-br from-[#EFE9FF] via-[#F3EEFF] to-[#FFF3D1] p-4 shadow-card">
+        <div className="relative overflow-hidden rounded-panel bg-gradient-to-br from-violet-soft via-violet-mist to-[#FFF3D1] p-4 shadow-card">
           <span className="text-micro font-black tracking-[0.18em] text-primary">{trf("{0}食养", term.name)}</span>
           <h3 className="mt-1 pr-[64px] text-title-2 text-ink">{tr("温润为主，少生冷")}</h3>
           <ul className="mt-2 space-y-1.5 pr-[96px] text-footnote text-ink-2">

@@ -55,7 +55,7 @@ export function NavBar({ title, right, onBack, overlay, light, subtitle }: {
   const { scrolled } = React.useContext(PageCtx)
   const solid = !overlay || scrolled
   return (
-    <div className={cn('sticky top-0 z-40 transition-colors duration-200', solid ? 'bg-bg/80 backdrop-blur-xl' : '', solid && scrolled && 'shadow-[0_0.5px_0_rgba(23,18,43,.12)]')}
+    <div className={cn('sticky top-0 z-40 transition-colors duration-200', solid ? 'bg-bg/80 backdrop-blur-xl' : '', solid && scrolled && 'shadow-[0_0.5px_0_rgb(var(--c-ink)/.12)]')}
       style={{ paddingTop: 'var(--safe-top)' }}>
       <div className="flex h-[52px] items-center gap-2 px-3">
         <button onClick={onBack ?? pop} aria-label={tr("返回")} className="press grid h-11 w-11 place-items-center rounded-full">
@@ -121,7 +121,7 @@ export function FavButton({ on, onToggle, className, size = 'md', label }: { on:
       onClick={(e) => { e.stopPropagation(); setPop((x) => x + 1); onToggle() }}
       className={cn('press grid h-11 w-11 shrink-0 place-items-center rounded-full', className)}
     >
-      <span key={pop} className={cn('grid place-items-center rounded-full bg-card/90 shadow-[0_2px_8px_rgba(40,20,100,.12)]', size === 'sm' ? 'h-8 w-8' : 'h-9 w-9', pop && 'animate-pop')}>
+      <span key={pop} className={cn('grid place-items-center rounded-full bg-card/90 shadow-[0_2px_8px_rgb(var(--c-shadow)/.12)]', size === 'sm' ? 'h-8 w-8' : 'h-9 w-9', pop && 'animate-pop')}>
         <Heart className={cn(size === 'sm' ? 'h-4 w-4' : 'h-[18px] w-[18px]', on ? 'fill-bad text-bad' : 'text-ink-3')} strokeWidth={2.4} />
       </span>
     </button>
@@ -131,9 +131,9 @@ export function FavButton({ on, onToggle, className, size = 'md', label }: { on:
 export function Stepper({ value, onChange, min = 1, max = 20, step = 1, format, size = 'md', label = tr("数量"), dark }: {
   value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number; format?: (v: number) => React.ReactNode; size?: 'sm' | 'md'; label?: string; dark?: boolean
 }) {
-  const btn = cn('press grid place-items-center rounded-full disabled:opacity-30', size === 'sm' ? 'h-8 w-8' : 'h-10 w-10', dark ? 'bg-white/15 text-white' : 'bg-card text-primary shadow-[0_1px_4px_rgba(40,20,100,.12)]')
+  const btn = cn('press grid place-items-center rounded-full disabled:opacity-30', size === 'sm' ? 'h-8 w-8' : 'h-10 w-10', dark ? 'bg-white/15 text-white' : 'bg-card text-primary shadow-[0_1px_4px_rgb(var(--c-shadow)/.12)]')
   return (
-    <div role="group" aria-label={label} className={cn('flex items-center rounded-full p-1', dark ? 'bg-white/10' : 'bg-[#EEEAF6]')}>
+    <div role="group" aria-label={label} className={cn('flex items-center rounded-full p-1', dark ? 'bg-white/10' : 'bg-fill')}>
       <button aria-label={tr("减少")} className={btn} disabled={value - step < min - 1e-9} onClick={() => onChange(Math.max(min, +(value - step).toFixed(2)))}><Minus className="h-4 w-4" strokeWidth={2.8} /></button>
       <span aria-live="polite" className={cn('tnum min-w-[52px] whitespace-nowrap px-1 text-center font-bold', size === 'sm' ? 'text-footnote' : 'text-callout', dark ? 'text-white' : 'text-ink')}>{format ? format(value) : value}</span>
       <button aria-label={tr("增加")} className={btn} disabled={value + step > max + 1e-9} onClick={() => onChange(Math.min(max, +(value + step).toFixed(2)))}><Plus className="h-4 w-4" strokeWidth={2.8} /></button>
@@ -222,8 +222,8 @@ export function IngredientTile({ id, note, className, square = true }: { id: str
   return (
     <div className={cn('relative rounded-card bg-card p-1 shadow-card', className)}>
       <button onClick={() => push('J07', { id, from: 'explore' })} className="press block w-full text-left">
-        <div className={cn('relative grid place-items-center overflow-hidden rounded-inner bg-gradient-to-b from-violet-mist to-[#E8E2F8]', square ? 'aspect-square' : 'h-[84px]')}>
-          {i.photo ? <IngImg ing={i} size={64} fill /> : <Art name={i.art} size={square ? 64 : 52} className="drop-shadow-[0_8px_10px_rgba(40,20,100,.18)]" alt={i.name} />}
+        <div className={cn('relative grid place-items-center overflow-hidden rounded-inner bg-gradient-to-b from-violet-mist to-violet-mist', square ? 'aspect-square' : 'h-[84px]')}>
+          {i.photo ? <IngImg ing={i} size={64} fill /> : <Art name={i.art} size={square ? 64 : 52} className="drop-shadow-[0_8px_10px_rgb(var(--c-shadow)/.18)]" alt={i.name} />}
         </div>
         <div className="px-2 pb-2 pt-1.5">
           <div className="truncate text-subhead font-bold text-ink">{i.name}</div>
@@ -236,7 +236,7 @@ export function IngredientTile({ id, note, className, square = true }: { id: str
 }
 export const supplyText = (s?: string) => (s === 'local' ? tr("本地当季") : s === 'outside' ? tr("外地供应") : tr("资料待核实"))
 export const SupplyBadge = ({ s }: { s?: string }) => (
-  <span className={cn('inline-flex h-6 items-center rounded-full px-2 text-micro font-bold', s === 'local' ? 'bg-ok-soft text-ok' : s === 'outside' ? 'bg-sun-soft text-[#8A6100]' : 'bg-[#EEEAF6] text-ink-3')}>
+  <span className={cn('inline-flex h-6 items-center rounded-full px-2 text-micro font-bold', s === 'local' ? 'bg-ok-soft text-ok' : s === 'outside' ? 'bg-sun-soft text-[#8A6100]' : 'bg-fill text-ink-3')}>
     {supplyText(s)}
   </span>
 )

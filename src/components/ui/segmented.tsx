@@ -17,7 +17,7 @@ export function Segmented<T extends string>({
       type="single"
       value={value}
       onValueChange={(v) => v && onChange(v as T)}
-      className={cn('flex rounded-full p-1', dark ? 'bg-white/10' : 'bg-[#EEEAF6]', size === 'sm' ? 'h-9' : 'h-10', className)}
+      className={cn('flex rounded-full p-1', dark ? 'bg-white/10' : 'bg-fill', size === 'sm' ? 'h-9' : 'h-10', className)}
     >
       {options.map((o) => (
         <ToggleGroup.Item
@@ -28,7 +28,7 @@ export function Segmented<T extends string>({
             size === 'sm' ? 'text-caption' : 'text-footnote',
             dark
               ? 'text-white/70 data-[state=on]:bg-white data-[state=on]:font-bold data-[state=on]:text-primary'
-              : 'text-ink-2 data-[state=on]:bg-card data-[state=on]:font-bold data-[state=on]:text-primary data-[state=on]:shadow-[0_2px_8px_rgba(40,20,100,.12)]',
+              : 'text-ink-2 data-[state=on]:bg-card data-[state=on]:font-bold data-[state=on]:text-primary data-[state=on]:shadow-[0_2px_8px_rgb(var(--c-shadow)/.12)]',
           )}
         >
           {o.label}

@@ -7,15 +7,16 @@ import { TabBar, ToastHost } from '@/components/tabbar'
 import { cn } from '@/lib/utils'
 import { CartSheet } from '@/screens/cart/C02'
 import { RegionSheet } from '@/screens/jieqi/J03'
+import { useNowTerm } from '@/lib/term'
 
 const TABS: Tab[] = ['jieqi', 'recipes', 'cart', 'me']
 
 function Skeleton() {
   return (
     <div className="absolute inset-0 bg-bg px-5" style={{ paddingTop: 'calc(var(--safe-top) + 12px)' }}>
-      <div className="h-8 w-40 animate-pulse rounded-full bg-[#ECE8F4]" />
-      <div className="mt-4 h-48 animate-pulse rounded-hero bg-[#ECE8F4]" />
-      <div className="mt-4 grid grid-cols-2 gap-3"><div className="h-40 animate-pulse rounded-card bg-[#ECE8F4]" /><div className="h-40 animate-pulse rounded-card bg-[#ECE8F4]" /></div>
+      <div className="h-8 w-40 animate-pulse rounded-full bg-fill" />
+      <div className="mt-4 h-48 animate-pulse rounded-hero bg-fill" />
+      <div className="mt-4 grid grid-cols-2 gap-3"><div className="h-40 animate-pulse rounded-card bg-fill" /><div className="h-40 animate-pulse rounded-card bg-fill" /></div>
     </div>
   )
 }
@@ -29,6 +30,16 @@ export default function App() {
   const top = stacks[tab][stacks[tab].length - 1]
   const meta = SCREENS[top.name]?.meta ?? {}
 
+  // Seasonal colour theme: follows the current solar term unless overridden in M07
+  const nowSeason = useNowTerm().term.season
+  const season = !settings.seasonTheme || settings.seasonTheme === 'auto' ? nowSeason : settings.seasonTheme
+  React.useLayoutEffect(() => {
+    const el = document.documentElement
+    if (el.dataset.season && el.dataset.season !== season) { el.classList.add('theme-fade'); window.setTimeout(() => el.classList.remove('theme-fade'), 600) }
+    el.dataset.season = season
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(el).getPropertyValue('--c-night').trim().split(/\s+/).reduce((h, n) => h + (+n).toString(16).padStart(2, '0'), '#'))
+  }, [season])
+
   // Hardware/browser back → pop the current stack
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) pop() }
@@ -37,7 +48,7 @@ export default function App() {
   }, [pop])
 
   return (
-    <div key={lang} className={cn('flex min-h-full items-center justify-center bg-[radial-gradient(ellipse_at_top,#3B2390_0%,#160E2E_55%,#0B0718_100%)] p-0 sm:p-6', settings.reduceMotion && 'reduce-motion', settings.reduceTransparency && 'reduce-transparency')}>
+    <div key={lang} className={cn('flex min-h-full items-center justify-center app-backdrop p-0 sm:p-6', settings.reduceMotion && 'reduce-motion', settings.reduceTransparency && 'reduce-transparency')}>
       <div id="device" className="device">
         <div className="island" aria-hidden />
         <StatusBar light={meta.lightStatus} />

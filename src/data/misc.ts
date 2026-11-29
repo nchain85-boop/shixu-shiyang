@@ -27,4 +27,4 @@ export const STORY = {
   ingredients: ['daikon', 'chicken'], recipes: ['daikon-chicken', 'shiitake-chicken'],
 }
 
-export const AVATAR_COLORS = ['#5034B1', '#7657F4', '#FFC72C']
+export const AVATAR_COLORS = ['rgb(var(--c-primary))', 'rgb(var(--c-accent))', '#FFC72C']

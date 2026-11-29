@@ -7,7 +7,7 @@ export const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
 >(({ className, ...props }, ref) => (
-  <TabsPrimitive.List ref={ref} className={cn('inline-flex h-10 items-center rounded-full bg-[#EEEAF6] p-1', className)} {...props} />
+  <TabsPrimitive.List ref={ref} className={cn('inline-flex h-10 items-center rounded-full bg-fill p-1', className)} {...props} />
 ))
 TabsList.displayName = 'TabsList'
 export const TabsTrigger = React.forwardRef<
@@ -17,7 +17,7 @@ export const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'press inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-footnote font-medium text-ink-2 transition-all duration-300 data-[state=active]:bg-card data-[state=active]:font-bold data-[state=active]:text-primary data-[state=active]:shadow-[0_2px_8px_rgba(40,20,100,.12)]',
+      'press inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-footnote font-medium text-ink-2 transition-all duration-300 data-[state=active]:bg-card data-[state=active]:font-bold data-[state=active]:text-primary data-[state=active]:shadow-[0_2px_8px_rgb(var(--c-shadow)/.12)]',
       className,
     )}
     {...props}

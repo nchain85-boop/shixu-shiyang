@@ -23,7 +23,7 @@ export function ConfirmDialog({
   return (
     <AlertDialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialogPrimitive.Portal container={deviceEl()}>
-        <AlertDialogPrimitive.Overlay className="absolute inset-0 z-[96] bg-[#140b30]/45 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <AlertDialogPrimitive.Overlay className="absolute inset-0 z-[96] bg-night-deep/45 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <AlertDialogPrimitive.Content className="absolute left-1/2 top-1/2 z-[97] w-[300px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[22px] bg-card shadow-float outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95 data-[state=open]:fade-in-0">
           <div className="px-5 pb-4 pt-5 text-center">
             <AlertDialogPrimitive.Title className="text-headline text-ink">{title}</AlertDialogPrimitive.Title>

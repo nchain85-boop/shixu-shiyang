@@ -65,7 +65,7 @@ export default function C01() {
       <div className="flex items-center gap-1 border-b border-line py-2 last:border-0">
         <Checkbox tone="ok" checked={l.done} onCheckedChange={(v) => mark(l, !!v)} aria-label={trf("{0}{1}", ing.name, l.done ? tr("移回待买") : tr("标为已备齐"))} className="-ml-2" />
         <button onClick={() => push('C03', { lineKey: l.key })} className="press-soft flex min-w-0 flex-1 items-center gap-3 text-left">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-thumb bg-gradient-to-b from-violet-mist to-[#E8E2F8]"><IngImg ing={ing} size={56} /></span>
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-thumb bg-gradient-to-b from-violet-mist to-violet-mist"><IngImg ing={ing} size={56} /></span>
           <span className="min-w-0 flex-1">
             <span className={cn('block truncate text-callout font-bold', l.done ? 'text-ink-3 line-through decoration-ink-3/50' : 'text-ink')}>{ing.name}</span>
             <span className="block truncate text-caption text-ink-3">{mine && users > 1 ? trf("本菜 {0} · 整行 {1}", fmtQty(mine.qty, l.unit), fmtQty(lineNeed(l), l.unit)) : users > 1 ? trf("{0} 道菜共用", users) : recipeName(l.sources[0].recipeId)}</span>
@@ -75,7 +75,7 @@ export default function C01() {
         {l.done ? (
           <button onClick={() => mark(l, false)} className="press-soft flex h-11 items-center gap-1 px-1 text-caption font-bold text-primary"><Undo2 className="h-3.5 w-3.5" />{tr("移回待买")}</button>
         ) : (
-          <div className="flex shrink-0 items-center rounded-full bg-[#EEEAF6] p-0.5">
+          <div className="flex shrink-0 items-center rounded-full bg-fill p-0.5">
             <button aria-label={trf("减少{0}", ing.name)} disabled={lineQty(l) - stepFor(l.unit) <= 0} onClick={() => setPlan(l.key, lineQty(l) - stepFor(l.unit))} className="press grid h-8 w-8 place-items-center rounded-full bg-card text-primary shadow-sm disabled:opacity-30">−</button>
             <span className="tnum min-w-[52px] text-center text-footnote font-bold text-ink">{fmtQty(lineQty(l), l.unit)}</span>
             <button aria-label={trf("增加{0}", ing.name)} onClick={() => setPlan(l.key, lineQty(l) + stepFor(l.unit))} className="press grid h-8 w-8 place-items-center rounded-full bg-card text-primary shadow-sm">+</button>

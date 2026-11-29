@@ -26,16 +26,16 @@ export function SheetContent({
 }) {
   return (
     <DialogPrimitive.Portal container={deviceEl()}>
-      <DialogPrimitive.Overlay className="absolute inset-0 z-[90] bg-[#140b30]/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+      <DialogPrimitive.Overlay className="absolute inset-0 z-[90] bg-night-deep/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
       <DialogPrimitive.Content
         aria-describedby={undefined}
         className={cn(
-          'absolute inset-x-0 bottom-0 z-[95] flex flex-col rounded-t-sheet bg-bg shadow-[0_-10px_40px_rgba(20,10,60,.25)] outline-none data-[state=open]:animate-sheet-up data-[state=closed]:animate-sheet-down',
+          'absolute inset-x-0 bottom-0 z-[95] flex flex-col rounded-t-sheet bg-bg shadow-[0_-10px_40px_rgb(var(--c-shadow)/.25)] outline-none data-[state=open]:animate-sheet-up data-[state=closed]:animate-sheet-down',
           height === 'large' ? 'h-[86%]' : height === 'full' ? 'h-[94%]' : 'max-h-[88%]',
           className,
         )}
       >
-        <div className="mx-auto mt-2 h-[5px] w-9 shrink-0 rounded-full bg-[#CFC9DE]" />
+        <div className="mx-auto mt-2 h-[5px] w-9 shrink-0 rounded-full bg-muted" />
         <div className="flex shrink-0 items-start gap-2 px-5 pb-2 pt-2">
           <div className="min-w-0 flex-1 pt-2">
             <DialogPrimitive.Title className="text-title-3 text-ink">{title}</DialogPrimitive.Title>
@@ -47,7 +47,7 @@ export function SheetContent({
             className="press grid h-11 w-11 shrink-0 place-items-center rounded-full"
             aria-label={t('关闭')}
           >
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#E9E5F2]"><X className="h-4 w-4 text-ink-2" strokeWidth={2.6} /></span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-line"><X className="h-4 w-4 text-ink-2" strokeWidth={2.6} /></span>
           </DialogPrimitive.Close>
         </div>
         <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>

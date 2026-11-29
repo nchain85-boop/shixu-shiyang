@@ -152,7 +152,7 @@ export default function R02({ id }: { id: string }) {
                 <div className="flex items-center gap-4">
                   <MacroDonut p={r.nutr.p} f={r.nutr.f} c={r.nutr.c} kcal={r.nutr.kcal} size={112} />
                   <ul className="flex-1 space-y-1.5 text-footnote">
-                    {[['蛋白质', r.nutr.p, '#5034B1'], ['脂肪', r.nutr.f, '#FFC72C'], ['碳水', r.nutr.c, '#B9A8F5']].map(([k, v, c]) => (
+                    {[['蛋白质', r.nutr.p, 'rgb(var(--c-primary))'], ['脂肪', r.nutr.f, '#FFC72C'], ['碳水', r.nutr.c, 'rgb(var(--c-primary) / .4)']].map(([k, v, c]) => (
                       <li key={k as string} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: c as string }} /><span className="flex-1 text-ink-2">{k}</span><span className="tnum font-bold text-ink">{v} g</span></li>
                     ))}
                   </ul>

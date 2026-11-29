@@ -67,11 +67,11 @@ export default function J04() {
                   <li key={t.id + t.start.getTime()} {...(isCur ? { 'data-current': '' } : {})}>
                     <button onClick={() => push('J05', { id: t.id, year: t.start.getFullYear() })} className="press flex w-full items-center gap-3 py-1.5 text-left">
                       <span className="tnum w-[46px] shrink-0 text-right text-footnote font-bold text-ink-2">{fmtMDshort(t.start)}</span>
-                      <span className={cn('relative z-[1] h-3.5 w-3.5 shrink-0 rounded-full border-2', isCur ? 'border-primary bg-primary ring-4 ring-violet-soft' : past ? 'border-[#CFC9DE] bg-[#CFC9DE]' : 'border-primary bg-card')} />
+                      <span className={cn('relative z-[1] h-3.5 w-3.5 shrink-0 rounded-full border-2', isCur ? 'border-primary bg-primary ring-4 ring-violet-soft' : past ? 'border-muted bg-muted' : 'border-primary bg-card')} />
                       <span className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-card p-2.5 pr-3', isCur ? 'bg-night text-white shadow-float' : 'bg-card shadow-card', past && 'opacity-70')}>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2"><span className={cn('font-serif text-title-3', isCur ? 'text-sun' : 'text-ink')}>{T.name}</span>
-                            <span className={cn('rounded-full px-1.5 py-px text-micro font-bold', isCur ? 'bg-sun text-ink' : past ? 'bg-[#EEEAF6] text-ink-3' : 'bg-violet-soft text-primary')}>{isCur ? tr("当前") : past ? tr("已过") : tr("将至")}</span></span>
+                            <span className={cn('rounded-full px-1.5 py-px text-micro font-bold', isCur ? 'bg-sun text-ink' : past ? 'bg-fill text-ink-3' : 'bg-violet-soft text-primary')}>{isCur ? tr("当前") : past ? tr("已过") : tr("将至")}</span></span>
                           <span className={cn('block truncate text-caption', isCur ? 'text-white/70' : 'text-ink-3')}>{trf("{0} · {1} 交节", lunar(t.start) ?? '', fmtTime(t.start))}</span>
                         </span>
                         <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-thumb', isCur ? 'bg-white/10' : 'bg-violet-mist')}><Art name={T.icon} size={28} /></span>

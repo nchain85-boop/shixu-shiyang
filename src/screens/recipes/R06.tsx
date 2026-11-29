@@ -72,7 +72,7 @@ export default function R06({ sessionId }: { sessionId: string }) {
           <div className="relative mt-2 h-44 overflow-hidden rounded-panel"><img src={photo} alt={tr("成品照片预览")} className="h-full w-full object-cover" />
             <button aria-label={tr("移除照片")} onClick={() => setPhoto(null)} className="glass-chip press absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full"><X className="h-4 w-4" /></button></div>
         ) : (
-          <button onClick={() => fileRef.current?.click()} className="press mt-2 flex h-32 w-full flex-col items-center justify-center gap-1.5 rounded-panel border-2 border-dashed border-[#D6CFEA] bg-card text-ink-3">
+          <button onClick={() => fileRef.current?.click()} className="press mt-2 flex h-32 w-full flex-col items-center justify-center gap-1.5 rounded-panel border-2 border-dashed border-muted bg-card text-ink-3">
             <Camera className="h-7 w-7 text-primary" /><span className="text-footnote font-bold">{tr("拍照或从相册选择")}</span>
           </button>
         )}

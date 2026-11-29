@@ -13,6 +13,7 @@ export default function M07() {
   const settings = useApp((s) => s.settings)
   const set = useApp((s) => s.setSetting)
   const setLang = useApp((s) => s.setLang)
+  const setSeasonTheme = useApp((s) => s.setSeasonTheme)
   return (
     <Page>
       <NavBar title={tr("显示与帮助")} />
@@ -21,6 +22,21 @@ export default function M07() {
         <div className="rounded-panel bg-card p-4 shadow-card">
           <Segmented value={settings.lang ?? 'zh'} onChange={(v) => setLang(v)} options={[{ value: 'zh', label: <span lang="zh-CN" data-native>中文</span> }, { value: 'en', label: <span lang="en">English</span> }]} />
           <p className="mt-2 text-caption text-ink-3">{tr("界面和内容的语言，切换后立即生效")}</p>
+        </div>
+        <h2 className="px-1 text-footnote font-bold text-ink-3">{tr("主题色")}</h2>
+        <div className="rounded-panel bg-card p-4 shadow-card">
+          <div role="radiogroup" aria-label={tr("主题色")} className="grid grid-cols-5 gap-1.5">
+            {([['auto', '自动', 'conic-gradient(#2C7A4B 0 25%, #C0392B 0 50%, #B45309 0 75%, #2453B3 0)'], ['spring', '春', '#2C7A4B'], ['summer', '夏', '#C0392B'], ['autumn', '秋', '#B45309'], ['winter', '冬', '#2453B3']] as const).map(([value, l, sw]) => {
+              const on = (settings.seasonTheme ?? 'auto') === value
+              return (
+                <button key={value} role="radio" aria-checked={on} onClick={() => setSeasonTheme(value)} className={'press flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-inner border-2 transition-colors ' + (on ? 'border-primary bg-fill' : 'border-transparent')}>
+                  <span aria-hidden className="h-6 w-6 rounded-full ring-2 ring-white shadow-card" style={{ background: sw }} />
+                  <span className={'text-caption font-bold ' + (on ? 'text-primary' : 'text-ink-2')}>{tr(l)}</span>
+                </button>
+              )
+            })}
+          </div>
+          <p className="mt-2 text-caption text-ink-3">{tr("自动：随当前节气的季节变化 · 春绿、夏红、秋橙、冬蓝")}</p>
         </div>
         <h2 className="px-1 text-footnote font-bold text-ink-3">{tr("显示")}</h2>
         <div className="rounded-panel bg-card px-4 shadow-card">

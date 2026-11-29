@@ -1,3 +1,4 @@
+import type { Season } from '@/data/terms'
 import { create } from 'zustand'
 import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware'
 import { RECORDS, type CookRecord } from '@/data/records'
@@ -33,7 +34,8 @@ interface State {
   switchTab: (t: Tab) => void
   popToRoot: (t?: Tab) => void
 
-  settings: { reduceMotion: boolean; reduceTransparency: boolean; lang: Lang }
+  settings: { reduceMotion: boolean; reduceTransparency: boolean; lang: Lang; seasonTheme?: 'auto' | Season }
+  setSeasonTheme: (v: 'auto' | Season) => void
   setLang: (l: Lang) => void
   setSetting: (k: 'reduceMotion' | 'reduceTransparency', v: boolean) => void
   prefs: Prefs
@@ -115,9 +117,10 @@ export const useApp = create<State>()(
       switchTab: (t) => set((s) => (s.tab === t ? { stacks: { ...s.stacks, [t]: s.stacks[t].slice(0, 1) } } : { tab: t })),
       popToRoot: (t) => set((s) => { const k = t ?? s.tab; return { tab: k, stacks: { ...s.stacks, [k]: s.stacks[k].slice(0, 1) } } }),
 
-      settings: { reduceMotion: false, reduceTransparency: false, lang: 'zh' },
+      settings: { reduceMotion: false, reduceTransparency: false, lang: 'zh', seasonTheme: 'auto' },
       setLang: (l) => { applyLanguage(l); set((s) => ({ settings: { ...s.settings, lang: l }, records: localizeRecords(s.records, l), observations: localizeObservations(s.observations, l, SEED_OBS) })) },
       setSetting: (k, v) => set((s) => ({ settings: { ...s.settings, [k]: v } })),
+      setSeasonTheme: (v) => set((s) => ({ settings: { ...s.settings, seasonTheme: v } })),
       prefs: { city: '杭州', serves: 2, tastes: ['清淡', '鲜香'], dislikes: ['香菜', '肥肉'], allergyMode: 'none', allergies: [], tools: ['炒锅', '汤锅', '蒸锅'],
         cuisines: ['zhe', 'yue', 'home'], goals: ['多吃蔬菜', '控制油盐', '每周下厨 3 次'], meals: ['午餐', '晚餐'], spice: 1, personalize: true },
       savePrefs: (p) => set((s) => ({ prefs: { ...s.prefs, ...p } })),

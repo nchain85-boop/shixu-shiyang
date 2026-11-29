@@ -6,13 +6,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: 'var(--bg)',
-        card: 'var(--card)',
-        ink: { DEFAULT: 'var(--ink)', 2: 'var(--ink-2)', 3: 'var(--ink-3)' },
-        line: 'var(--line)',
-        primary: { DEFAULT: '#5034B1', 600: '#3F2795', 700: '#2E1B74', fg: '#FFFFFF' },
-        violet: { DEFAULT: '#7657F4', soft: '#E9E2FF', mist: '#F3EFFF' },
-        night: { DEFAULT: '#160E2E', 2: '#21154A', 3: '#2E1D66' },
+        bg: 'rgb(var(--c-bg) / <alpha-value>)',
+        card: '#FFFFFF',
+        ink: { DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)', 2: 'rgb(var(--c-ink-2) / <alpha-value>)', 3: 'rgb(var(--c-ink-3) / <alpha-value>)' },
+        line: 'rgb(var(--c-line) / <alpha-value>)',
+        fill: 'rgb(var(--c-fill) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
+        primary: { DEFAULT: 'rgb(var(--c-primary) / <alpha-value>)', 600: 'rgb(var(--c-primary-600) / <alpha-value>)', 700: 'rgb(var(--c-primary-700) / <alpha-value>)', fg: '#FFFFFF' },
+        // "violet" keeps its name from the first build; it is the seasonal accent now
+        violet: { DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)', soft: 'rgb(var(--c-soft) / <alpha-value>)', mist: 'rgb(var(--c-mist) / <alpha-value>)' },
+        night: { DEFAULT: 'rgb(var(--c-night) / <alpha-value>)', 2: 'rgb(var(--c-night-2) / <alpha-value>)', 3: 'rgb(var(--c-night-3) / <alpha-value>)', deep: 'rgb(var(--c-deep) / <alpha-value>)' },
         sun: { DEFAULT: '#FFC72C', soft: '#FFF3C9', deep: '#E9A800' },
         ok: { DEFAULT: '#24513B', soft: '#E3F1E8' },
         bad: { DEFAULT: '#AF3048', soft: '#FBE7EB' },
@@ -40,9 +43,9 @@ export default {
       borderRadius: { hero: '32px', panel: '24px', card: '20px', inner: '16px', input: '14px', thumb: '12px', sheet: '28px' },
       spacing: { gutter: '20px', 'tab-bar': '96px' },
       boxShadow: {
-        card: '0 1px 2px rgba(35,20,80,.04), 0 6px 20px rgba(35,20,80,.06)',
-        float: '0 10px 30px rgba(40,20,100,.18), 0 2px 6px rgba(40,20,100,.08)',
-        cta: '0 8px 20px rgba(80,52,177,.35)',
+        card: '0 1px 2px rgb(var(--c-shadow) / .04), 0 6px 20px rgb(var(--c-shadow) / .06)',
+        float: '0 10px 30px rgb(var(--c-shadow) / .18), 0 2px 6px rgb(var(--c-shadow) / .08)',
+        cta: '0 8px 20px rgb(var(--c-primary) / .35)',
         sun: '0 8px 20px rgba(233,168,0,.35)',
       },
       keyframes: {

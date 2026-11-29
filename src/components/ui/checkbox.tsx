@@ -15,7 +15,7 @@ export const Checkbox = React.forwardRef<
   >
     <span
       className={cn(
-        'grid h-[22px] w-[22px] place-items-center rounded-[7px] border-2 border-[#C9C2DC] bg-card transition-all duration-200',
+        'grid h-[22px] w-[22px] place-items-center rounded-[7px] border-2 border-muted bg-card transition-all duration-200',
         tone === 'ok'
           ? 'group-data-[state=checked]:border-ok group-data-[state=checked]:bg-ok'
           : 'group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary',

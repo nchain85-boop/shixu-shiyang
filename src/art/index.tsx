@@ -48,9 +48,9 @@ export function Dish({
   const [failed, setFailed] = useState(false)
   if (art.photo && !failed) {
     return (
-      <div className={cn('relative overflow-hidden bg-[#2a1d4f]', rounded, className)}>
+      <div className={cn('relative overflow-hidden bg-night-2', rounded, className)}>
         <img src={art.photo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
-        {bg === 'night' && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120A2C]/35 to-transparent" />}
+        {bg === 'night' && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night-deep/35 to-transparent" />}
       </div>
     )
   }
@@ -58,15 +58,15 @@ export function Dish({
   const items = art.items.slice(0, 6)
   const pile = PILES[items.length - 1] ?? PILES[0]
   const liquid = art.liquid ?? '#F2C46B'
-  const accent = art.accent ?? '#5034B1'
+  const accent = art.accent ?? 'rgb(var(--c-primary))'
   const isBowl = art.v === 'bowl' || art.v === 'pot' || art.v === 'noodle'
   return (
     <div className={cn('relative overflow-hidden', rounded, className)}>
       <svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-hidden>
         <defs>
           <radialGradient id={id('bg')} cx="55%" cy="38%" r="80%">
-            {bg === 'night' ? (<><stop offset="0" stopColor="#4A2BB0" /><stop offset=".55" stopColor="#24145A" /><stop offset="1" stopColor="#120A2C" /></>)
-              : bg === 'soft' ? (<><stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="#EEE9FA" /></>)
+            {bg === 'night' ? (<><stop offset="0" stopColor="rgb(var(--c-glow))" /><stop offset=".55" stopColor="rgb(var(--c-night-2))" /><stop offset="1" stopColor="rgb(var(--c-deep))" /></>)
+              : bg === 'soft' ? (<><stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="rgb(var(--c-mist))" /></>)
               : bg === 'warm' ? (<><stop offset="0" stopColor="#FFF8E6" /><stop offset="1" stopColor="#F6E7C8" /></>)
               : (<><stop offset="0" stopColor="#ffffff" stopOpacity="0" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></>)}
           </radialGradient>
@@ -74,7 +74,7 @@ export function Dish({
             <stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".25" stopColor={liquid} /><stop offset="1" stopColor={liquid} stopOpacity=".85" />
           </radialGradient>
           <linearGradient id={id('cer')} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#FFFFFF" /><stop offset=".6" stopColor="#F1EEF8" /><stop offset="1" stopColor="#CFC7E6" />
+            <stop offset="0" stopColor="#FFFFFF" /><stop offset=".6" stopColor="rgb(var(--c-fill))" /><stop offset="1" stopColor="rgb(var(--c-muted))" />
           </linearGradient>
           <linearGradient id={id('pot')} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#6B3F2A" /><stop offset="1" stopColor="#2E1A12" />
@@ -86,7 +86,7 @@ export function Dish({
             <stop offset="0" stopColor="#C68C52" /><stop offset="1" stopColor="#8E5A2C" />
           </linearGradient>
           <radialGradient id={id('sh')} cx="50%" cy="50%" r="50%">
-            <stop offset="0" stopColor="#1A0D40" stopOpacity={bg === 'night' ? '.55' : '.22'} /><stop offset="1" stopColor="#1A0D40" stopOpacity="0" />
+            <stop offset="0" stopColor="rgb(var(--c-deep))" stopOpacity={bg === 'night' ? '.55' : '.22'} /><stop offset="1" stopColor="rgb(var(--c-deep))" stopOpacity="0" />
           </radialGradient>
           <clipPath id={id('in')}><ellipse cx="80" cy="62" rx="48" ry="18" /></clipPath>
         </defs>
@@ -102,10 +102,10 @@ export function Dish({
 
         {art.v === 'plate' && (
           <g>
-            <ellipse cx="80" cy="72" rx="64" ry="23" fill="#D9D2EC" />
+            <ellipse cx="80" cy="72" rx="64" ry="23" fill="rgb(var(--c-muted))" />
             <ellipse cx="80" cy="70" rx="64" ry="23" fill={`url(#${id('cer')})`} />
             <ellipse cx="80" cy="70" rx="58" ry="20" fill="none" stroke={accent} strokeOpacity=".35" strokeWidth="1.2" />
-            <ellipse cx="80" cy="71" rx="44" ry="14" fill="#E9E4F4" />
+            <ellipse cx="80" cy="71" rx="44" ry="14" fill="rgb(var(--c-fill))" />
             {art.liquid && <ellipse cx="80" cy="70" rx="38" ry="11" fill={`url(#${id('liq')})`} opacity=".9" />}
           </g>
         )}
@@ -139,7 +139,7 @@ export function Dish({
             <path d="M30 62c0 22 22 36 50 36s50-14 50-36z" fill={art.v === 'pot' ? `url(#${id('pot')})` : `url(#${id('cer')})`} />
             {art.v !== 'pot' && <path d="M34 74c8 13 25 20 46 20s38-7 46-20" fill="none" stroke={accent} strokeOpacity=".55" strokeWidth="2.2" />}
             {art.v === 'pot' && (<><rect x="20" y="58" width="12" height="6" rx="3" fill="#4A2A1C" /><rect x="128" y="58" width="12" height="6" rx="3" fill="#4A2A1C" /></>)}
-            <ellipse cx="80" cy="62" rx="50" ry="19" fill={art.v === 'pot' ? '#3B2218' : '#ECE7F6'} />
+            <ellipse cx="80" cy="62" rx="50" ry="19" fill={art.v === 'pot' ? '#3B2218' : 'rgb(var(--c-fill))'} />
             <ellipse cx="80" cy="62" rx="48" ry="18" fill={`url(#${id('liq')})`} />
           </g>
         )}

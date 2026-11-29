@@ -39,7 +39,7 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
       <div className="relative -mb-[52px]">
         <div className="relative h-[300px] overflow-hidden rounded-b-[32px] bg-night">
           <Dish art={heroDish} bg="night" className="absolute inset-x-0 bottom-[-10px] top-[60px] opacity-95" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#120A2C] via-[#120A2C]/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-night-deep via-night-deep/40 to-transparent" />
           <div className="absolute bottom-5 left-5 right-5">
             <span className="inline-flex h-6 items-center rounded-full px-2.5 text-micro font-bold text-white" style={{ background: SEASON_COLOR[T.season] }}>{trf("{0}季 · 第 {1} 个节气", SEASON_LABEL[T.season], idx + 1 > 2 ? idx - 1 : idx + 23)}</span>
             <h1 className="mt-2 font-serif text-[48px] font-black leading-[52px] text-sun">{T.name}</h1>
