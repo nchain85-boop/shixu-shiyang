@@ -116,7 +116,7 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
             return (
               <section key={c.id} className="pt-6">
                 <SectionHeader title={c.label} sub={trf("{0} 道", rs.length)} action={tr("看全部")} onAction={() => update({ cat: c.id })} />
-                <div className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto px-gutter pb-2 scroll-px-gutter">{rs.slice(0, 6).map((r) => <RecipeCard key={r.id} id={r.id} width={152} />)}</div>
+                <div className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto px-gutter pb-2 scroll-px-gutter">{rs.slice(0, 6).map((r) => <RecipeCard key={r.id} id={r.id} width={160} />)}</div>
               </section>
             )
           })}

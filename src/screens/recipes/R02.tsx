@@ -165,7 +165,7 @@ export default function R02({ id }: { id: string }) {
       </div>
       <section className="pt-6">
         <SectionHeader title={tr("相关推荐")} />
-        <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-gutter pb-2">{related.map((x) => <RecipeCard key={x.id} id={x.id} width={152} />)}</div>
+        <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-gutter pb-2">{related.map((x) => <RecipeCard key={x.id} id={x.id} width={160} />)}</div>
       </section>
 
       <Sheet open={!!sub} onOpenChange={(o) => !o && setSub(null)}>

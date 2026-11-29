@@ -157,7 +157,7 @@ export default function J01() {
         </div>
         {seasonal.length ? (
           <div className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-gutter pb-2 scroll-px-gutter">
-            {seasonal.slice(0, 8).map((r) => <RecipeCard key={r.id} id={r.id} width={152} badge={badges[r.id]} reason={r.reason} />)}
+            {seasonal.slice(0, 8).map((r) => <RecipeCard key={r.id} id={r.id} width={160} badge={badges[r.id]} reason={r.reason} />)}
           </div>
         ) : (
           <div className="mx-gutter flex items-center justify-between rounded-card bg-card px-4 py-3 shadow-card">

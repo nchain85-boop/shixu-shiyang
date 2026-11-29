@@ -171,7 +171,7 @@ export function RecipeCard({ id, badge, width = 160, onAdd, reason }: { id: stri
   return (
     <div className="relative shrink-0 snap-start rounded-card bg-card p-1 shadow-card" style={{ width }}>
       <button onClick={() => push('R02', { id })} className="press block w-full text-left" aria-label={trf("{0}，{1} 分钟", r.name, totalTime(r))}>
-        <Dish art={r.art} bg="soft" className="h-[96px] w-full" rounded="rounded-inner" />
+        <Dish art={r.art} bg="soft" className="h-[140px] w-full" rounded="rounded-inner" />
         <div className="px-2.5 pb-2.5 pt-2">
           <div className={cn("text-headline text-ink", isEn() ? "line-clamp-2 min-h-[44px]" : "truncate")}>{r.name}</div>
           <div className="mt-0.5 line-clamp-1 text-caption text-ink-3">{reason ?? r.desc}</div>
