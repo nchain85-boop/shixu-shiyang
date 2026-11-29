@@ -1,4 +1,5 @@
-import { tr, trf } from '@/lib/i18n'
+import { tr, trf, mdLong } from '@/lib/i18n'
+import { TERMS } from '@/data/terms'
 import * as React from 'react'
 import { Camera, X, CheckCircle2, Share2, Download } from 'lucide-react'
 import { Page, NavBar } from '@/components/shell'
@@ -9,11 +10,35 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
 import { Dish, Art } from '@/art'
 import { useApp } from '@/store/app'
-import { RECIPE, CAT_LABEL } from '@/data/recipes'
-import { TODAY } from '@/data/misc'
+import { RECIPE, CAT_LABEL, type Recipe } from '@/data/recipes'
+import { INGREDIENTS } from '@/data/ingredients'
+import type { Group5 } from '@/data/records'
+import { appNow, ymd } from '@/lib/clock'
+import { shrinkImage, savePhoto } from '@/lib/photos'
+import { renderPoster, saveBlob } from '@/lib/poster'
+import { currentTerm } from '@/lib/solar'
+import { termNameZh } from '@/i18n/content'
 import { ConfirmDialog } from '@/components/ui/dialog'
 
 const CAT_TO_RECORD: Record<string, string> = { stirfry: '家常炒菜', soup: '汤炖', braise: '汤炖', main: '主食', salad: '凉拌', steam: '蒸菜', light: '主食', dessert: '甜品' }
+
+/** Today's month/day in the current language, from the app clock. */
+const todayLabel = () => { const d = ymd(appNow()); return mdLong(+d.slice(5, 7), +d.slice(8)) }
+
+const DAIRY = new Set(['milk', 'cream', 'cheese', 'mascarpone', 'yogurt'])
+/** Food groups a recipe contributes, from its ingredients (pantry seasonings don't count). */
+function groupsOf(r: Recipe): Group5[] {
+  const g = new Set<Group5>()
+  for (const x of r.ings) {
+    const i = INGREDIENTS[x.id]; if (!i) continue
+    if (DAIRY.has(i.id)) g.add('奶类')
+    else if (i.group === 'veg') g.add('蔬菜')
+    else if (i.group === 'protein' || i.group === 'soy') g.add('蛋白质类')
+    else if (i.group === 'staple') g.add('主食')
+    else if (i.group === 'fruit') g.add('水果')
+  }
+  return (['蔬菜', '蛋白质类', '主食', '水果', '奶类'] as Group5[]).filter((x) => g.has(x))
+}
 
 /** R06 烹饪完成与记录 */
 export default function R06({ sessionId }: { sessionId: string }) {
@@ -22,6 +47,7 @@ export default function R06({ sessionId }: { sessionId: string }) {
   const addRecord = useApp((st) => st.addRecord)
   const endSession = useApp((st) => st.endSession)
   const pop = useApp((st) => st.pop)
+  const showToast = useApp((st) => st.showToast)
   const [photo, setPhoto] = React.useState<string | null>(null)
   const [note, setNote] = React.useState('')
   const [taste, setTaste] = React.useState<'淡' | '好' | '咸'>('好')
@@ -29,7 +55,18 @@ export default function R06({ sessionId }: { sessionId: string }) {
   const [poster, setPoster] = React.useState(false)
   const [leave, setLeave] = React.useState(false)
   const fileRef = React.useRef<HTMLInputElement>(null)
-  if (!snap) return null
+  if (!snap) return (
+    // Session already finished (e.g. the app was reopened after saving): never leave the user on a blank screen.
+    <Page tabBar={false} bottom={<div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={() => { pop(); useApp.getState().popToRoot('jieqi') }}>{tr("回节气")}</Button>
+      <Button className="flex-[1.4]" onClick={() => { pop(); const st = useApp.getState(); st.switchTab('me'); st.popToRoot('me'); st.push('M04') }}>{tr("查看做过记录")}</Button></div>}>
+      <NavBar title={tr("烹饪完成")} />
+      <div className="flex flex-col items-center px-gutter pt-12 text-center">
+        <CheckCircle2 className="h-14 w-14 text-ok" />
+        <p className="mt-4 text-title-3 text-ink">{tr("这次跟做已经结束")}</p>
+        <p className="mt-1 text-callout text-ink-2">{tr("如果已经保存，记录在「我的 · 做过记录」里。")}</p>
+      </div>
+    </Page>
+  )
   const r = RECIPE[snap.recipeId]
   const minutes = Math.max(1, Math.round(r.steps.reduce((a, b) => a + b.min, 0) * 1.1))
   const recId = 'R-' + snap.id
@@ -37,7 +74,9 @@ export default function R06({ sessionId }: { sessionId: string }) {
   const save = () => {
     setState('saving')
     setTimeout(() => {
-      addRecord({ id: recId, date: TODAY, recipeId: r.id, name: r.name, cat: CAT_TO_RECORD[r.cat], minutes, groups: ['蔬菜', '蛋白质类'], tags: [], serves: snap.serves, note, taste: { 淡: '偏淡', 好: '刚好', 咸: '偏咸' }[taste], photo: !!photo, term: '小雪' })
+      const now = appNow()
+      addRecord({ id: recId, date: ymd(now), recipeId: r.id, name: r.name, cat: CAT_TO_RECORD[r.cat], minutes, groups: groupsOf(r), tags: [], serves: snap.serves, note, taste: { 淡: '偏淡', 好: '刚好', 咸: '偏咸' }[taste], photo: !!photo, term: termNameZh(currentTerm(now).id as any) })
+      if (photo) savePhoto(recId, photo)
       endSession(snap.id); setState('saved')
     }, 700)
   }
@@ -48,11 +87,11 @@ export default function R06({ sessionId }: { sessionId: string }) {
         <div className="relative"><Dish art={r.art} bg="night" className="h-44 w-44" rounded="rounded-full" /><CheckCircle2 className="absolute -bottom-1 -right-1 h-12 w-12 rounded-full bg-white fill-ok text-white" /></div>
         <Art name="party-popper" size={40} className="mt-5" />
         <h1 className="mt-2 font-display text-title-1 text-ink">{tr("记录已保存")}</h1>
-        <p className="mt-1 text-callout text-ink-2">{trf("{0} · 11 月 28 日 · {1} 分钟 · {2} 人份", r.name, minutes, snap.serves)}</p>
+        <p className="mt-1 text-callout text-ink-2">{trf("{0} · {1} · {2} 分钟 · {3} 人份", r.name, todayLabel(), minutes, snap.serves)}</p>
         <p className="mt-1 text-footnote text-ink-3">{tr("已计入「我的 · 下厨回顾」近 30 天统计")}</p>
         <Button variant="secondary" className="mt-5" onClick={() => setPoster(true)}><Share2 className="h-4 w-4" />{tr("生成分享海报")}</Button>
       </div>
-      <PosterSheet open={poster} onOpenChange={setPoster} name={r.name} note={note} art={r.art} photo={photo} />
+      <PosterSheet open={poster} onOpenChange={setPoster} name={r.name} note={note} art={r.art} photo={photo} recipeId={r.id} />
     </Page>
   )
   return (
@@ -67,7 +106,7 @@ export default function R06({ sessionId }: { sessionId: string }) {
           </div>
         </div>
         <h2 className="mt-5 text-headline text-ink">{tr("成品照片")} <span className="text-caption font-normal text-ink-3">{tr("选填")}</span></h2>
-        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPhoto(URL.createObjectURL(f)) }} />
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) shrinkImage(f).then(setPhoto).catch(() => showToast({ msg: tr("这张照片无法读取，换一张试试") })) }} />
         {photo ? (
           <div className="relative mt-2 h-44 overflow-hidden rounded-panel"><img src={photo} alt={tr("成品照片预览")} className="h-full w-full object-cover" />
             <button aria-label={tr("移除照片")} onClick={() => setPhoto(null)} className="glass-chip press absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full"><X className="h-4 w-4" /></button></div>
@@ -88,18 +127,29 @@ export default function R06({ sessionId }: { sessionId: string }) {
   )
 }
 
-function PosterSheet({ open, onOpenChange, name, note, art, photo }: { open: boolean; onOpenChange: (o: boolean) => void; name: string; note: string; art: any; photo: string | null }) {
+function PosterSheet({ open, onOpenChange, name, note, art, photo, recipeId }: { open: boolean; onOpenChange: (o: boolean) => void; name: string; note: string; art: any; photo: string | null; recipeId: string }) {
   const [withNote, setWithNote] = React.useState(true)
   const [withPhoto, setWithPhoto] = React.useState(!!photo)
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator
+  const [saving, setSaving] = React.useState(false)
+  const showToast = useApp((s) => s.showToast)
+  const savePoster = async () => {
+    setSaving(true)
+    try {
+      const blob = await renderPoster({ image: withPhoto && photo ? photo : art?.photo, label: `${TERMS[currentTerm(appNow()).id].name} · ${todayLabel()}`, name, note: withNote ? note : undefined, brand: tr("时序食养 · 跟着节气吃") })
+      await saveBlob(blob, `seasonal-table-${recipeId}.png`)
+      showToast({ msg: tr("海报已生成") })
+    } catch { showToast({ msg: tr("海报生成失败，请稍后再试") }) }
+    setSaving(false)
+  }
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       {open && (
-        <SheetContent title={tr("分享海报")} footer={<div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={() => onOpenChange(false)}><Download className="h-4 w-4" />{tr("保存图片")}</Button>
+        <SheetContent title={tr("分享海报")} footer={<div className="flex gap-2"><Button variant="outline" className="flex-1" disabled={saving} onClick={savePoster}><Download className="h-4 w-4" />{saving ? tr("正在生成…") : tr("保存图片")}</Button>
           {canShare && <Button className="flex-1" onClick={() => navigator.share?.({ title: name, text: trf("我在时序食养做了{0}", name) }).catch(() => {})}><Share2 className="h-4 w-4" />{tr("分享")}</Button>}</div>}>
           <div className="mx-auto w-[240px] overflow-hidden rounded-panel bg-night text-white shadow-float">
             {withPhoto && photo ? <img src={photo} alt="" className="h-[200px] w-full object-cover" /> : <Dish art={art} bg="night" className="h-[200px] w-full" />}
-            <div className="p-4"><div className="text-micro font-bold text-sun">{tr("小雪 · 11 月 28 日")}</div><div className="font-serif text-title-2">{name}</div>
+            <div className="p-4"><div className="text-micro font-bold text-sun">{`${TERMS[currentTerm(appNow()).id].name} · ${todayLabel()}`}</div><div className="font-serif text-title-2">{name}</div>
               {withNote && note && <p className="mt-1 text-caption text-white/70">“{note}”</p>}<div className="mt-3 text-micro text-white/50">{tr("时序食养 · 跟着节气吃")}</div></div>
           </div>
           <div className="mt-4 rounded-card bg-card px-4 shadow-card">

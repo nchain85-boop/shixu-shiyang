@@ -67,7 +67,7 @@ export default function C01() {
         <button onClick={() => push('C03', { lineKey: l.key })} className="press-soft flex min-w-0 flex-1 items-center gap-3 text-left">
           <span className="grid h-14 w-14 shrink-0 place-items-center rounded-thumb bg-gradient-to-b from-violet-mist to-violet-mist"><IngImg ing={ing} size={56} /></span>
           <span className="min-w-0 flex-1">
-            <span className={cn('block truncate text-callout font-bold', l.done ? 'text-ink-3 line-through decoration-ink-3/50' : 'text-ink')}>{ing.name}</span>
+            <span className={cn('block text-callout font-bold', isEn() ? 'line-clamp-2' : 'truncate', l.done ? 'text-ink-3 line-through decoration-ink-3/50' : 'text-ink')}>{ing.name}</span>
             <span className="block truncate text-caption text-ink-3">{mine && users > 1 ? trf("本菜 {0} · 整行 {1}", fmtQty(mine.qty, l.unit), fmtQty(lineNeed(l), l.unit)) : users > 1 ? trf("{0} 道菜共用", users) : recipeName(l.sources[0].recipeId)}</span>
             <span className="tnum block text-footnote font-black text-primary">{yuan(price(l))}</span>
           </span>
@@ -120,7 +120,7 @@ export default function C01() {
           const on = cat === c.k
           return (
             <button key={c.k} onClick={() => set({ cat: c.k })} aria-pressed={on} className={cn('press flex flex-col items-center gap-1 rounded-inner py-2 transition-all duration-300', on ? 'bg-violet-soft ring-2 ring-primary' : 'bg-card shadow-card')}>
-              <Art name={c.art} size={28} /><span className={cn('text-caption', on ? 'font-bold text-primary' : 'text-ink-2')}>{tr(c.k)}<span className="tnum ml-0.5 text-ink-3">{n}</span></span>
+              <Art name={c.art} size={28} /><span className={cn('text-caption', on ? 'font-bold text-primary-700' : 'text-ink-2')}>{tr(c.k)}<span className="tnum ml-0.5 text-ink-3">{n}</span></span>
             </button>
           )
         })}
@@ -170,16 +170,16 @@ export default function C01() {
         {visible.length ? groups.map((g) => (
           <div key={g} className="mt-3">
             <div className="pb-1 text-caption font-bold text-ink-3">{tr(g)}</div>
-            <div className="rounded-card bg-card px-3 shadow-card">{visible.filter((l) => cartCat(INGREDIENTS[l.ing].group) === g).map((l) => <Row key={l.key} l={l} />)}</div>
+            <div className="rounded-card bg-card px-3 shadow-card">{visible.filter((l) => cartCat(INGREDIENTS[l.ing].group) === g).map((l) => <React.Fragment key={l.key}>{Row({ l: l })}</React.Fragment>)}</div>
           </div>
         )) : status === 'todo' && !todo.length ? (
           <Empty art="check-mark-button" title={tr("待买已清")} text={tr("所有食材都已标记备齐，开做前记得核对实物")}>
-            <button onClick={() => useApp.getState().switchTab('recipes')} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary">{tr("去找食谱")}</button>
+            <button onClick={() => useApp.getState().switchTab('recipes')} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("去找食谱")}</button>
             <button onClick={() => openSheet({ name: 'c02', params: { mode: 'manual' } })} className="press h-10 rounded-full border border-line bg-card px-4 text-footnote font-bold text-ink-2">{tr("手动添加")}</button>
           </Empty>
         ) : (
           <Empty art="basket" title={status === 'done' && !done.length ? tr("还没有已备齐的食材") : tr("这个条件下没有食材")} text={status === 'done' && !done.length ? tr("在待买里勾选左侧方框即可标记备齐") : undefined}>
-            {(source !== 'all' || cat !== '全部') && <button onClick={() => set({ source: 'all', cat: '全部' })} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary">{tr("清除来源筛选")}</button>}
+            {(source !== 'all' || cat !== '全部') && <button onClick={() => set({ source: 'all', cat: '全部' })} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("清除来源筛选")}</button>}
           </Empty>
         )}
 

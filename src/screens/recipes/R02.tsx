@@ -53,7 +53,7 @@ export default function R02({ id }: { id: string }) {
       <div className="flex min-h-[88px] items-center gap-1 border-b border-line py-2 last:border-0">
         <Checkbox checked={on} onCheckedChange={(v) => setMissing((m) => (v ? [...m, x.id] : m.filter((k) => k !== x.id)))} aria-label={trf("{0}家里没有", ing.name)} className="-ml-2" />
         <button onClick={() => push('J07', { id: x.id })} className="press-soft flex min-w-0 flex-1 items-center gap-3 text-left">
-          <span className="relative grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-[10px] bg-violet-mist"><IngImg ing={ing} size={58} fill /></span>
+          <span className="relative grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-[10px] bg-violet-mist"><IngImg ing={ing} size={58} fill decorative /></span>
           <span className="min-w-0"><span className={cn('line-clamp-2 text-callout font-medium leading-5', on ? 'text-primary' : 'text-ink')}>{ing.name}</span>
             {(x.note || ing.allergen) && <span className="block truncate text-caption text-ink-3">{x.note}{x.note && ing.allergen && ' · '}{ing.allergen && trf("含{0}", tr(ing.allergen))}</span>}</span>
         </button>
@@ -85,7 +85,7 @@ export default function R02({ id }: { id: string }) {
           {[[Clock, `${r.prep}+${r.cook}`, tr('准备+烹饪 分')], [Flame, DIFF[r.diff], tr('难度')], [Wallet, yuan(Math.round(budget)), tr('食材预算')], [Art, tr(r.tools[0]), tr('厨具')]].map(([I, v, l], k) => (
             <div key={k} className="rounded-inner bg-card px-1 py-2.5 text-center shadow-card">
               {I === Art ? <Art name="cooking" size={18} className="mx-auto" /> : React.createElement(I as any, { className: 'mx-auto h-[18px] w-[18px] text-primary' })}
-              <div className="tnum mt-1 text-subhead font-bold text-ink">{v as string}</div><div className="text-micro text-ink-3">{l as string}</div>
+              <div className="tnum mt-1 text-subhead font-bold text-ink">{v as string}</div><div className="text-micro leading-tight text-ink-3">{l as string}</div>
             </div>
           ))}
         </div>
@@ -119,9 +119,9 @@ export default function R02({ id }: { id: string }) {
             </button>
           )}
           <div className="mt-2 text-caption font-bold text-ink-3">{tr("主料")}</div>
-          {main.map((x) => <IngRow key={x.id} x={x} />)}
+          {main.map((x) => <React.Fragment key={x.id}>{IngRow({ x: x })}</React.Fragment>)}
           <div className="mt-3 text-caption font-bold text-ink-3">{tr("调味")}</div>
-          {season.map((x) => <IngRow key={x.id} x={x} />)}
+          {season.map((x) => <React.Fragment key={x.id}>{IngRow({ x: x })}</React.Fragment>)}
         </section>
 
         {/* steps preview */}
@@ -135,7 +135,7 @@ export default function R02({ id }: { id: string }) {
                   <ol className="space-y-3">
                     {stepsOf(ph).map(({ s, i }) => (
                       <li key={i} className="flex gap-3">
-                        <span className="tnum mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-soft text-caption font-bold text-primary">{i + 1}</span>
+                        <span className="tnum mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-soft text-caption font-bold text-primary-700">{i + 1}</span>
                         <div className="flex-1"><div className="text-callout font-bold text-ink">{s.t}<span className="ml-2 text-caption font-normal text-ink-3">{trf("{0} 分钟", s.min)}</span></div>
                           <p className="text-subhead text-ink-2">{s.d}</p>
                           {s.tech && <button onClick={() => push('R07', { id: s.tech, recipeId: id })} className="press-soft mt-1 flex items-center gap-1 text-footnote font-bold text-primary"><Lightbulb className="h-3.5 w-3.5" />{trf("技巧：{0}", TECHNIQUES[s.tech].name)}</button>}

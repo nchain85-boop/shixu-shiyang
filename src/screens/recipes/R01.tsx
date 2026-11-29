@@ -1,4 +1,4 @@
-import { tr, trf, joinT, isEn } from '@/lib/i18n'
+import { tr, trf, joinT, isEn, mdLong, tSoft } from '@/lib/i18n'
 import * as React from 'react'
 import { Search, SlidersHorizontal, X, RotateCcw, ChevronRight } from 'lucide-react'
 import { Page, LargeTitle, NavBar, RecipeRow, RecipeCard, Chip, Empty, SectionHeader } from '@/components/shell'
@@ -11,7 +11,7 @@ import { RECIPES, CATS, CUISINES, CAT_LABEL, CUISINE_LABEL, totalTime, DIFF, typ
 import { INGREDIENTS } from '@/data/ingredients'
 import { TERMS } from '@/data/terms'
 import type { TermId } from '@/lib/solar'
-import { cn } from '@/lib/utils'
+import { cn, has } from '@/lib/utils'
 
 export interface Filters { q?: string; cat?: Cat | 'quick'; cats?: Cat[]; cuisine?: Cuisine; maxTime?: number; diffs: number[]; tools: string[]; term?: TermId; ing?: string; fitMe: boolean }
 const EMPTY: Filters = { diffs: [], tools: [], fitMe: true }
@@ -20,7 +20,7 @@ const TOOLS = ['炒锅', '汤锅', '蒸锅', '砂锅', '平底锅', '电饭锅']
 export function applyFilters(f: Filters, prefs: Prefs, ignoreFit = false): Recipe[] {
   let list = RECIPES.filter((r) => {
     if (prefs.allergyMode === 'list' && r.allergens.some((a) => prefs.allergies.includes(a))) return false // hard rule
-    if (f.q && !(r.name.includes(f.q) || r.desc.includes(f.q) || r.ings.some((x) => INGREDIENTS[x.id].name.includes(f.q!)))) return false
+    if (f.q && !(has(r.name, f.q) || has(r.desc, f.q) || r.ings.some((x) => has(INGREDIENTS[x.id].name, f.q!) || has(INGREDIENTS[x.id].alias, f.q!)))) return false
     if (f.cat === 'quick' && totalTime(r) > 20) return false
     if (f.cat && f.cat !== 'quick' && r.cat !== f.cat) return false
     if (f.cats && !f.cats.includes(r.cat)) return false
@@ -67,7 +67,7 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
 
   return (
     <Page innerRef={scrollRef}>
-      {title ? <NavBar title={title} subtitle={trf("找到 {0} 道", list.length)} right={<FilterBtn n={labels.length} onClick={() => setSheet(true)} />} />
+      {title ? <NavBar title={init.cuisine && CUISINE_LABEL[init.cuisine] ? CUISINE_LABEL[init.cuisine] : tSoft(title)} subtitle={trf("找到 {0} 道", list.length)} right={<FilterBtn n={labels.length} onClick={() => setSheet(true)} />} />
         : <LargeTitle title={tr("食谱")} sub={trf("{0} 道 · 按{1}与你的偏好排序", RECIPES.length, TERMS.xiaoxue.name)} right={<FilterBtn n={labels.length} onClick={() => setSheet(true)} />} />}
       <div className="px-gutter">
         <button onClick={() => push('J02', { from: 'recipes', q: f.q })} className="press flex h-12 w-full items-center gap-2.5 rounded-input bg-card px-4 text-left shadow-card">
@@ -107,7 +107,7 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
           {lastCooked && (
             <div className="px-gutter pt-4">
               <button onClick={() => push('R02', { id: lastCooked.recipeId })} className="press flex h-[60px] w-full items-center gap-3 rounded-card bg-sun-soft px-3">
-                <Art name="alarm-clock" size={28} /><span className="flex-1 text-left"><span className="block text-callout font-bold text-ink">{trf("最近做过 · {0}", lastCooked.name)}</span><span className="text-caption text-[#6B4C00]">{trf("11 月 28 日 · {0} 分钟 · 再做一次", lastCooked.minutes)}</span></span><ChevronRight className="h-4 w-4 text-ink-3" />
+                <Art name="alarm-clock" size={28} /><span className="flex-1 text-left"><span className="block text-callout font-bold text-ink">{trf("最近做过 · {0}", lastCooked.name)}</span><span className="text-caption text-[#6B4C00]">{lastCooked.minutes ? trf("{0} · {1} 分钟 · 再做一次", mdLong(+lastCooked.date.slice(5, 7), +lastCooked.date.slice(8)), lastCooked.minutes) : trf("{0} · 再做一次", mdLong(+lastCooked.date.slice(5, 7), +lastCooked.date.slice(8)))}</span></span><ChevronRight className="h-4 w-4 text-ink-3" />
               </button>
             </div>
           )}
@@ -136,7 +136,7 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
             </div>
           ) : (
             <Empty art="cooking" title={tr("当前没有符合条件的菜")} text={prefs.allergyMode === 'list' && prefs.allergies.length ? trf("已持续排除含 {0} 的菜", joinT(prefs.allergies)) : tr("试试放宽耗时或去掉一个条件")}>
-              <button onClick={() => update({ ...EMPTY, q: f.q })} className="press flex h-10 items-center gap-1 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary"><RotateCcw className="h-4 w-4" />{tr("清除一般条件")}</button>
+              <button onClick={() => update({ ...EMPTY, q: f.q })} className="press flex h-10 items-center gap-1 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700"><RotateCcw className="h-4 w-4" />{tr("清除一般条件")}</button>
               {f.q && <button onClick={() => push('J02', { from: 'recipes', q: f.q })} className="press h-10 rounded-full border border-line bg-card px-4 text-footnote font-bold text-ink-2">{tr("修改关键词")}</button>}
             </Empty>
           )}
@@ -157,13 +157,14 @@ function FilterBtn({ n, onClick }: { n: number; onClick: () => void }) {
 }
 
 /** R01a 食谱筛选 — edits a draft; only 「查看 N 道」 writes the list. */
+const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (<div className="pt-4"><div className="pb-2 text-footnote font-bold text-ink-2">{title}</div><div className="flex flex-wrap gap-2">{children}</div></div>)
+
 function FilterSheet({ open, onOpenChange, value, onApply }: { open: boolean; onOpenChange: (o: boolean) => void; value: Filters; onApply: (f: Filters) => void }) {
   const prefs = useApp((s) => s.prefs)
   const [d, setD] = React.useState(value)
   React.useEffect(() => { if (open) setD(value) }, [open, value])
   const n = applyFilters(d, prefs, true).length
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v])
-  const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (<div className="pt-4"><div className="pb-2 text-footnote font-bold text-ink-2">{title}</div><div className="flex flex-wrap gap-2">{children}</div></div>)
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       {open && (

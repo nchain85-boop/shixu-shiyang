@@ -13,6 +13,13 @@ import { INGREDIENTS } from '@/data/ingredients'
 import { scaleQty } from '@/lib/cart'
 import { cn } from '@/lib/utils'
 
+const Group = ({ title, n, total, children }: { title: string; n: number; total: number; children: React.ReactNode }) => (
+  <section className="rounded-panel bg-card px-4 pb-2 pt-3 shadow-card">
+    <div className="flex items-center justify-between"><h2 className="text-headline text-ink">{title}</h2><span className={cn('tnum text-footnote font-bold', n === total ? 'text-ok' : 'text-ink-3')}>{n === total && <CheckCircle2 className="mr-1 inline h-4 w-4" />}{n}/{total}</span></div>
+    {children}
+  </section>
+)
+
 /** R03 跟做准备 — physical check, allergy check, equipment, guidance mode. */
 export default function R03({ id, serves: s0, missing = [] }: { id: string; serves?: number; missing?: string[] }) {
   const r = RECIPE[id]
@@ -46,12 +53,6 @@ export default function R03({ id, serves: s0, missing = [] }: { id: string; serv
     useApp.getState().pop()
     push('R04', { sessionId: sid })
   }
-  const Group = ({ title, n, total, children }: { title: string; n: number; total: number; children: React.ReactNode }) => (
-    <section className="rounded-panel bg-card px-4 pb-2 pt-3 shadow-card">
-      <div className="flex items-center justify-between"><h2 className="text-headline text-ink">{title}</h2><span className={cn('tnum text-footnote font-bold', n === total ? 'text-ok' : 'text-ink-3')}>{n === total && <CheckCircle2 className="mr-1 inline h-4 w-4" />}{n}/{total}</span></div>
-      {children}
-    </section>
-  )
   return (
     <Page tabBar={false} innerRef={scroller} bottom={
       <div className="glass rounded-[30px] p-1.5">
@@ -73,7 +74,7 @@ export default function R03({ id, serves: s0, missing = [] }: { id: string; serv
             return (
               <div key={x.id} data-check={'ing-' + x.id} className={cn('flex min-h-[80px] items-center gap-1 border-b border-line py-2 last:border-0', blocker === 'ing-' + x.id && 'rounded-thumb bg-bad-soft')}>
                 <Checkbox tone="ok" checked={on} onCheckedChange={(v) => { setHave((h) => (v ? [...h, x.id] : h.filter((k) => k !== x.id))); setBlocker(null) }} aria-label={trf("{0}已在手边", ing.name)} className="-ml-2" />
-                <span className="relative grid h-[64px] w-[64px] shrink-0 place-items-center overflow-hidden rounded-[10px] bg-violet-mist"><IngImg ing={ing} size={52} fill /></span><span className="ml-3 flex-1 text-callout text-ink">{ing.name}</span>
+                <span className="relative grid h-[64px] w-[64px] shrink-0 place-items-center overflow-hidden rounded-[10px] bg-violet-mist"><IngImg ing={ing} size={52} fill decorative /></span><span className="ml-3 flex-1 text-callout text-ink">{ing.name}</span>
                 {missing.includes(x.id) && !on && <button onClick={() => openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves, preselect: [x.id] } })} className="press-soft flex h-9 items-center gap-1 px-2 text-caption font-bold text-primary"><ShoppingBasket className="h-3.5 w-3.5" />{tr("去采购")}</button>}
                 <span className="tnum text-footnote font-bold text-ink-2">{q === null ? unitLabel(x.u) : `${q} ${unitLabel(x.u)}`}</span>
               </div>
@@ -112,7 +113,7 @@ export default function R03({ id, serves: s0, missing = [] }: { id: string; serv
           <Accordion type="single" collapsible>
             {r.steps.map((s, i) => (
               <AccordionItem key={i} value={'s' + i}>
-                <AccordionTrigger><span className="flex items-center gap-2"><span className="tnum grid h-6 w-6 place-items-center rounded-full bg-violet-soft text-caption text-primary">{i + 1}</span>{s.t}<span className="text-caption font-normal text-ink-3">{trf("{0} 分钟", s.min)}</span></span></AccordionTrigger>
+                <AccordionTrigger><span className="flex items-center gap-2"><span className="tnum grid h-6 w-6 place-items-center rounded-full bg-violet-soft text-caption text-primary-700">{i + 1}</span>{s.t}<span className="text-caption font-normal text-ink-3">{trf("{0} 分钟", s.min)}</span></span></AccordionTrigger>
                 <AccordionContent>{s.d}{s.cue && <span className="mt-1 block text-ok">{trf("完成参照：{0}", s.cue)}</span>}{s.safety && <span className="mt-1 block text-bad">{trf("安全：{0}", s.safety)}</span>}</AccordionContent>
               </AccordionItem>
             ))}

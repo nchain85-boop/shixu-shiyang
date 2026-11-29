@@ -41,7 +41,7 @@ export default function C03({ lineKey }: { lineKey: string }) {
         <div className="flex items-center gap-4 rounded-panel bg-card p-4 shadow-card">
           <span className="grid h-16 w-16 place-items-center rounded-thumb bg-violet-mist"><IngImg ing={ing} size={64} /></span>
           <div className="flex-1"><div className="flex items-center gap-2"><span className="text-title-2 text-ink">{ing.name}</span><Badge variant={line.done ? 'ok' : 'sun'}>{line.done ? tr("已备齐") : tr("待买")}</Badge></div>
-            <button onClick={() => push('J07', { id: line.ing, from: 'cart', lineKey: line.key })} className="press-soft mt-1 flex items-center text-footnote font-bold text-primary">{tr("查看食材与挑选")}<ChevronRight className="h-4 w-4" /></button></div>
+            <button onClick={() => push('J07', { id: line.ing, from: 'cart', lineKey: line.key })} className="press-soft mt-1 flex min-h-11 items-center text-footnote font-bold text-primary">{tr("查看食材与挑选")}<ChevronRight className="h-4 w-4" /></button></div>
         </div>
         <div className="mt-3 rounded-panel bg-night p-4 text-white shadow-float">
           <div className="flex items-start justify-between">
@@ -52,7 +52,7 @@ export default function C03({ lineKey }: { lineKey: string }) {
           <div className="mt-3 flex justify-between border-t border-white/10 pt-2 text-footnote text-white/70"><span>{tr("参考花费")}</span><span className="tnum font-bold text-white">{yuan(Math.round(linePrice(line.ing, plan, line.unit) * 10) / 10)}</span></div>
         </div>
         {ing.pick && <div className="mt-3 rounded-card bg-sun-soft p-3.5 text-footnote text-[#5C4200]"><b>{tr("挑选提示")}</b> · {ing.pick[0]}</div>}
-        {note && <p className="mt-3 flex items-start gap-2 rounded-input bg-violet-mist p-3 text-footnote text-primary"><Info className="mt-px h-4 w-4 shrink-0" />{note}</p>}
+        {note && <p className="mt-3 flex items-start gap-2 rounded-input bg-violet-mist p-3 text-footnote text-primary-700"><Info className="mt-px h-4 w-4 shrink-0" />{note}</p>}
         <h2 className="mt-5 text-headline text-ink">{trf("来源 · {0}", line.sources.length)}</h2>
         <div className="mt-2 rounded-card bg-card px-3 shadow-card">
           {line.sources.map((s) => (

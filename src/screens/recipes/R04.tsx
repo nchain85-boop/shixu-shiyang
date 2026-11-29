@@ -149,7 +149,7 @@ export default function R04({ sessionId }: { sessionId: string }) {
                 const st = i < session.step ? tr("已完成") : i === session.step ? tr("当前") : tr("待进行")
                 return (
                   <li key={i}><button onClick={() => { setViewStep(i === session.step ? null : i); setOverview(false) }} className="press-soft flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left last:border-0">
-                    <span className={cn('tnum grid h-7 w-7 place-items-center rounded-full text-caption font-bold', st === '已完成' ? 'bg-ok text-white' : st === '当前' ? 'bg-primary text-white' : 'bg-violet-soft text-primary')}>{st === '已完成' ? <Check className="h-4 w-4" /> : i + 1}</span>
+                    <span className={cn('tnum grid h-7 w-7 place-items-center rounded-full text-caption font-bold', st === '已完成' ? 'bg-ok text-white' : st === '当前' ? 'bg-primary text-white' : 'bg-violet-soft text-primary-700')}>{st === '已完成' ? <Check className="h-4 w-4" /> : i + 1}</span>
                     <span className="flex-1 text-callout text-ink">{s.t}</span><span className={cn('text-caption font-bold', st === '当前' ? 'text-primary' : 'text-ink-3')}>{st === '待进行' ? tr("预览") : st}</span>
                   </button></li>
                 )
@@ -188,11 +188,11 @@ function HelpSheet({ open, entry, onClose, stepNo, step, recipeId, onSafeStop }:
                   {step.tech && <button onClick={() => { onClose(); push('R07', { id: step.tech, recipeId, step: stepNo }) }} className="mt-2 flex items-center gap-1 text-footnote font-bold text-primary"><Lightbulb className="h-4 w-4" />{trf("看图文技巧：{0}", TECHNIQUES[step.tech].name)}</button>}</AccordionContent></AccordionItem>
               <AccordionItem value="problem"><AccordionTrigger>{tr("处理遇到的问题")}</AccordionTrigger>
                 <AccordionContent>
-                  <div className="flex flex-wrap gap-2" role="radiogroup">{Object.keys(PROBLEMS).map((k) => <button key={k} role="radio" aria-checked={prob === k} onClick={() => setProb(k)} className={cn('press h-9 rounded-full border px-3.5 text-footnote', prob === k ? 'border-primary bg-violet-soft font-bold text-primary' : 'border-line bg-card text-ink-2')}>{tr(k)}</button>)}</div>
+                  <div className="flex flex-wrap gap-2" role="radiogroup">{Object.keys(PROBLEMS).map((k) => <button key={k} role="radio" aria-checked={prob === k} onClick={() => setProb(k)} className={cn('press h-9 rounded-full border px-3.5 text-footnote', prob === k ? 'border-primary bg-violet-soft font-bold text-primary-700' : 'border-line bg-card text-ink-2')}>{tr(k)}</button>)}</div>
                   {prob && (
                     <div className="mt-3 animate-fade-up space-y-2">
                       <p className="text-subhead text-ink">{PROBLEMS[prob].fix}</p>
-                      <p className="rounded-thumb bg-violet-mist px-3 py-2 text-footnote text-primary">{trf("继续前确认：{0}", PROBLEMS[prob].check)}</p>
+                      <p className="rounded-thumb bg-violet-mist px-3 py-2 text-footnote text-primary-700">{trf("继续前确认：{0}", PROBLEMS[prob].check)}</p>
                       {PROBLEMS[prob].risky && <Button variant="destructive" className="w-full" onClick={onSafeStop}><ShieldAlert className="h-4 w-4" />{tr("安全停止")}</Button>}
                     </div>
                   )}

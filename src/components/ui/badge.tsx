@@ -6,7 +6,7 @@ const badgeVariants = cva('inline-flex items-center gap-1 rounded-full font-bold
   variants: {
     variant: {
       default: 'bg-primary text-white',
-      soft: 'bg-violet-soft text-primary',
+      soft: 'bg-violet-soft text-primary-700',
       sun: 'bg-sun text-ink',
       ok: 'bg-ok-soft text-ok',
       bad: 'bg-bad-soft text-bad',

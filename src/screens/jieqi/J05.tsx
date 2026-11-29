@@ -15,6 +15,15 @@ import { DEMO_NOW, TODAY, STORY } from '@/data/misc'
 import { uid } from '@/lib/utils'
 
 /** J05 节气详情 */
+/** Title from the first words of the note: whole words for spaced languages, 8 characters for Chinese. */
+function autoTitle(text: string) {
+  const s = text.trim()
+  if (!/\s/.test(s)) return s.slice(0, 8) + (s.length > 8 ? '…' : '')
+  let out = ''
+  for (const w of s.split(/\s+/)) { if ((out + ' ' + w).trim().length > 20) break; out = (out + ' ' + w).trim() }
+  return (out || s.slice(0, 20)) + (out.length < s.length ? '…' : '')
+}
+
 export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) {
   const T = TERMS[id]
   const push = useApp((s) => s.push)
@@ -99,7 +108,7 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
               <article key={c.title} className="rounded-card bg-card p-4 shadow-card">
                 <h3 className="text-headline text-ink">{c.title}</h3>
                 <p className="mt-1 text-subhead text-ink-2">{c.text}</p>
-                <p className="mt-2 rounded-thumb bg-violet-mist px-3 py-2 text-footnote text-primary"><b>{tr("现代做法")}</b> · {c.modern}</p>
+                <p className="mt-2 rounded-thumb bg-violet-mist px-3 py-2 text-footnote text-primary-700"><b>{tr("现代做法")}</b> · {c.modern}</p>
                 <p className="mt-2 text-caption text-ink-3">{trf("来源：{0}", c.source)}</p>
               </article>
             ))}
@@ -160,9 +169,9 @@ export function ObservationSheet({ open, onOpenChange, term, existing }: { open:
       {open && (
         <SheetContent title={existing ? tr("编辑观察") : tr("记一条观察")} description={tr("记录这个节气里看到的天气、菜场和餐桌")}
           footer={<div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>{tr("取消")}</Button>
-            <Button className="flex-[2]" disabled={!text.trim() || !!dup} onClick={() => { save({ id: existing?.id ?? 'o' + uid(), date, term: t, title: title.trim() || text.slice(0, 8), text }); onOpenChange(false); showToast({ msg: tr("观察已保存，可在「我的 · 节气观察」查看") }) }}>{tr("保存观察")}</Button></div>}>
+            <Button className="flex-[2]" disabled={!text.trim() || !date || !!dup} onClick={() => { save({ id: existing?.id ?? 'o' + uid(), date, term: t, title: title.trim() || autoTitle(text), text }); onOpenChange(false); showToast({ msg: tr("观察已保存，可在「我的 · 节气观察」查看") }) }}>{tr("保存观察")}</Button></div>}>
           <div className="space-y-3">
-            <label className="block"><span className="text-footnote font-bold text-ink-2">{tr("日期")}</span><Input type="date" className="mt-1" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+            <label className="block"><span className="text-footnote font-bold text-ink-2">{tr("日期")}</span><Input type="date" required aria-invalid={!date} className="mt-1" value={date} onChange={(e) => setDate(e.target.value)} />{!date && <span role="alert" className="mt-1 block text-caption font-bold text-bad">{tr("请选择日期")}</span>}</label>
             <label className="block"><span className="text-footnote font-bold text-ink-2">{tr("节气")}</span>
               <select value={t} onChange={(e) => setT(e.target.value as TermId)} className="mt-1 h-12 w-full rounded-input border border-line bg-card px-3 text-callout">{TERM_ORDER.map((x) => <option key={x} value={x}>{TERMS[x].name}</option>)}</select></label>
             {dup && <p role="alert" className="rounded-thumb bg-sun-soft px-3 py-2 text-footnote text-[#6B4C00]">{trf("这一天已有一条{0}观察「{1}」，请到「我的 · 节气观察」打开原记录继续编辑。", TERMS[t].name, dup.title)}</p>}

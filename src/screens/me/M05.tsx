@@ -1,5 +1,6 @@
 import { tr, trf, joinT } from '@/lib/i18n'
 import * as React from 'react'
+import { useRecordPhoto } from '@/lib/photos'
 import { MoreHorizontal, Pencil, Trash2, RotateCw, BookOpen } from 'lucide-react'
 import { Page, NavBar } from '@/components/shell'
 import { Button } from '@/components/ui/button'
@@ -25,6 +26,7 @@ export default function M05({ id }: { id: string }) {
   const [confirmDel, setConfirmDel] = React.useState(false)
   const [note, setNote] = React.useState(r?.note ?? '')
   const [taste, setTaste] = React.useState(r?.taste ?? tr("刚好"))
+  const photoSrc = useRecordPhoto(r?.id, r?.photo)
   if (!r) return <Page tabBar={false}><NavBar title={tr("记录")} /><p className="pt-10 text-center text-ink-3">{tr("记录已删除")}</p></Page>
   const recipe = RECIPE[r.recipeId]
   return (
@@ -40,7 +42,7 @@ export default function M05({ id }: { id: string }) {
           </div></>}
       </div>} />
       <div className="px-gutter">
-        <div className="overflow-hidden rounded-panel shadow-float"><Dish art={recipe.art} bg="night" className="h-[220px] w-full" /></div>
+        <div className="overflow-hidden rounded-panel shadow-float">{photoSrc ? <img src={photoSrc} alt={tr("我的成品照片")} className="h-[220px] w-full object-cover" /> : <Dish art={recipe.art} bg="night" className="h-[220px] w-full" />}</div>
         {!r.photo && <p className="mt-1.5 text-caption text-ink-3">{tr("这次没有拍照 · 显示食谱示意图")}</p>}
         <h1 className="mt-4 font-display text-title-1 text-ink">{r.name}</h1>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">

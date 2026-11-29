@@ -169,11 +169,12 @@ export function Dish({
 }
 
 /** Ingredient image: the photo when there is one (cropped to fill), otherwise the 3D illustration. */
-export function IngImg({ ing, size, className, fill }: { ing: { art: string; photo?: string; name: string }; size: number; className?: string; fill?: boolean }) {
+/** `decorative`: the name is already shown as text next to the image, so screen readers skip the image. */
+export function IngImg({ ing, size, className, fill, decorative }: { ing: { art: string; photo?: string; name: string }; size: number; className?: string; fill?: boolean; decorative?: boolean }) {
   const [failed, setFailed] = useState(false)
   if (ing.photo && !failed) {
-    return <img src={ing.photo} alt={ing.name} loading="lazy" decoding="async" onError={() => setFailed(true)} draggable={false}
+    return <img src={ing.photo} alt={decorative ? '' : ing.name} loading="lazy" decoding="async" onError={() => setFailed(true)} draggable={false}
       className={cn('select-none object-cover', fill ? 'absolute inset-0 h-full w-full' : 'rounded-[10px]', className)} style={fill ? undefined : { width: size, height: size }} />
   }
-  return <Art name={ing.art} size={size} alt={ing.name} className={className} />
+  return <Art name={ing.art} size={size} alt={decorative ? '' : ing.name} className={className} />
 }

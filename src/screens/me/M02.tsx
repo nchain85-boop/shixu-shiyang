@@ -17,6 +17,10 @@ const GOALS = ['多吃蔬菜', '控制油盐', '高蛋白', '控糖', '每周下
 const MEALS = ['早餐', '午餐', '晚餐', '加餐']
 const TOOLS = ['炒锅', '汤锅', '蒸锅', '砂锅', '平底锅', '电饭锅', '烤箱', '空气炸锅']
 
+const Card = ({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) => (
+  <section className="rounded-panel bg-card p-4 shadow-card"><h2 className="text-headline text-ink">{title}</h2>{sub && <p className="text-caption text-ink-3">{sub}</p>}<div className="mt-3">{children}</div></section>
+)
+
 /** M02 饮食偏好 — the user's saved dietary profile; edits stay a draft until saved. */
 export default function M02() {
   const prefs = useApp((s) => s.prefs)
@@ -32,9 +36,6 @@ export default function M02() {
   React.useEffect(() => setD((x) => ({ ...x, city: prefs.city })), [prefs.city]) // region applies on its own
   const dirty = JSON.stringify({ ...d, city: '' }) !== JSON.stringify({ ...prefs, city: '' })
   const tog = (k: 'tastes' | 'dislikes' | 'allergies' | 'tools' | 'cuisines' | 'goals' | 'meals', v: string) => setD((x) => ({ ...x, [k]: (x[k] as string[]).includes(v) ? (x[k] as string[]).filter((y) => y !== v) : [...(x[k] as string[]), v] }))
-  const Card = ({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) => (
-    <section className="rounded-panel bg-card p-4 shadow-card"><h2 className="text-headline text-ink">{title}</h2>{sub && <p className="text-caption text-ink-3">{sub}</p>}<div className="mt-3">{children}</div></section>
-  )
   return (
     <Page tabBar={false} bottom={<div className="glass rounded-[30px] p-1.5"><Button className="w-full" disabled={!dirty || busy} onClick={() => { setBusy(true); setTimeout(() => { save(d); setBusy(false); showToast({ msg: sessions ? tr("偏好已保存 · 进行中的跟做会在恢复时重新核对") : tr("偏好已保存，推荐与筛选已更新") }) }, 500) }}>{busy ? tr("正在保存…") : dirty ? tr("保存偏好") : tr("已保存")}</Button></div>}>
       <NavBar title={tr("饮食偏好")} onBack={() => (dirty ? setLeave(true) : pop())} />

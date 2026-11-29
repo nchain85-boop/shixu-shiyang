@@ -93,3 +93,6 @@ export function localizeObservations(obs: Observation[], lang: Lang, zhSeed: Obs
     return { ...o, ...(lang === 'en' ? e : z) }
   })
 }
+
+/** Chinese name of a term regardless of the current language (records store the Chinese value). */
+export function termNameZh(id: keyof typeof TERMS): string { snapshot(); return ZH.terms[id]?.name ?? TERMS[id].name }

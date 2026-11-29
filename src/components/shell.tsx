@@ -28,7 +28,7 @@ export function Page({ children, className, tabBar = true, bottom, bg = 'bg-bg',
   return (
     <PageCtx.Provider value={{ scrolled }}>
       <div className={cn('absolute inset-0 flex flex-col', bg)}>
-        <div
+        <main
           ref={innerRef}
           data-scroll
           className={cn('no-scrollbar relative min-h-0 flex-1 overflow-y-auto overscroll-contain', className)}
@@ -36,7 +36,7 @@ export function Page({ children, className, tabBar = true, bottom, bg = 'bg-bg',
         >
           {children}
           <div style={{ height: (tabBar ? 104 : 24) + (bottom ? 84 : 0) }} />
-        </div>
+        </main>
         {bottom && (
           <div className={cn('absolute inset-x-0 z-30 px-gutter', tabBar ? 'bottom-[96px]' : 'bottom-0 pb-[calc(var(--safe-bottom)+6px)]')}>
             {bottom}
@@ -64,7 +64,7 @@ export function NavBar({ title, right, onBack, overlay, light, subtitle }: {
           </span>
         </button>
         <div className={cn('min-w-0 flex-1 text-center transition-opacity duration-200', overlay && !scrolled ? 'opacity-0' : 'opacity-100')}>
-          <div className={cn('truncate text-headline', light && !scrolled ? 'text-white' : 'text-ink')}>{title}</div>
+          <h1 className={cn('truncate text-headline', light && !scrolled ? 'text-white' : 'text-ink')}>{title}</h1>
           {subtitle && <div className="truncate text-caption text-ink-3">{subtitle}</div>}
         </div>
         <div className="flex min-w-[44px] items-center justify-end gap-1">{right}</div>
@@ -144,7 +144,7 @@ export function Stepper({ value, onChange, min = 1, max = 20, step = 1, format, 
 export function Chip({ active, children, onClick, onRemove, className, icon }: { active?: boolean; children: React.ReactNode; onClick?: () => void; onRemove?: () => void; className?: string; icon?: React.ReactNode }) {
   return (
     <span className={cn('inline-flex h-9 shrink-0 items-center rounded-full border text-footnote transition-all duration-300',
-      active ? 'border-primary bg-violet-soft font-bold text-primary' : 'border-line bg-card font-medium text-ink-2', className)}>
+      active ? 'border-primary bg-violet-soft font-bold text-primary-700' : 'border-line bg-card font-medium text-ink-2', className)}>
       <button onClick={onClick} aria-pressed={active} className={cn('press-soft flex h-full items-center gap-1.5', onRemove ? 'pl-3.5 pr-1' : 'px-3.5')}>
         {icon}{active && !onRemove && !icon && <Check className="h-3.5 w-3.5" strokeWidth={3} />}{children}
       </button>
@@ -174,14 +174,14 @@ export function RecipeCard({ id, badge, width = 160, onAdd, reason }: { id: stri
         <Dish art={r.art} bg="soft" className="h-[176px] w-full" />
         <div className="px-3 pb-3 pt-2.5">
           <div className={cn("text-headline text-ink", isEn() ? "line-clamp-2 min-h-[44px]" : "truncate")}>{r.name}</div>
-          <div className="mt-0.5 line-clamp-1 text-caption text-ink-3">{reason ?? r.desc}</div>
+          <div className={cn("mt-0.5 text-caption text-ink-3", isEn() ? "line-clamp-2" : "line-clamp-1")}>{reason ?? r.desc}</div>
           <div className="mt-1.5 flex items-center gap-1 text-caption text-ink-2"><span className="text-sun-deep">★</span>{r.rating} <span className="text-ink-3">{trf("({0}k 人做过)", (r.cooks / 1000).toFixed(1))}</span></div>
           <div className="mt-1 flex items-center justify-between pr-1">
             <span className="tnum text-title-3 text-primary">{totalTime(r)}<span className="ml-0.5 text-caption font-bold">{tr("分钟")}</span></span>
           </div>
         </div>
       </button>
-      {badge && <span className={cn('pointer-events-none absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[10px] font-black tracking-wide', badge.tone === 'night' ? 'bg-night text-white' : badge.tone === 'sun' ? 'bg-sun text-ink' : 'bg-violet-soft text-primary')}>{badge.text}</span>}
+      {badge && <span className={cn('pointer-events-none absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[10px] font-black tracking-wide', badge.tone === 'night' ? 'bg-night text-white' : badge.tone === 'sun' ? 'bg-sun text-ink' : 'bg-violet-soft text-primary-700')}>{badge.text}</span>}
       <FavButton on={fav} label={r.name} size="sm" className="absolute right-0.5 top-0.5" onToggle={() => { toggle(id); showToast({ msg: fav ? trf("已取消收藏「{0}」", r.name) : trf("已收藏「{0}」", r.name), undo: () => toggle(id) }) }} />
       <button aria-label={trf("把{0}的食材加入购物车", r.name)} onClick={onAdd ?? (() => useApp.getState().openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves: useApp.getState().prefs.serves } }))}
         className="press absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-full">
@@ -227,7 +227,7 @@ export function IngredientTile({ id, note, className, square = true }: { id: str
         </div>
         <div className="px-2.5 pb-2.5 pt-2">
           <div className="truncate text-subhead font-bold text-ink">{i.name}</div>
-          <div className="truncate text-caption text-ink-3">{note ?? supplyText(i.supply)}</div>
+          <div className={cn("text-caption text-ink-3", isEn() ? "line-clamp-2" : "truncate")}>{note ?? supplyText(i.supply)}</div>
         </div>
       </button>
       <FavButton on={fav} label={i.name} size="sm" className="absolute right-0 top-0" onToggle={() => toggle(id)} />

@@ -1,5 +1,6 @@
 import { tr, trf, isEn, joinT } from '@/lib/i18n'
 import * as React from 'react'
+import { appNow } from '@/lib/clock'
 import { Flame, Carrot, CookingPot, Clock, AlertTriangle } from 'lucide-react'
 import { Page, NavBar } from '@/components/shell'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -26,7 +27,7 @@ export default function R05({ sessionId }: { sessionId: string }) {
   )
   const r = RECIPE[s.recipeId]
   const step = r.steps[s.step]
-  const hours = s.pausedAt ? (new Date('2026-11-28T18:40:00+08:00').getTime() - s.pausedAt) / 36e5 : 0
+  const hours = s.pausedAt ? (appNow().getTime() - s.pausedAt) / 36e5 : 0
   const items = [
     { id: 'heat', Icon: Flame, title: tr("热源"), text: tr("确认灶具已关闭；继续时重新开中小火") },
     { id: 'food', Icon: Carrot, title: tr("现有食材"), text: hours > 2 ? trf("已暂停约 {0} 小时：锅内鸡汤需冷藏过，重新煮沸 3 分钟后再继续", Math.round(hours)) : tr("锅内食材状态正常") },

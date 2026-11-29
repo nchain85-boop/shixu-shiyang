@@ -1,5 +1,6 @@
 import { tr, trf, tSoft } from '@/lib/i18n'
 import * as React from 'react'
+import { has } from '@/lib/utils'
 import { ChevronLeft, Search, X, Clock, TrendingUp, ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { Page, RecipeRow, Empty, SupplyBadge } from '@/components/shell'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -28,23 +29,27 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
   React.useEffect(() => { if (!initial) setTimeout(() => inputRef.current?.focus(), 350) }, [initial])
   React.useEffect(() => { if (initial) setHistory([initial, ...history.filter((h) => h !== initial)].slice(0, 8)) /* eslint-disable-next-line */ }, [])
 
-  const submit = (w: string) => {
-    const v = w.trim(); if (!v) return
-    setText(v); setQ(v); inputRef.current?.blur()
-    setHistory([v, ...history.filter((h) => h !== v)].slice(0, 8))
-  }
-  const res = React.useMemo(() => {
-    if (!q) return { recipes: [], ings: [], terms: [] }
+  const search = (q: string) => {
+    if (!q.trim()) return { recipes: [] as { id: string; field: string | null }[], ings: [] as (typeof INGREDIENTS)[string][], terms: [] as ReturnType<typeof termsOfYear> }
     const recipes = RECIPES.map((r) => {
-      const hitIng = r.ings.map((x) => INGREDIENTS[x.id]).find((i) => i.name.includes(q) || i.alias?.includes(q))
-      const field = r.name.includes(q) ? null : hitIng ? trf("含{0}", hitIng.name) : r.desc.includes(q) ? tr("简介提到") : undefined
+      const hitIng = r.ings.map((x) => INGREDIENTS[x.id]).find((i) => has(i.name, q) || has(i.alias, q))
+      const field = has(r.name, q) ? null : hitIng ? trf("含{0}", hitIng.name) : has(r.desc, q) ? tr("简介提到") : undefined
       return field === undefined ? null : { id: r.id, field }
     }).filter(Boolean) as { id: string; field: string | null }[]
-    const ings = Object.values(INGREDIENTS).filter((i) => i.name.includes(q) || i.alias?.includes(q))
+    const ings = Object.values(INGREDIENTS).filter((i) => has(i.name, q) || has(i.alias, q))
     const year = termsOfYear(2026)
-    const terms = year.filter((t) => TERMS[t.id].name.includes(q) || TERMS[t.id].foods.some((f) => INGREDIENTS[f]?.name.includes(q)))
+    const terms = year.filter((t) => has(TERMS[t.id].name, q) || has(TERMS[t.id].pinyin, q) || TERMS[t.id].foods.some((f) => has(INGREDIENTS[f]?.name, q)))
     return { recipes, ings, terms }
-  }, [q])
+  }
+  const submit = (w: string) => {
+    const v = w.trim().slice(0, 40); if (!v) return
+    setText(v); setQ(v); inputRef.current?.blur()
+    // Only remember searches that found something, so history stays useful.
+    const r = search(v)
+    if (r.recipes.length + r.ings.length + r.terms.length) setHistory([v, ...history.filter((h) => h !== v)].slice(0, 8))
+  }
+  const res = React.useMemo(() => search(q), [q])
+
   const count = { all: res.recipes.length + res.ings.length + res.terms.length, recipe: res.recipes.length, ing: res.ings.length, term: res.terms.length }
 
   return (
@@ -54,7 +59,7 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
           <button onClick={pop} aria-label={tr("返回")} className="press grid h-11 w-11 place-items-center"><ChevronLeft className="h-6 w-6 text-ink" strokeWidth={2.4} /></button>
           <form className="relative flex-1" onSubmit={(e) => { e.preventDefault(); if (!composing.current) submit(text) }}>
             <Search className="absolute left-3.5 top-3.5 h-5 w-5 text-ink-3" />
-            <input ref={inputRef} value={text} enterKeyHint="search" type="search" aria-label={tr("搜索食谱、食材或节气")} placeholder={tr("搜食谱、食材或节气")}
+            <input ref={inputRef} value={text} maxLength={40} enterKeyHint="search" type="search" aria-label={tr("搜索食谱、食材或节气")} placeholder={tr("搜食谱、食材或节气")}
               onCompositionStart={() => (composing.current = true)} onCompositionEnd={() => (composing.current = false)}
               onChange={(e) => { setText(e.target.value); if (!e.target.value) setQ('') }}
               className="h-12 w-full rounded-input border border-transparent bg-card pl-11 pr-11 text-callout shadow-card outline-none focus:border-violet focus:ring-4 focus:ring-violet/15 [&::-webkit-search-cancel-button]:hidden" />
@@ -65,7 +70,7 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
         {q && (
           <Tabs value={kind} onValueChange={(v) => setKind(v as Kind)} className="px-gutter pt-2">
             <TabsList className="w-full">
-              {([['all', '全部'], ['recipe', '食谱'], ['ing', '食材'], ['term', '节气']] as const).map(([k, l]) => <TabsTrigger key={k} value={k}>{tr(l)} <span className="tnum text-micro opacity-70">{count[k]}</span></TabsTrigger>)}
+              {([['all', '全部'], ['recipe', '食谱'], ['ing', '食材'], ['term', '节气']] as const).map(([k, l]) => <TabsTrigger key={k} value={k}>{tr(l)} <span className="tnum text-micro">{count[k]}</span></TabsTrigger>)}
             </TabsList>
           </Tabs>
         )}
@@ -79,7 +84,7 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
               <div className="divide-y divide-line rounded-card bg-card px-4 shadow-card">
                 {history.map((h) => (
                   <div key={h} className="flex h-[52px] items-center gap-3">
-                    <button onClick={() => submit(tSoft(h))} className="press-soft flex flex-1 items-center gap-3 text-left text-callout text-ink"><Clock className="h-4 w-4 text-ink-3" />{tSoft(h)}</button>
+                    <button onClick={() => submit(tSoft(h))} className="press-soft flex h-full min-h-11 flex-1 items-center gap-3 text-left text-callout text-ink"><Clock className="h-4 w-4 text-ink-3" />{tSoft(h)}</button>
                     <button aria-label={trf("删除 {0}", tSoft(h))} onClick={() => setHistory(history.filter((x) => x !== h))} className="press-soft grid h-11 w-11 place-items-center"><X className="h-4 w-4 text-ink-3" /></button>
                   </div>
                 ))}
@@ -101,7 +106,7 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
 
       {q && count[kind] === 0 && (
         <Empty art="magnifying-glass-tilted-left" title={trf("没有找到「{0}」", q)} text={tr("试试更短的关键词，或换成食材名称")}>
-          <button className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary" onClick={() => { setText(''); setQ(''); inputRef.current?.focus() }}>{tr("修改关键词")}</button>
+          <button className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700" onClick={() => { setText(''); setQ(''); inputRef.current?.focus() }}>{tr("修改关键词")}</button>
           {kind !== 'all' && <button className="press h-10 rounded-full border border-line bg-card px-4 text-footnote font-bold text-ink-2" onClick={() => setKind('all')}>{tr("清除筛选")}</button>}
         </Empty>
       )}

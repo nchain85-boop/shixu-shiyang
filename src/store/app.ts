@@ -107,6 +107,22 @@ const safeStorage: StateStorage = {
   removeItem: (k) => { try { localStorage.removeItem(k) } catch { /* noop */ } },
 }
 
+/** Keep only well-formed routes that exist in the registry, so a stale or corrupted saved stack can't crash the app.
+ *  Each tab keeps its own root; screens that only make sense mid-flow (finish/record) are not restored. */
+const ROOTS: Record<Tab, string> = { jieqi: 'J01', recipes: 'R01', cart: 'C01', me: 'M01' }
+const NOT_RESTORED = new Set(['R06'])
+function sanitizeStacks(saved: unknown, fallback: Record<Tab, Route[]>): Record<Tab, Route[]> {
+  const out = { ...fallback }
+  if (!saved || typeof saved !== 'object') return out
+  for (const t of Object.keys(ROOTS) as Tab[]) {
+    const list = (saved as any)[t]
+    if (!Array.isArray(list) || !list.length) continue
+    const ok = list.filter((r: any, i: number) => r && typeof r.key === 'string' && typeof r.name === 'string' && (i > 0 || r.name === ROOTS[t]) && !NOT_RESTORED.has(r.name) && (r.params === undefined || (typeof r.params === 'object' && r.params !== null)))
+    out[t] = ok.length && ok[0].name === ROOTS[t] ? ok : fallback[t]
+  }
+  return out
+}
+
 export const useApp = create<State>()(
   persist(
     (set, get) => ({
@@ -118,7 +134,9 @@ export const useApp = create<State>()(
       popToRoot: (t) => set((s) => { const k = t ?? s.tab; return { tab: k, stacks: { ...s.stacks, [k]: s.stacks[k].slice(0, 1) } } }),
 
       settings: { reduceMotion: false, reduceTransparency: false, lang: 'zh', seasonTheme: 'auto' },
-      setLang: (l) => { applyLanguage(l); set((s) => ({ settings: { ...s.settings, lang: l }, records: localizeRecords(s.records, l), observations: localizeObservations(s.observations, l, SEED_OBS) })) },
+      // Screens in other tabs carry titles built in the old language; return those tabs to their roots.
+      setLang: (l) => { applyLanguage(l); set((s) => ({ settings: { ...s.settings, lang: l }, records: localizeRecords(s.records, l), observations: localizeObservations(s.observations, l, SEED_OBS),
+        stacks: Object.fromEntries((Object.keys(s.stacks) as Tab[]).map((t) => [t, t === s.tab ? s.stacks[t] : s.stacks[t].slice(0, 1)])) as Record<Tab, Route[]> })) },
       setSetting: (k, v) => set((s) => ({ settings: { ...s.settings, [k]: v } })),
       setSeasonTheme: (v) => set((s) => ({ settings: { ...s.settings, seasonTheme: v } })),
       prefs: { city: '杭州', serves: 2, tastes: ['清淡', '鲜香'], dislikes: ['香菜', '肥肉'], allergyMode: 'none', allergies: [], tools: ['炒锅', '汤锅', '蒸锅'],
@@ -159,7 +177,11 @@ export const useApp = create<State>()(
       sessions: initialSessions,
       startSession: (recipeId, serves, guide) => {
         const existing = get().sessions.find((x) => x.recipeId === recipeId)
-        if (existing) return existing.id
+        if (existing) {
+          // Keep progress, but honour the servings and guide mode chosen this time.
+          if (existing.serves !== serves || existing.guide !== guide) set((s) => ({ sessions: s.sessions.map((x) => (x.id === existing.id ? { ...x, serves, guide } : x)) }))
+          return existing.id
+        }
         const id = 's-' + uid()
         set((s) => ({ sessions: [...s.sessions, { id, recipeId, serves, step: 0, done: [], timer: null, guide, startedAt: Date.now(), pausedAt: null, measures: {} }] }))
         return id
@@ -185,7 +207,16 @@ export const useApp = create<State>()(
     }),
     {
       name: 'shixu-shiyang-v1',
+      version: 1,
       storage: createJSONStorage(() => safeStorage),
+      migrate: (persisted) => persisted as any, // v0 → v1: same shape; restored navigation is sanitised in merge
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<State>
+        const merged = { ...current, ...p, settings: { ...current.settings, ...(p.settings ?? {}) }, prefs: { ...current.prefs, ...(p.prefs ?? {}) } } as State
+        merged.stacks = sanitizeStacks(p.stacks, current.stacks)
+        if (!(['jieqi', 'recipes', 'cart', 'me'] as Tab[]).includes(merged.tab)) merged.tab = 'jieqi'
+        return merged
+      },
       partialize: (s) => {
         const { toast, sheet, ...rest } = s
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== 'function')) as any

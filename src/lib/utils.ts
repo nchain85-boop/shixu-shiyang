@@ -15,3 +15,8 @@ export function cn(...inputs: ClassValue[]) {
 }
 export const yuan = (n: number) => '¥' + (Math.round(n * 100) / 100).toFixed(n % 1 === 0 ? 0 : 2)
 export const uid = () => Math.random().toString(36).slice(2, 10)
+
+/** Search normalisation: full-width → half-width, accents/tone marks removed, case-insensitive, collapsed whitespace. */
+export const norm = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
+/** True when `hay` contains the (normalised) query. */
+export const has = (hay: string | undefined | null, q: string) => !!hay && norm(hay).includes(norm(q))

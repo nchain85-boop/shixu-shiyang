@@ -56,7 +56,7 @@ export default function M01() {
         <div className="flex items-center gap-3 rounded-panel bg-card p-3 shadow-card">
           <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet to-primary font-display text-title-2 text-white ring-4 ring-violet-soft">{tr("林")}</span>
           <span className="min-w-0 flex-1"><span className="block text-title-3 text-ink">{tr("林一")}</span><span className="text-footnote text-ink-3">{trf("{0} · 常用 {1} 人 · {2}", tr(prefs.city), prefs.serves, joinT(prefs.tastes))}</span></span>
-          <button onClick={() => push('M02')} className="press flex h-10 items-center gap-1 rounded-full bg-violet-soft px-3.5 text-footnote font-bold text-primary"><SlidersHorizontal className="h-4 w-4" />{tr("偏好")}</button>
+          <button onClick={() => push('M02')} className="press flex h-10 items-center gap-1 rounded-full bg-violet-soft px-3.5 text-footnote font-bold text-primary-700"><SlidersHorizontal className="h-4 w-4" />{tr("偏好")}</button>
         </div>
       </div>
 
@@ -69,7 +69,7 @@ export default function M01() {
 
       {s.count === 0 ? (
         <div className="mx-gutter mt-3 rounded-panel bg-card p-6 text-center shadow-card"><Art name="cooking" size={48} className="mx-auto" /><p className="mt-2 text-callout text-ink-2">{tr("这段时间还没有做过记录")}</p>
-          <button onClick={() => push('M04')} className="press mt-3 h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary">{tr("查看全部记录")}</button></div>
+          <button onClick={() => push('M04')} className="press mt-3 h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("查看全部记录")}</button></div>
       ) : (
         <div className="space-y-3 px-gutter pt-3">
           {/* Hero stats */}
@@ -156,7 +156,7 @@ export default function M01() {
               {[{ g: tr("每周下厨 3 次"), v: thisWeek, t: 3, u: tr("次"), note: trf("本周已 {0} 次", thisWeek) }, { g: tr("多吃蔬菜"), v: s.groups[0].value, t: s.classified, u: tr("次"), note: trf("{0}/{1} 次有蔬菜", s.groups[0].value, s.classified) }, { g: tr("控制油盐"), v: s.rs.filter((r) => r.taste !== '偏咸').length, t: s.count, u: '', note: trf("{0} 次口味偏咸", s.rs.filter((r) => r.taste === '偏咸').length) }].map((x) => (
                 <div key={x.g}>
                   <div className="flex items-baseline justify-between"><span className="text-callout font-bold text-ink">{x.g}</span><span className="text-footnote text-ink-3">{x.note}</span></div>
-                  <Progress className="mt-1.5 h-2" value={(x.v / Math.max(1, x.t)) * 100} barClassName={x.v >= x.t ? 'bg-ok' : 'bg-primary'} />
+                  <Progress aria-label={`${x.g} · ${x.note}`} className="mt-1.5 h-2" value={(x.v / Math.max(1, x.t)) * 100} barClassName={x.v >= x.t ? 'bg-ok' : 'bg-primary'} />
                 </div>
               ))}
             </div>
@@ -166,7 +166,7 @@ export default function M01() {
             <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Flame className="h-5 w-5 text-sun-deep" />{tr("最爱做的菜")}</h3>
             <ol className="mt-2">{top.map(([id, n], i) => (
               <li key={id}><button onClick={() => push('R02', { id })} className="press-soft flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left last:border-0">
-                <span className={cn('grid h-7 w-7 place-items-center rounded-full text-caption font-black', i === 0 ? 'bg-sun text-ink' : 'bg-violet-soft text-primary')}>{i + 1}</span>
+                <span className={cn('grid h-7 w-7 place-items-center rounded-full text-caption font-black', i === 0 ? 'bg-sun text-ink' : 'bg-violet-soft text-primary-700')}>{i + 1}</span>
                 <Dish art={RECIPE[id].art} bg="soft" className="h-11 w-11" rounded="rounded-thumb" steam={false} /><span className="flex-1 text-callout font-bold text-ink">{RECIPE[id].name}</span><span className="tnum text-footnote font-bold text-ink-2">{trf("{0} 次", n)}</span></button></li>))}
             </ol>
           </section>
@@ -183,7 +183,7 @@ export default function M01() {
                 <Dish art={RECIPE[r.recipeId].art} bg="night" className="h-14 w-14 shrink-0" rounded="rounded-thumb" steam={false} />
                 <span><span className="block text-callout font-bold text-ink">{r.name}</span><span className="text-caption text-ink-3">{trf("{0} · {1} · {2} 人", mdCN(r.date), r.minutes ? trf("{0} 分钟", r.minutes) : tr("未记录耗时"), r.serves)}</span></span>
               </button>
-              <button onClick={() => push('R03', { id: r.recipeId, serves: r.serves })} className="press flex h-9 items-center gap-1 rounded-full bg-violet-soft px-3 text-footnote font-bold text-primary"><RotateCw className="h-3.5 w-3.5" />{tr("再做")}</button>
+              <button onClick={() => push('R03', { id: r.recipeId, serves: r.serves })} className="press flex h-9 items-center gap-1 rounded-full bg-violet-soft px-3 text-footnote font-bold text-primary-700"><RotateCw className="h-3.5 w-3.5" />{tr("再做")}</button>
             </div>
           ))}
         </div>

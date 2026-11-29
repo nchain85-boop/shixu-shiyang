@@ -16,6 +16,8 @@ export const TabsTrigger = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
+    // Used as a segmented filter without TabsContent panels: drop the dangling aria-controls.
+    aria-controls={undefined}
     className={cn(
       'press inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-footnote font-medium text-ink-2 transition-all duration-300 data-[state=active]:bg-card data-[state=active]:font-bold data-[state=active]:text-primary data-[state=active]:shadow-[0_2px_8px_rgb(var(--c-shadow)/.12)]',
       className,

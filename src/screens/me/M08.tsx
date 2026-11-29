@@ -45,36 +45,36 @@ export default function M08({ tab: t0 = 'activity', period: p0 = 30, date: d0, c
       </div>
       <div className="space-y-3 px-gutter">
         {tab === 'activity' && (
-          <ChartCard title={trf("{0} 天保存 {1} 次", period, s.count)} sub={trf("{0} · 每格一天 · 点日期回看", range.label)} table={{ head: ['日期', '次数'], rows: days.filter((d) => d.inRange && d.count).map((d) => [mdCN(d.date), d.count]) }}>
+          <ChartCard level={2} title={trf("{0} 天保存 {1} 次", period, s.count)} sub={trf("{0} · 每格一天 · 点日期回看", range.label)} table={{ head: ['日期', '次数'], rows: days.filter((d) => d.inRange && d.count).map((d) => [mdCN(d.date), d.count]) }}>
             {period === 90 ? (
               <Pictograph rows={Array.from({ length: 13 }, (_, k) => { const w = days.filter((d) => d.inRange).slice(k * 7, k * 7 + 7); return { label: w[0] ? `${+w[0].date.slice(5, 7)}/${+w[0].date.slice(8)}` : '', value: w.reduce((a, b) => a + b.count, 0), art: 'cooking' } }).filter((x) => x.label)} unit={1} unitLabel={tr("1 次保存")} highlight={12} />
             ) : <CalendarHeat days={days} selected={date} today={TODAY} onSelect={setDate} />}
-            {date && period !== 90 && <p className="mt-3 rounded-thumb bg-violet-mist px-3 py-2 text-footnote font-bold text-primary">{trf("{0} · {1} 次{2}", mdCN(date), days.find((d) => d.date === date)?.count ?? 0, !days.find((d) => d.date === date)?.count && tr(" · 当天无记录"))}</p>}
+            {date && period !== 90 && <p className="mt-3 rounded-thumb bg-violet-mist px-3 py-2 text-footnote font-bold text-primary-700">{trf("{0} · {1} 次{2}", mdCN(date), days.find((d) => d.date === date)?.count ?? 0, !days.find((d) => d.date === date)?.count && tr(" · 当天无记录"))}</p>}
           </ChartCard>
         )}
         {tab === 'duration' && (
-          <ChartCard title={trf("平均 {0} 分钟 · {1}/{2} 次有耗时", s.avg ?? '—', s.timed, s.count)} sub={period === 7 ? tr("按天 · 纵轴为分钟，从 0 起") : tr("按 7 天分桶的平均耗时（分钟）")} foot={tr("总体均值 = 全部有效记录的算术平均；未记录与终止的会话不计")}
+          <ChartCard level={2} title={trf("平均 {0} 分钟 · {1}/{2} 次有耗时", s.avg ?? '—', s.timed, s.count)} sub={period === 7 ? tr("按天 · 纵轴为分钟，从 0 起") : tr("按 7 天分桶的平均耗时（分钟）")} foot={tr("总体均值 = 全部有效记录的算术平均；未记录与终止的会话不计")}
             table={{ head: ['起始', '平均分钟', '次数'], rows: buckets.map((b) => [b.label, b.value ?? tr("空"), b.n]) }}>
             {s.timed < 2 ? <p className="py-6 text-center text-footnote text-ink-3">{tr("有效时长不足 2 次，暂不绘制趋势")}</p> : <Columns data={buckets} selected={bucket} onSelect={(i) => setBucket(bucket === i ? null : i)} />}
           </ChartCard>
         )}
         {tab === 'often' && (
-          <ChartCard title={mode === 'cat' ? trf("{0}最多 · 分母 {1} 次", s.cats[0] ? tr(s.cats[0].label) : '—', s.count) : trf("{0}最常用", s.tags[0] ? tr(s.tags[0].label) : '—')} sub={mode === 'cat' ? tr("每条记录只计主类别") : tr("同一记录内某食材只计一次，可跨类")}
+          <ChartCard level={2} title={mode === 'cat' ? trf("{0}最多 · 分母 {1} 次", s.cats[0] ? tr(s.cats[0].label) : '—', s.count) : trf("{0}最常用", s.tags[0] ? tr(s.tags[0].label) : '—')} sub={mode === 'cat' ? tr("每条记录只计主类别") : tr("同一记录内某食材只计一次，可跨类")}
             action={<Segmented size="sm" className="w-[148px]" value={mode} onChange={(v) => { setMode(v); setSel(null) }} options={[{ value: 'cat', label: tr("菜品类型") }, { value: 'tag', label: tr("常做食材") }]} />}
             table={{ head: [mode === 'cat' ? tr("类别") : tr("食材"), '次数'], rows: (mode === 'cat' ? s.cats : s.tags).map((c) => [c.label, c.value]) }} foot={tr("行为回顾，不会写回你的口味设置")}>
             <HBars data={mode === 'cat' ? s.cats : s.tags} max={mode === 'cat' ? undefined : s.count / 2} selected={sel} onSelect={(i) => setSel(sel === i ? null : i)} />
           </ChartCard>
         )}
         {tab === 'pairing' && (<>
-          <ChartCard title={tr("食材组出现次数")} sub={trf("共同分母 {0} 次有分类记录 · 一条可含多组", s.classified)} table={{ head: ['食材组', '次数', '分母'], rows: s.groups.map((g) => [g.label, g.value, s.classified]) }}
+          <ChartCard level={2} title={tr("食材组出现次数")} sub={trf("共同分母 {0} 次有分类记录 · 一条可含多组", s.classified)} table={{ head: ['食材组', '次数', '分母'], rows: s.groups.map((g) => [g.label, g.value, s.classified]) }}
             action={<Ring value={s.classified} total={s.count} size={60} label={tr("有分类记录")} />}>
             <HBars data={s.groups} max={s.classified} selected={sel} onSelect={(i) => setSel(sel === i ? null : i)} labelW={70} />
             <p className="mt-2 text-caption text-ink-3">{trf("{0} 条记录未分类，已从分母排除", s.count - s.classified)}</p>
           </ChartCard>
-          <ChartCard title={tr("对照目标：水果和奶类偏少")} sub={tr("目标每 30 天出现 6 次以上")}>
+          <ChartCard level={2} title={tr("对照目标：水果和奶类偏少")} sub={tr("目标每 30 天出现 6 次以上")}>
             <BulletBars data={s.groups.map((g) => ({ label: g.label.replace('类', ''), value: g.value }))} bands={[3, 8]} target={6} max={Math.max(10, s.classified)} />
           </ChartCard>
-          <section className="rounded-panel bg-card p-4 shadow-card"><h3 className="text-headline text-ink">{tr("每份配方估算")}</h3><p className="mt-1 text-footnote text-ink-3">{tr("暂无可核验的配方营养数据。能量、蛋白质、脂肪、碳水需逐条核对来源后显示。")}</p></section>
+          <section className="rounded-panel bg-card p-4 shadow-card"><h2 className="text-headline text-ink">{tr("每份配方估算")}</h2><p className="mt-1 text-footnote text-ink-3">{tr("暂无可核验的配方营养数据。能量、蛋白质、脂肪、碳水需逐条核对来源后显示。")}</p></section>
         </>)}
 
         <section>

@@ -5,7 +5,7 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { useApp } from '@/store/app'
 import { PROVINCES, cityProvince, LOCAL_DATA } from '@/data/misc'
-import { cn } from '@/lib/utils'
+import { cn, has } from '@/lib/utils'
 
 /** J03 地区选择 — draft until 「应用地区」; closing discards. */
 export function RegionSheet() {
@@ -20,7 +20,7 @@ export function RegionSheet() {
   const [expanded, setExpanded] = React.useState<string | null>('浙江省')
   const [busy, setBusy] = React.useState(false)
   React.useEffect(() => { if (open) { setDraft(city); setQ('') } }, [open, city])
-  const results = q ? PROVINCES.flatMap((p) => p.cities.filter((c) => c.includes(q)).map((c) => ({ c, p: p.p }))) : []
+  const results = q ? PROVINCES.flatMap((p) => p.cities.filter((c) => has(c, q) || has(tr(c), q)).map((c) => ({ c, p: p.p }))) : []
   const close = () => openSheet(null)
   const apply = () => {
     setBusy(true)
@@ -53,14 +53,14 @@ export function RegionSheet() {
           </div>
           {q ? (
             <div className="mt-4 rounded-card bg-card px-4 shadow-card">
-              {results.length ? results.map((r) => <CityRow key={r.c} c={r.c} p={r.p} />) : <p className="py-6 text-center text-footnote text-ink-3">{trf("没有找到「{0}」，试试城市名称", q)}</p>}
+              {results.length ? results.map((r) => <React.Fragment key={r.c}>{CityRow({ c: r.c, p: r.p })}</React.Fragment>) : <p className="py-6 text-center text-footnote text-ink-3">{trf("没有找到「{0}」，试试城市名称", q)}</p>}
             </div>
           ) : (
             <>
               <div className="mt-4 text-footnote font-bold text-ink-3">{tr("常用地区")}</div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {['杭州', '上海', '宁波', '北京', '广州'].map((c) => (
-                  <button key={c} onClick={() => setDraft(c)} className={cn('press h-9 rounded-full border px-4 text-footnote', draft === c ? 'border-primary bg-violet-soft font-bold text-primary' : 'border-line bg-card text-ink-2')}>{tr(c)}</button>
+                  <button key={c} onClick={() => setDraft(c)} className={cn('press h-9 rounded-full border px-4 text-footnote', draft === c ? 'border-primary bg-violet-soft font-bold text-primary-700' : 'border-line bg-card text-ink-2')}>{tr(c)}</button>
                 ))}
               </div>
               <div className="mt-4 text-footnote font-bold text-ink-3">{tr("按省份")}</div>
@@ -70,7 +70,7 @@ export function RegionSheet() {
                     <button onClick={() => setExpanded(expanded === p.p ? null : p.p)} aria-expanded={expanded === p.p} className="press-soft flex min-h-[52px] w-full items-center justify-between text-callout font-bold text-ink">
                       {tr(p.p)}<ChevronDown className={cn('h-4 w-4 text-ink-3 transition-transform', expanded === p.p && 'rotate-180')} />
                     </button>
-                    {expanded === p.p && <div className="pb-1 pl-3" role="radiogroup">{p.cities.map((c) => <CityRow key={c} c={c} />)}</div>}
+                    {expanded === p.p && <div className="pb-1 pl-3" role="radiogroup">{p.cities.map((c) => <React.Fragment key={c}>{CityRow({ c: c })}</React.Fragment>)}</div>}
                   </div>
                 ))}
               </div>

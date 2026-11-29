@@ -16,8 +16,8 @@ export const MUTED = 'rgb(var(--c-muted))'
 const SEQ = ['rgb(var(--c-primary) / .08)', 'rgb(var(--c-primary) / .2)', 'rgb(var(--c-primary) / .38)', 'rgb(var(--c-primary) / .58)', 'rgb(var(--c-primary) / .8)', 'rgb(var(--c-primary-700))'] // one hue, light → dark
 
 /* ---------- Chart card: insight headline + subtitle + body + footnote + table toggle ---------- */
-export function ChartCard({ title, sub, children, foot, table, className, action }: {
-  title: React.ReactNode; sub?: React.ReactNode; children: React.ReactNode; foot?: React.ReactNode
+export function ChartCard({ title, sub, children, foot, table, className, action, level = 3 }: {
+  level?: 2 | 3; title: React.ReactNode; sub?: React.ReactNode; children: React.ReactNode; foot?: React.ReactNode
   table?: { head: string[]; rows: (string | number)[][] }; className?: string; action?: React.ReactNode
 }) {
   const [showTable, setShowTable] = React.useState(false)
@@ -25,7 +25,7 @@ export function ChartCard({ title, sub, children, foot, table, className, action
     <section className={cn('rounded-panel bg-card p-4 shadow-card', className)}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <h3 className="text-[17px] font-black leading-6 text-ink">{title}</h3>
+          {React.createElement(level === 2 ? 'h2' : 'h3', { className: 'text-[17px] font-black leading-6 text-ink' }, title)}
           {sub && <p className="mt-0.5 text-footnote text-ink-3">{sub}</p>}
         </div>
         {action}

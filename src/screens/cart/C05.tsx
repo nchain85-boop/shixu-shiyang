@@ -1,4 +1,5 @@
 import { tr, trf } from '@/lib/i18n'
+import * as React from 'react'
 import { ChevronRight, ClipboardCheck, ShoppingBasket } from 'lucide-react'
 import { Page, NavBar } from '@/components/shell'
 import { Button } from '@/components/ui/button'
@@ -53,7 +54,7 @@ export default function C05({ recipeId }: { recipeId: string }) {
           return (
             <section key={k} className="mt-4">
               <h2 className="pb-2 text-headline text-ink">{k === 'todo' ? tr("待买") : tr("已标备齐")} · {ls.length}</h2>
-              {ls.length ? <div className="rounded-card bg-card px-3 shadow-card">{ls.map((l) => <Item key={l.key} l={l} />)}</div>
+              {ls.length ? <div className="rounded-card bg-card px-3 shadow-card">{ls.map((l) => <React.Fragment key={l.key}>{Item({ l: l })}</React.Fragment>)}</div>
                 : <p className="rounded-card bg-card p-4 text-center text-footnote text-ink-3 shadow-card">{k === 'todo' ? tr("本菜没有待买食材了") : tr("还没有标记备齐的食材")}</p>}
             </section>
           )

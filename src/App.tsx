@@ -7,6 +7,7 @@ import { TabBar, ToastHost } from '@/components/tabbar'
 import { cn } from '@/lib/utils'
 import { CartSheet } from '@/screens/cart/C02'
 import { RegionSheet } from '@/screens/jieqi/J03'
+import { ScreenBoundary, NotFound } from '@/components/errors'
 import { useNowTerm } from '@/lib/term'
 
 const TABS: Tab[] = ['jieqi', 'recipes', 'cart', 'me']
@@ -28,7 +29,11 @@ export default function App() {
   const lang = settings.lang ?? 'zh'
   const pop = useApp((s) => s.pop)
   const top = stacks[tab][stacks[tab].length - 1]
-  const meta = SCREENS[top.name]?.meta ?? {}
+  // Mount a tab's screens only once it has been opened, so hidden tabs don't load their images at startup.
+  const [visited, setVisited] = React.useState<Tab[]>([tab])
+  React.useEffect(() => { setVisited((v) => (v.includes(tab) ? v : [...v, tab])) }, [tab])
+  const topEntry = SCREENS[top.name]
+  const meta = topEntry && (!topEntry.valid || topEntry.valid(top.params ?? {})) ? topEntry.meta ?? {} : { hideTabBar: true }
 
   // Seasonal colour theme: follows the current solar term unless overridden in M07
   const nowSeason = useNowTerm().term.season
@@ -42,9 +47,10 @@ export default function App() {
 
   // Hardware/browser back → pop the current stack
   React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) pop() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    // Capture phase: runs before a sheet/dialog handles Escape and unmounts, so closing a sheet never also pops the screen.
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role=dialog],[role=alertdialog]')) pop() }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [pop])
 
   return (
@@ -52,14 +58,18 @@ export default function App() {
       <div id="device" className="device">
         <div className="island" aria-hidden />
         <StatusBar light={meta.lightStatus} />
-        {TABS.map((t) => (
+        {TABS.filter((t) => visited.includes(t)).map((t) => (
           <div key={t} className={cn('absolute inset-0', t !== tab && 'invisible')} aria-hidden={t !== tab} {...(t !== tab ? { inert: '' as any } : {})}>
             {stacks[t].map((r, i) => {
-              const S = SCREENS[r.name]?.C
+              const entry = SCREENS[r.name]
+              const S = entry?.C
+              const ok = !!S && (!entry.valid || entry.valid(r.params ?? {}))
               const isTop = i === stacks[t].length - 1
               return (
                 <div key={r.key} className={cn('absolute inset-0', !isTop && 'invisible', i > 0 && 'animate-push-in')} aria-hidden={!isTop} {...(!isTop ? { inert: '' as any } : {})}>
-                  <React.Suspense fallback={<Skeleton />}>{S ? <S {...(r.params ?? {})} routeKey={r.key} /> : <div className="p-10">{trf("未知页面 {0}", r.name)}</div>}</React.Suspense>
+                  <ScreenBoundary name={r.name}>
+                    <React.Suspense fallback={<Skeleton />}>{ok ? <S {...(r.params ?? {})} routeKey={r.key} /> : <NotFound />}</React.Suspense>
+                  </ScreenBoundary>
                 </div>
               )
             })}

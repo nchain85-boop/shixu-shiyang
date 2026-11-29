@@ -8,6 +8,51 @@
 
 ---
 
+---
+
+## Remediation log (applied after review, 29 November 2026)
+
+All 26 defects in the register were fixed, plus one new defect (D-27) found while re-testing. Each fix was re-verified with the same reproduction steps used in the audit, using Playwright with Chromium on the dev server, and then on the production build for performance. Potential issues (P-01 to P-10) and strategy items (S-01 to S-16) were not in scope, except where a defect fix overlapped them.
+
+| ID | Fix | Re-verification result |
+|---|---|---|
+| D-01 | R06 shows a "this session has ended" page with **Back to Seasons** and **Cooking history** when its session is gone. R06 is no longer restored from saved navigation. | Save, then reload: lands on the recipe list. Opening R06 for an ended session shows the exit page. |
+| D-02 | Route validators in the screen registry (J05, J06, J07, R02, R03, R07, C05). Per-screen `ScreenBoundary` and app-level `RootBoundary`. Saved navigation is sanitised on load and persistence is versioned (`version: 1`). | All 7 invalid-id cases (and an unknown screen name) show "Not available" with a working Back. 0 page errors. A corrupted saved stack now loads normally. |
+| D-03 | Inline components hoisted (M02 `Card`, R01 and R03 `Group`) or turned into render functions (C01 `Row`, C05 `Item`, R02 `IngRow`, J03 `CityRow`). | Typing "mutton" in Add a dislike adds the full word. |
+| D-04 | Shared `norm()`/`has()`: case-insensitive, with full-width characters and tone marks folded. Applied to all 7 search fields; terms also match pinyin. | daikon = Daikon = 10, tomato = TOMATO = 9, "minor snow" 1, "xiaoxue" 1. |
+| D-05 | Switching language returns the other tabs to their root screens, and recipe-list titles are translated at render time. | No Chinese titles left in English mode. |
+| D-06 | Observation date required, with an inline message. | Blank date disables Save and shows "请选择日期" (please choose a date). |
+| D-07 | Quantity capped at 20 kg / 20 L or 999 units, with a message; input length limited. | 99999999 is rejected: "数量太大，最多 20 kg" (too much, maximum 20 kg). |
+| D-08 | Photos shrunk on the device and stored in IndexedDB; record detail shows them; the poster renders to PNG and downloads or shares it. | Photo shows on the record detail and survives reload. Poster PNGs generated both with a user photo and with the recipe's own photo. |
+| D-09 | Single app clock (`lib/clock.ts`). Records take date and term from it; food groups come from the recipe's ingredients; hard-coded dates removed from R01 and R06. | Double-skin milk record: groups = protein + dairy, term 小雪 (Minor Snow), date from the app clock. |
+| D-10 | `startSession` keeps progress but applies the newly chosen servings and guide mode. | Requesting 5 servings gives 5 servings. |
+| D-11 | 320px: headline sized down without wrapping, region label and brand name hidden below 360px, stat labels tightened. | No broken wrapping and no overflow at 320×568. |
+| D-12 | Phone frame height capped at `100dvh − 48px`. | 1366×768: frame is 720px tall and the page doesn't scroll. |
+| D-13 | Secondary text colour darkened in every season (≥4.6:1 on all surfaces); primary text on soft backgrounds uses the 700 shade; past-term labels no longer use opacity. | axe contrast failures fell from 102 to 0 across 14 screens and 4 seasons. |
+| D-14 | `fetchpriority` attribute written in lowercase. | No React warning. |
+| D-15 | `sep()` instead of `tr("、")`; already-localised labels are no longer re-translated. | No i18n warnings in either language. |
+| D-16 | Tabs mount on first visit. | Startup photos: 55 → 18 requests and 2.8 MB → 0.8 MB; script requests 23 → 9; LCP on fast 4G 10.6 s → 9.5 s. |
+| D-17 | Dangling `aria-controls` removed from segmented tabs; progress bars labelled. | No axe critical or serious ARIA failures. |
+| D-18 | `<main>` landmark on every screen; NavBar title is an `<h1>`; M08 and chart-card heading levels fixed; ingredient images beside their names marked decorative. | Every screen has a heading and a main landmark. |
+| D-19 | English: two-line clamps for descriptions, cart names, history notes and produce notes; brand name hidden on narrow English layouts. | Visually checked. |
+| D-20 | Search history capped at 40 characters and only stores searches with results. | 500-character and zero-result queries are no longer saved. |
+| D-21 | Hero photo removed from the tab order (the "Today's pick" chip remains); duplicate cuisine label hidden from assistive technology. | Keyboard order: the hero is one stop; cuisine cards are read once. |
+| D-22 | Empty-state CTA labels: "先搜索并选择食材" (search and choose an ingredient) / "先勾选要买的食材" (tick what to buy). | Checked. |
+| D-23 | Auto-generated observation titles cut at word boundaries (whole words for English, 8 characters for Chinese) with an ellipsis. | "blank date test…" |
+| D-24 | Object URLs released immediately after shrinking. | Code. |
+| D-25 | Tap targets raised to 44px (dislike quick picks, buying-tips link, region button, search-history rows). | No targets under 24px in the sweep. |
+| D-26 | `theme-color` updated; `vite5.log` untracked and `*.log` ignored. Also added a meta description, Open Graph tags and a favicon. | Checked. |
+| D-27 | Escape listener moved to the capture phase and ignores Escape while a dialog is open. | Escape closes only the sheet. |
+
+**Full sweep after the fixes:** 56 of 56 screen and language combinations have no console errors or warnings, no page errors, no failed requests, no overflow and no unnamed controls. axe-core: **0 violations** on all 14 audited screens (contrast checked in all 4 seasonal themes). Type-check passes and the production build succeeds.
+
+**Remaining before production** (unchanged by this pass; see sections 12, 17 and 18):
+- the frozen demo context and seeded persona, and the fabricated social proof (S-01 to S-03);
+- web-font weight, about 1.5 MB, now the largest first-load cost;
+- the potential issues P-01 to P-10, which need real devices, WebKit or a screen reader.
+
+---
+
 ## Contents
 
 1. Executive summary
@@ -465,32 +510,33 @@ SEO relevance is limited, because this is a personal, stateful tool. If the prod
 
 | ID | Page / component | Category | Problem | Evidence / reproduction | Why it matters | Recommended solution | Priority | Complexity | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| D-01 | R06, persisted navigation | Functional / resilience | Blank, inescapable screen after saving a cooking record and reloading | §5.1 steps; 0 buttons rendered | User trapped; app unusable on that tab without clearing data | Render a proper "already saved / ended" state with exits; replace the R06 route after save; validate restored routes | **P0** | S | V |
-| D-02 | R02, R03, J05, J07, C05, R07; App root | Resilience | Unknown ids crash the entire app; a persisted crash repeats on reload | Injected params and stack; page errors listed in §5.1 | White screen of death after data changes or corrupted storage | Error boundaries; guard each screen like C03, M05 and R05; sanitise the restored stack | **P1** | M | V |
-| D-03 | M02 dislike input | Functional / code | Field loses focus after each keystroke | Type "mutton" → "m" | Can't add custom dislikes, which can matter for food safety | Hoist `Card` out of render (and the other 6 inline components) | **P1** | S | V |
-| D-04 | J02 search (English) | Functional | Case- and phrase-sensitive matching | daikon 2 / Daikon 10; TOMATO 0 | English users get false "no results" | Normalise (lowercase, trim, NFKC); token match | **P1** | S | V |
-| D-05 | Navigation stacks, i18n | Functional / i18n | Stale-language titles after a language switch | 汤炖 title persists in English | Mixed-language UI; broken "fully English" promise | Store keys in params and translate at render; or reset stacks on switch | P2 | S | V |
-| D-06 | J05 observation sheet | Validation | Saves with an empty date → "0 月 0 日" | §5.2 | Corrupt data in the user's journal | Require a valid date; default to today | P2 | S | V |
-| D-07 | C02 quantity | Validation | No maximum; 99,999,999 accepted, ¥6M estimate | §5.2 | Nonsense totals, accidental typos | Sensible max per unit; confirm unusually large values | P2 | S | V |
-| D-08 | R06 photo, poster | Incomplete feature | Photo not stored; "Save image" does nothing | Code lines 39 and 98; UI | Broken promise; user loses their photo | Persist the photo (IndexedDB) and render the poster to PNG; or remove both | P2 | M | V |
-| D-09 | R06 save, M01, M08 stats | Data integrity | Record date, term and food groups hard-coded | New record = 2026-11-28 / 小雪 / 蔬菜+蛋白质 | Wrong history and nutrition stats | Use real date, current term, and groups derived from ingredients | P2 | S | V |
-| D-10 | Store `startSession` | Logic | Existing session overrides requested servings and guide | Store call: requested 5, got 2 | Wrong quantities in step mode | Ask "resume or restart?"; update serves on restart | P2 | S | V (store) / P (UI path) |
-| D-11 | J01 header and hero, R02 stats @320px | Responsive | Vertical label wrap, orphan glyph, clipped labels | `vp-320x568` screenshots | Small-phone users (SE, mini) see broken layout | `whitespace-nowrap` with truncation; responsive headline size; 2-line stat labels | P2 | S | V |
-| D-12 | Desktop frame | Responsive | 844px phone frame exceeds a 768px laptop viewport; tab bar off-screen | `docScrollH` 892 > 768 | Desktop visitors see a cropped app | Scale the frame to the viewport, or use a responsive layout | P2 | S | V |
-| D-13 | Global tokens (`ink-3`, past-term opacity, NEW pill) | Accessibility | Contrast 2.3–4.4:1 in all seasons | axe: 102 nodes | WCAG 1.4.3 failure; readability | Darken `--c-ink-3` per season to ≥4.5:1; avoid opacity on text | P2 | S | V |
-| D-16 | App shell (all tabs mounted) | Performance | 51 hidden-tab photos load at startup | 94 imgs in inert tabs, 51 loaded | About 1.9 MB wasted; slower LCP on mobile data | Mount tabs lazily, or defer images in inactive tabs | P2 | S | V |
-| D-17 | J02/M08 tabs, M01 progress | Accessibility | Invalid `aria-controls`; unnamed progress bars | axe critical and serious | Screen-reader errors | Use `forceMount` or remove `aria-controls`; add `aria-label` | P3 | S | V |
-| D-18 | NavBar, layout | Accessibility / semantics | No `<main>`; titles not headings | 0 `main`; J06/M03/M06/R01 lack headings | Navigation by landmark or heading impossible | `<main>` per screen; NavBar title as `<h1>` | P3 | S | V |
-| D-14 | J01 hero `<img>` | Code | `fetchPriority` React warning | Console on every load | Noise; attribute ignored | Use lowercase `fetchpriority` | P3 | S | V |
-| D-15 | J01, i18n | Code / i18n | Missing-key warnings (`、`, double-translated cuisine names) | Console in English | Noise; hides real missing keys | Use `sep()`; don't `tr()` already-localised labels | P3 | S | V |
-| D-19 | J01, R01, C01, M04 (English) | UX / i18n | Truncated English names and descriptions; brand bar city "Hangz…" | 30+ truncated strings | Lost information | Two-line clamps; shorter brand on narrow widths | P3 | S | V |
-| D-20 | J02 history | UX | Stores 500-character and zero-result queries | §5.2 | Clutter | Cap length; store only queries that returned results | P3 | S | V |
-| D-21 | J01 hero, regional cards | Accessibility | Duplicate focus stops and duplicated names ("浙菜 浙菜") | Keyboard log | Verbose for screen readers | `aria-hidden` the decorative label; one link per destination | P3 | S | V |
-| D-22 | C02 manual mode | UX | Disabled CTA "加入 0 项 / Add 0" | Screenshot | Looks broken | Contextual disabled label | P3 | S | V |
-| D-23 | J05 observation | UX | Auto-title cuts at 8 characters mid-word | "blank da" | Ugly titles in English | Word-aware truncation or require a title | P3 | S | V |
-| D-24 | R06 | Code | Object URL never revoked | Code | Minor memory leak | `URL.revokeObjectURL` | P3 | S | V |
-| D-25 | Touch targets (C02 links, C03 tips link, J01 English region) | Accessibility | Below 24 px | Sweep measurements | WCAG 2.5.8 failure | Increase hit area (padding or min-height 44) | P3 | S | V |
-| D-26 | `index.html`, repo | Hygiene | Stale `theme-color` `#160E2E`; tracked `vite5.log` | File inspection | Wrong browser-chrome colour before JS runs | Update meta; untrack the log | P3 | S | V |
+| D-01 | R06, persisted navigation | Functional / resilience | Blank, inescapable screen after saving a cooking record and reloading | §5.1 steps; 0 buttons rendered | User trapped; app unusable on that tab without clearing data | Render a proper "already saved / ended" state with exits; replace the R06 route after save; validate restored routes | **P0** | S | **Fixed ✔** (re-verified) |
+| D-02 | R02, R03, J05, J07, C05, R07; App root | Resilience | Unknown ids crash the entire app; a persisted crash repeats on reload | Injected params and stack; page errors listed in §5.1 | White screen of death after data changes or corrupted storage | Error boundaries; guard each screen like C03, M05 and R05; sanitise the restored stack | **P1** | M | **Fixed ✔** (re-verified) |
+| D-03 | M02 dislike input | Functional / code | Field loses focus after each keystroke | Type "mutton" → "m" | Can't add custom dislikes, which can matter for food safety | Hoist `Card` out of render (and the other 6 inline components) | **P1** | S | **Fixed ✔** (re-verified) |
+| D-04 | J02 search (English) | Functional | Case- and phrase-sensitive matching | daikon 2 / Daikon 10; TOMATO 0 | English users get false "no results" | Normalise (lowercase, trim, NFKC); token match | **P1** | S | **Fixed ✔** (re-verified) |
+| D-05 | Navigation stacks, i18n | Functional / i18n | Stale-language titles after a language switch | 汤炖 title persists in English | Mixed-language UI; broken "fully English" promise | Store keys in params and translate at render; or reset stacks on switch | P2 | S | **Fixed ✔** (re-verified) |
+| D-06 | J05 observation sheet | Validation | Saves with an empty date → "0 月 0 日" | §5.2 | Corrupt data in the user's journal | Require a valid date; default to today | P2 | S | **Fixed ✔** (re-verified) |
+| D-07 | C02 quantity | Validation | No maximum; 99,999,999 accepted, ¥6M estimate | §5.2 | Nonsense totals, accidental typos | Sensible max per unit; confirm unusually large values | P2 | S | **Fixed ✔** (re-verified) |
+| D-08 | R06 photo, poster | Incomplete feature | Photo not stored; "Save image" does nothing | Code lines 39 and 98; UI | Broken promise; user loses their photo | Persist the photo (IndexedDB) and render the poster to PNG; or remove both | P2 | M | **Fixed ✔** (re-verified) |
+| D-09 | R06 save, M01, M08 stats | Data integrity | Record date, term and food groups hard-coded | New record = 2026-11-28 / 小雪 / 蔬菜+蛋白质 | Wrong history and nutrition stats | Use real date, current term, and groups derived from ingredients | P2 | S | **Fixed ✔** (re-verified) |
+| D-10 | Store `startSession` | Logic | Existing session overrides requested servings and guide | Store call: requested 5, got 2 | Wrong quantities in step mode | Ask "resume or restart?"; update serves on restart | P2 | S | **Fixed ✔** (re-verified) |
+| D-11 | J01 header and hero, R02 stats @320px | Responsive | Vertical label wrap, orphan glyph, clipped labels | `vp-320x568` screenshots | Small-phone users (SE, mini) see broken layout | `whitespace-nowrap` with truncation; responsive headline size; 2-line stat labels | P2 | S | **Fixed ✔** (re-verified) |
+| D-12 | Desktop frame | Responsive | 844px phone frame exceeds a 768px laptop viewport; tab bar off-screen | `docScrollH` 892 > 768 | Desktop visitors see a cropped app | Scale the frame to the viewport, or use a responsive layout | P2 | S | **Fixed ✔** (re-verified) |
+| D-13 | Global tokens (`ink-3`, past-term opacity, NEW pill) | Accessibility | Contrast 2.3–4.4:1 in all seasons | axe: 102 nodes | WCAG 1.4.3 failure; readability | Darken `--c-ink-3` per season to ≥4.5:1; avoid opacity on text | P2 | S | **Fixed ✔** (re-verified) |
+| D-16 | App shell (all tabs mounted) | Performance | 51 hidden-tab photos load at startup | 94 imgs in inert tabs, 51 loaded | About 1.9 MB wasted; slower LCP on mobile data | Mount tabs lazily, or defer images in inactive tabs | P2 | S | **Fixed ✔** (re-verified) |
+| D-17 | J02/M08 tabs, M01 progress | Accessibility | Invalid `aria-controls`; unnamed progress bars | axe critical and serious | Screen-reader errors | Use `forceMount` or remove `aria-controls`; add `aria-label` | P3 | S | **Fixed ✔** (re-verified) |
+| D-18 | NavBar, layout | Accessibility / semantics | No `<main>`; titles not headings | 0 `main`; J06/M03/M06/R01 lack headings | Navigation by landmark or heading impossible | `<main>` per screen; NavBar title as `<h1>` | P3 | S | **Fixed ✔** (re-verified) |
+| D-14 | J01 hero `<img>` | Code | `fetchPriority` React warning | Console on every load | Noise; attribute ignored | Use lowercase `fetchpriority` | P3 | S | **Fixed ✔** (re-verified) |
+| D-15 | J01, i18n | Code / i18n | Missing-key warnings (`、`, double-translated cuisine names) | Console in English | Noise; hides real missing keys | Use `sep()`; don't `tr()` already-localised labels | P3 | S | **Fixed ✔** (re-verified) |
+| D-19 | J01, R01, C01, M04 (English) | UX / i18n | Truncated English names and descriptions; brand bar city "Hangz…" | 30+ truncated strings | Lost information | Two-line clamps; shorter brand on narrow widths | P3 | S | **Fixed ✔** (re-verified) |
+| D-20 | J02 history | UX | Stores 500-character and zero-result queries | §5.2 | Clutter | Cap length; store only queries that returned results | P3 | S | **Fixed ✔** (re-verified) |
+| D-21 | J01 hero, regional cards | Accessibility | Duplicate focus stops and duplicated names ("浙菜 浙菜") | Keyboard log | Verbose for screen readers | `aria-hidden` the decorative label; one link per destination | P3 | S | **Fixed ✔** (re-verified) |
+| D-22 | C02 manual mode | UX | Disabled CTA "加入 0 项 / Add 0" | Screenshot | Looks broken | Contextual disabled label | P3 | S | **Fixed ✔** (re-verified) |
+| D-23 | J05 observation | UX | Auto-title cuts at 8 characters mid-word | "blank da" | Ugly titles in English | Word-aware truncation or require a title | P3 | S | **Fixed ✔** (re-verified) |
+| D-24 | R06 | Code | Object URL never revoked | Code | Minor memory leak | `URL.revokeObjectURL` | P3 | S | **Fixed ✔** (re-verified) |
+| D-25 | Touch targets (C02 links, C03 tips link, J01 English region) | Accessibility | Below 24 px | Sweep measurements | WCAG 2.5.8 failure | Increase hit area (padding or min-height 44) | P3 | S | **Fixed ✔** (re-verified) |
+| D-26 | `index.html`, repo | Hygiene | Stale `theme-color` `#160E2E`; tracked `vite5.log` | File inspection | Wrong browser-chrome colour before JS runs | Update meta; untrack the log | P3 | S | **Fixed ✔** (re-verified) |
+| D-27 | App shell, all sheets | Functional | Pressing Escape to close a sheet also popped the screen underneath (found while verifying the D-08 fix) | Open the poster sheet on R06 and press Escape: R06 was closed along with the sheet | Keyboard users lose their place | Escape handler runs in the capture phase and ignores Escape while any dialog is open | P2 | S | **Fixed ✔** (re-verified) |
 
 ### 13.2 Potential issues (require further investigation)
 
@@ -509,7 +555,7 @@ SEO relevance is limited, because this is a personal, stateful tool. If the prod
 
 ### 13.3 Summary counts
 
-- **Verified defects:** 26 (D-01 to D-26): **1 P0, 3 P1, 10 P2, 12 P3**.
+- **Verified defects:** 27 (D-01 to D-27; D-27 was found during remediation): **1 P0, 3 P1, 11 P2, 12 P3**. **All 27 are fixed and re-verified** (see the remediation log).
 - **Potential issues:** 10 (P-01 to P-10).
 - **Enhancements and strategy:** 16 (S-01 to S-16), 11 UX items (U-01 to U-11) and 11 technical items (T-01 to T-11). These are improvements, not defects.
 

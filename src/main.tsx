@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+import { RootBoundary } from './components/errors'
 import './index.css'
 import './data/photos'
 import { useApp, applyLanguage } from './store/app'
@@ -18,7 +19,9 @@ applyLanguage(useApp.getState().settings.lang ?? 'zh')
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <RootBoundary>
+      <App />
+    </RootBoundary>
   </React.StrictMode>,
 )
 if (import.meta.env.DEV) (window as any).__app = useApp
