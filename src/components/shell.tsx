@@ -169,10 +169,10 @@ export function RecipeCard({ id, badge, width = 160, onAdd, reason }: { id: stri
   const toggle = useApp((s) => s.toggleFavRecipe)
   const showToast = useApp((s) => s.showToast)
   return (
-    <div className="relative shrink-0 snap-start rounded-card bg-card p-1 shadow-card" style={{ width }}>
+    <div className="relative shrink-0 snap-start overflow-hidden rounded-card bg-card shadow-card" style={{ width }}>
       <button onClick={() => push('R02', { id })} className="press block w-full text-left" aria-label={trf("{0}，{1} 分钟", r.name, totalTime(r))}>
-        <Dish art={r.art} bg="soft" className="h-[140px] w-full" rounded="rounded-inner" />
-        <div className="px-2.5 pb-2.5 pt-2">
+        <Dish art={r.art} bg="soft" className="h-[176px] w-full" />
+        <div className="px-3 pb-3 pt-2.5">
           <div className={cn("text-headline text-ink", isEn() ? "line-clamp-2 min-h-[44px]" : "truncate")}>{r.name}</div>
           <div className="mt-0.5 line-clamp-1 text-caption text-ink-3">{reason ?? r.desc}</div>
           <div className="mt-1.5 flex items-center gap-1 text-caption text-ink-2"><span className="text-sun-deep">★</span>{r.rating} <span className="text-ink-3">{trf("({0}k 人做过)", (r.cooks / 1000).toFixed(1))}</span></div>
@@ -181,8 +181,8 @@ export function RecipeCard({ id, badge, width = 160, onAdd, reason }: { id: stri
           </div>
         </div>
       </button>
-      {badge && <span className={cn('pointer-events-none absolute left-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-black tracking-wide', badge.tone === 'night' ? 'bg-night text-white' : badge.tone === 'sun' ? 'bg-sun text-ink' : 'bg-violet-soft text-primary')}>{badge.text}</span>}
-      <FavButton on={fav} label={r.name} size="sm" className="absolute right-1 top-1" onToggle={() => { toggle(id); showToast({ msg: fav ? trf("已取消收藏「{0}」", r.name) : trf("已收藏「{0}」", r.name), undo: () => toggle(id) }) }} />
+      {badge && <span className={cn('pointer-events-none absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[10px] font-black tracking-wide', badge.tone === 'night' ? 'bg-night text-white' : badge.tone === 'sun' ? 'bg-sun text-ink' : 'bg-violet-soft text-primary')}>{badge.text}</span>}
+      <FavButton on={fav} label={r.name} size="sm" className="absolute right-0.5 top-0.5" onToggle={() => { toggle(id); showToast({ msg: fav ? trf("已取消收藏「{0}」", r.name) : trf("已收藏「{0}」", r.name), undo: () => toggle(id) }) }} />
       <button aria-label={trf("把{0}的食材加入购物车", r.name)} onClick={onAdd ?? (() => useApp.getState().openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves: useApp.getState().prefs.serves } }))}
         className="press absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-full">
         <span className="grid h-8 w-8 place-items-center rounded-full bg-sun shadow-sun"><Plus className="h-4 w-4 text-ink" strokeWidth={3} /></span>
@@ -201,7 +201,7 @@ export function RecipeRow({ id, sub, trailing, onClick, highlight }: { id: strin
   return (
     <div className="flex items-center gap-3 py-2.5">
       <button onClick={onClick ?? (() => push('R02', { id }))} className="press flex min-w-0 flex-1 items-center gap-3 text-left">
-        <Dish art={r.art} bg="soft" className="h-[68px] w-[84px] shrink-0" rounded="rounded-thumb" steam={false} />
+        <Dish art={r.art} bg="soft" className="h-[84px] w-[108px] shrink-0" rounded="rounded-thumb" steam={false} />
         <div className="min-w-0 flex-1">
           <div className={cn("text-headline text-ink", isEn() ? "line-clamp-2" : "truncate")}>{r.name}</div>
           <div className="mt-0.5 text-caption text-ink-3">{trf("{0} 分钟 · {1} 人 · {2}", totalTime(r), r.serves, tr(r.tools[0]))}</div>
@@ -220,12 +220,12 @@ export function IngredientTile({ id, note, className, square = true }: { id: str
   const fav = useApp((s) => s.favIngs.includes(id))
   const toggle = useApp((s) => s.toggleFavIng)
   return (
-    <div className={cn('relative rounded-card bg-card p-1 shadow-card', className)}>
+    <div className={cn('relative overflow-hidden rounded-card bg-card shadow-card', className)}>
       <button onClick={() => push('J07', { id, from: 'explore' })} className="press block w-full text-left">
-        <div className={cn('relative grid place-items-center overflow-hidden rounded-inner bg-gradient-to-b from-violet-mist to-violet-mist', square ? 'aspect-square' : 'h-[84px]')}>
-          {i.photo ? <IngImg ing={i} size={64} fill /> : <Art name={i.art} size={square ? 64 : 52} className="drop-shadow-[0_8px_10px_rgb(var(--c-shadow)/.18)]" alt={i.name} />}
+        <div className={cn('relative grid place-items-center overflow-hidden bg-violet-mist', square ? 'aspect-[4/5]' : 'h-[104px]')}>
+          {i.photo ? <IngImg ing={i} size={64} fill /> : <Art name={i.art} size={square ? 76 : 60} className="drop-shadow-[0_8px_10px_rgb(var(--c-shadow)/.18)]" alt={i.name} />}
         </div>
-        <div className="px-2 pb-2 pt-1.5">
+        <div className="px-2.5 pb-2.5 pt-2">
           <div className="truncate text-subhead font-bold text-ink">{i.name}</div>
           <div className="truncate text-caption text-ink-3">{note ?? supplyText(i.supply)}</div>
         </div>

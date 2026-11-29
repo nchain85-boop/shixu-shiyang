@@ -40,7 +40,7 @@ export default {
         caption: ['12px', { lineHeight: '16px' }],
         micro: ['11px', { lineHeight: '14px' }],
       },
-      borderRadius: { hero: '32px', panel: '24px', card: '20px', inner: '16px', input: '14px', thumb: '12px', sheet: '28px' },
+      borderRadius: { hero: '22px', panel: '18px', card: '14px', inner: '10px', input: '12px', thumb: '8px', sheet: '24px' },
       spacing: { gutter: '20px', 'tab-bar': '96px' },
       boxShadow: {
         card: '0 1px 2px rgb(var(--c-shadow) / .04), 0 6px 20px rgb(var(--c-shadow) / .06)',

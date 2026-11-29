@@ -75,7 +75,7 @@ export default function R02({ id }: { id: string }) {
       <NavBar title={r.name} subtitle={trf("{0} 分钟 · {1} 人", totalTime(r), serves)} right={<FavButton on={fav} label={r.name} onToggle={() => toggleFav(id)} />} />
       <div className="px-gutter">
         <div className="relative overflow-hidden rounded-panel shadow-float">
-          <Dish art={r.art} bg="night" className="h-[200px] w-full" />
+          <Dish art={r.art} bg="night" className="h-[264px] w-full" />
           <div className="absolute left-3 top-3 flex gap-1.5"><Badge variant="sun">{CUISINE_LABEL[r.cuisine]}</Badge><Badge variant="glass">{CAT_LABEL[r.cat]}</Badge></div>
           <span className="glass-dark absolute bottom-3 right-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-bold text-white"><Star className="h-3.5 w-3.5 fill-sun text-sun" />{trf("{0} · {1}k 人做过", r.rating, (r.cooks / 1000).toFixed(1))}</span>
         </div>

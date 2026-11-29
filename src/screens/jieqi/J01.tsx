@@ -8,6 +8,7 @@ import { useApp } from '@/store/app'
 import { useNowTerm } from '@/lib/term'
 import { RECIPES, RECIPE, CUISINES, totalTime, type Recipe } from '@/data/recipes'
 import { cartUnitFor, linePrice, scaleQty } from '@/lib/cart'
+import { PHOTOS } from '@/data/photos'
 import { INGREDIENTS } from '@/data/ingredients'
 import { LOCAL_DATA, STORY, DEMO_NOW } from '@/data/misc'
 import { cn } from '@/lib/utils'
@@ -24,6 +25,9 @@ const SHORTCUTS = [
 
 /** Ingredient budget for a recipe (seasonal pantry items excluded), as on R02. */
 const budgetOf = (r: Recipe, serves: number) => Math.round(r.ings.reduce((sum, x) => { const c = cartUnitFor(x.id, scaleQty(x.q, r.serves, serves, x.u), x.u); return sum + (x.season ? 0 : linePrice(x.id, c.qty, c.unit)) }, 0))
+/** Hero: the season's showcase dish, served at a larger crop than the card photos. */
+const HERO_ID = 'hui-yipinguo'
+const HERO_SRC = PHOTOS['r:' + HERO_ID]?.url?.replace(/&w=\d+&h=\d+&fit=crop&crop=entropy/, '&w=760&h=1060&fit=crop&crop=focalpoint&fp-x=.5&fp-y=.6')
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** Live countdown to the next term, ticking from the demo clock. */
@@ -84,8 +88,15 @@ export default function J01() {
     <>
     <Page onScroll={setScrollY}>
       {/* Hero — full-bleed night panel (QuickBite) */}
-      <section className="relative overflow-hidden rounded-b-[36px] bg-night pb-12 text-white" style={{ paddingTop: 'calc(var(--safe-top) + 2px)' }}>
-        <div aria-hidden className="pointer-events-none absolute -right-24 top-16 h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgb(var(--c-glow)/.55),transparent_68%)]" />
+      <section className="relative overflow-hidden rounded-b-hero bg-night pb-12 text-white" style={{ paddingTop: 'calc(var(--safe-top) + 2px)' }}>
+        {/* Full-bleed hero photograph, faded into the night panel on the left, top and bottom */}
+        <button onClick={() => push('R02', { id: HERO_ID })} aria-label={trf("今日主推：{0}", RECIPE[HERO_ID].name)} className="absolute inset-y-0 right-0 w-[76%]">
+          {HERO_SRC ? <img src={HERO_SRC} alt="" fetchPriority="high" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+            : <Dish art={RECIPE[HERO_ID].art} bg="night" className="absolute inset-0" />}
+        </button>
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(var(--c-night))_24%,rgb(var(--c-night)/.75)_42%,rgb(var(--c-night)/.1)_64%,transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/90 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-night to-transparent" />
         {!reduceMotion && (
           <div className="snowfield pointer-events-none absolute inset-0" aria-hidden>
             {Array.from({ length: 16 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDuration: `${6 + (i % 5)}s`, animationDelay: `${-i * 0.7}s`, opacity: 0.35 + (i % 3) * 0.2, width: 2 + (i % 3), height: 2 + (i % 3) }} />)}
@@ -113,12 +124,12 @@ export default function J01() {
         </header>
 
         {/* Headline + plated dish */}
-        <div className="relative mt-5 min-h-[236px] px-gutter">
-          <button onClick={() => push('J05', { id: term.id })} aria-label={trf("{0}，{1}，查看节气详情", term.name, term.hint)} className="press absolute -right-14 top-1 h-[236px] w-[236px] rounded-full">
-            <span className="absolute inset-0 rounded-full shadow-[0_24px_60px_rgba(0,0,0,.55)]" />
-            <Dish art={RECIPE['daikon-chicken'].art} bg="night" rounded="rounded-full" className="absolute inset-0 ring-4 ring-white/10" />
+        <div className="relative mt-5 min-h-[252px] px-gutter">
+          <button onClick={() => push('R02', { id: HERO_ID })} className="press glass-dark absolute right-gutter top-0 flex max-w-[46%] items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-left">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-sun text-night"><Star className="h-3.5 w-3.5 fill-night" /></span>
+            <span className="min-w-0"><span className="block text-[9px] font-bold leading-3 text-white/70">{tr("今日主推")}</span><span className="block truncate text-[12px] font-black leading-4">{RECIPE[HERO_ID].name}</span></span>
           </button>
-          <div className="relative w-[64%]">
+          <div className="relative w-[64%] pt-7">
             <span className={cn('block font-bold text-white/60', isEn() ? 'text-[10px] tracking-[0.12em]' : 'text-caption tracking-[0.2em]')}>{trf("{0} · 第 {1} 天", tr("二十四节气 · 冬"), dayOf)}</span>
             <h1 className={cn('mt-1 font-display font-black tracking-tight', isEn() ? 'text-[36px] leading-[38px]' : 'text-[46px] leading-[50px]')}>
               <span className="block">{term.name}</span>
@@ -130,7 +141,7 @@ export default function J01() {
             </button>
           </div>
           {/* "ETA" badge → days to next term */}
-          <button onClick={() => push('J05', { id: nextTerm.id })} aria-label={trf("距{0}还有 {1} 天", nextTerm.name, daysLeft)} className="press glass-dark absolute bottom-[-6px] right-gutter flex w-[86px] flex-col items-center rounded-[18px] border border-white/25 px-2 py-2 text-center">
+          <button onClick={() => push('J05', { id: nextTerm.id })} aria-label={trf("距{0}还有 {1} 天", nextTerm.name, daysLeft)} className="press glass-dark absolute bottom-[-6px] right-gutter flex w-[86px] flex-col items-center rounded-[14px] border border-white/25 px-2 py-2 text-center">
             <Snowflake className="h-4 w-4 text-sun" strokeWidth={2.6} />
             <span className="mt-0.5 whitespace-nowrap text-[11px] font-bold text-white/85">{trf("距{0}", nextTerm.name)}</span>
             <span className="flex items-baseline gap-0.5"><span className="tnum text-[30px] font-black leading-8 text-sun">{daysLeft}</span><span className="text-[11px] font-bold text-white/80">{tr("天")}</span></span>
@@ -144,8 +155,8 @@ export default function J01() {
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
           {SHORTCUTS.map((s, i) => (
             <button key={s.label} onClick={() => { setCat(i); push(s.go[0], s.go[1] as any) }} aria-current={cat === i ? 'true' : undefined}
-              className={cn('press flex h-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-[16px] border transition-colors', isEn() ? 'w-[66px]' : 'w-[58px]', cat === i ? 'border-transparent bg-primary text-white shadow-cta' : 'border-line bg-card text-ink')}>
-              <Art name={s.art} size={32} />
+              className={cn('press flex h-[80px] shrink-0 flex-col items-center justify-center gap-1 rounded-[12px] border transition-colors', isEn() ? 'w-[66px]' : 'w-[58px]', cat === i ? 'border-transparent bg-primary text-white shadow-cta' : 'border-line bg-card text-ink')}>
+              <Art name={s.art} size={36} />
               <span className="whitespace-nowrap text-[12px] font-bold leading-4">{tr(s.label)}</span>
             </button>
           ))}
@@ -168,13 +179,13 @@ export default function J01() {
           </div>
           <button onClick={() => push('R02', { id: combo[0].id })} className="press absolute inset-x-0 bottom-0 top-10 text-left" aria-label={trf("{0}一餐：{1}", term.name, combo.map((r) => r.name).join(tr("、")))}>
             <span className={cn("w-[68%] px-3 font-black leading-5 text-ink line-clamp-2", isEn() ? "text-callout" : "text-subhead")}>{tr("一汤一菜一粥")}</span>
-            <ul className={cn("mt-1 space-y-0.5 px-3 text-[11px] leading-[14px] text-ink-2", isEn() ? "w-[54%]" : "w-[62%]")}>
+            <ul className={cn("mt-1 space-y-0.5 px-3 text-[11px] leading-[14px] text-ink-2", isEn() ? "w-[50%]" : "w-[62%]")}>
               {combo.map((r) => <li key={r.id} className="flex gap-1"><span className="text-primary">•</span><span className="line-clamp-1">{r.name}</span></li>)}
             </ul>
             <span className="absolute bottom-3 left-3 flex items-baseline gap-0.5"><span className="tnum text-[24px] font-black leading-7 text-primary">¥{comboPrice}</span><span className="text-[10px] font-bold text-ink-3">{trf("/{0}人", prefs.serves)}</span></span>
-            <span className="absolute -bottom-4 -right-6 h-[100px] w-[100px] rounded-full shadow-float"><Dish art={combo[0].art} rounded="rounded-full" steam={false} className="absolute inset-0" /></span>
+            <span className="absolute bottom-0 right-0 h-[100px] w-[52%] overflow-hidden rounded-tl-[12px]"><Dish art={combo[0].art} steam={false} className="absolute inset-0" /></span>
           </button>
-          <span className="pointer-events-none absolute right-2.5 top-10 flex h-[50px] w-[50px] flex-col items-center justify-center rounded-[14px] bg-sun text-center text-night shadow-sun">
+          <span className="pointer-events-none absolute right-2.5 top-10 flex h-[50px] w-[50px] flex-col items-center justify-center rounded-[10px] bg-sun text-center text-night shadow-sun">
             <span className="text-[9px] font-black leading-3">{tr("共")}</span><span className="tnum text-[17px] font-black leading-5">{comboTime}</span><span className="text-[9px] font-black leading-3">{tr("分钟")}</span>
           </span>
         </article>
@@ -186,10 +197,10 @@ export default function J01() {
           </div>
           <button onClick={() => push('R02', { id: fresh.id })} className="press absolute inset-x-0 bottom-0 top-10 text-left" aria-label={fresh.name}>
             <span className="ml-3 inline-block rounded-full bg-violet-soft px-2 py-0.5 text-[10px] font-black tracking-wider text-primary">NEW</span>
-            <span className="mt-1.5 w-[56%] px-3 text-callout font-black leading-5 text-ink line-clamp-2">{fresh.name}</span>
+            <span className="mt-1.5 w-[52%] px-3 text-callout font-black leading-5 text-ink line-clamp-2">{fresh.name}</span>
             <span className="mt-0.5 block px-3 text-[10px] font-bold text-ink-3">{trf("{0} 分钟 · ★ {1}", totalTime(fresh), fresh.rating)}</span>
             <span className="absolute bottom-3 left-3 tnum text-[24px] font-black leading-7 text-primary">¥{budgetOf(fresh, prefs.serves)}</span>
-            <span className="absolute -right-8 bottom-6 h-[124px] w-[124px] rounded-full shadow-float"><Dish art={fresh.art} rounded="rounded-full" steam={false} className="absolute inset-0" /></span>
+            <span className="absolute bottom-0 right-0 top-0 w-[48%] overflow-hidden rounded-tl-[12px]"><Dish art={fresh.art} steam={false} className="absolute inset-0" /></span>
           </button>
           <button onClick={() => openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: fresh.id, serves: prefs.serves } })} aria-label={trf("把{0}的食材加入购物车", fresh.name)}
             className="press absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-sun text-night shadow-sun"><Plus className="h-5 w-5" strokeWidth={3} /></button>
@@ -230,9 +241,9 @@ export default function J01() {
         <SectionHeader title={tr("热门地方菜")} action={tr("看全部")} onAction={() => useApp.getState().switchTab('recipes')} />
         <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-gutter pb-1">
           {regions.map((c) => (
-            <button key={c.id} onClick={() => push('R01', { cuisine: c.id, title: tr(c.label) })} className="press flex w-[172px] shrink-0 items-center gap-2.5 rounded-card bg-card p-2 pr-2.5 text-left shadow-card">
-              <span className="relative h-[60px] w-[60px] shrink-0 overflow-hidden rounded-[16px] bg-night">
-                <Dish art={c.top.art} bg="night" rounded="rounded-[16px]" steam={false} className="absolute inset-0" />
+            <button key={c.id} onClick={() => push('R01', { cuisine: c.id, title: tr(c.label) })} className="press flex w-[196px] shrink-0 items-center gap-2.5 rounded-card bg-card p-2 pr-2.5 text-left shadow-card">
+              <span className="relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-night">
+                <Dish art={c.top.art} bg="night" rounded="rounded-[10px]" steam={false} className="absolute inset-0" />
                 <span className="absolute inset-x-0 bottom-0 bg-night/75 py-px text-center text-[10px] font-black text-sun">{tr(c.label)}</span>
               </span>
               <span className="min-w-0">
@@ -260,7 +271,7 @@ export default function J01() {
               ))}
             </span>
           </div>
-          <button onClick={() => push('J05', { id: nextTerm.id })} className="press relative flex min-w-0 flex-1 flex-col justify-center rounded-[18px] bg-card p-3 pr-11 text-left text-ink">
+          <button onClick={() => push('J05', { id: nextTerm.id })} className="press relative flex min-w-0 flex-1 flex-col justify-center rounded-[12px] bg-card p-3 pr-11 text-left text-ink">
             <span className="text-[11px] font-bold text-ink-3">{trf("{0} · {1}", nextTerm.name, fmtMD(next.start))}</span>
             <span className="text-headline font-black leading-5">{tr("提前备好")} <span className="text-primary">{nextTerm.foods.length}</span> {tr("样")}</span>
             <span className="mt-1.5 w-fit max-w-full truncate rounded-full bg-sun px-2 py-0.5 text-[10px] font-black text-night">{nextTerm.foods.map((id) => INGREDIENTS[id]?.name).filter(Boolean).join(sep())}</span>
