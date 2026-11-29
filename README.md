@@ -41,6 +41,15 @@ The demo context is fixed to the IA's scenario: 2026-11-28, Hangzhou, 小雪, us
 | `src/art/` | Food art: Fluent Emoji 3D icons (MIT) plus hand-drawn SVGs, composed into plated "dish" scenes |
 | `src/index.css` | Tokens and the Liquid Glass material (tab bar, floating controls), plus the reduce-motion and reduce-transparency modes |
 
+## Languages
+
+The app runs in Chinese or English; switch in **我的 → 显示、语言与帮助 → 语言** (Me → Display, language & help → Language). The choice is saved and applies to the whole app, content included.
+
+- UI text is written in Chinese and wrapped as `tr('中文')` or `trf('第 {0} 步', n)`. English is in `src/i18n/en.ts`, keyed by the Chinese text. A missing key falls back to Chinese and logs `[i18n] missing` in development.
+- Stored values such as tools, tastes, cities and categories stay in Chinese as keys and are translated where they're displayed.
+- Content (recipes and steps, solar terms, ingredients, the story, techniques) has English versions in `src/i18n/en-recipes.ts` and `src/i18n/en-content.ts`; `src/i18n/content.ts` swaps them in place when the language changes.
+- When adding a screen or string, add its English to `en.ts`, then open every screen in English and check that no Chinese is left.
+
 ## Notes
 
 - Food imagery is illustrated, not photographed. Swap `Dish` for photos when licensed images are available.

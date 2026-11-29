@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
-import { useApp } from './store/app'
+import { useApp, applyLanguage } from './store/app'
 
 // First run: adopt the system's accessibility preferences (M07: 初次读取系统偏好)
 try {
@@ -12,6 +12,8 @@ try {
     s.setSetting('reduceTransparency', matchMedia('(prefers-reduced-transparency: reduce)').matches)
   }
 } catch { /* storage unavailable */ }
+
+applyLanguage(useApp.getState().settings.lang ?? 'zh')
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

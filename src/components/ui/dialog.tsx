@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import * as React from 'react'
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 import { cn } from '@/lib/utils'
@@ -5,7 +6,7 @@ import { deviceEl } from './sheet'
 
 /** Centered iOS-style alert: short reason + scope + cancel / confirm. */
 export function ConfirmDialog({
-  open, onOpenChange, title, description, children, cancelText = '取消', confirmText, onConfirm, destructive, busy, extraAction,
+  open, onOpenChange, title, description, children, cancelText, confirmText, onConfirm, destructive, busy, extraAction,
 }: {
   open: boolean
   onOpenChange: (o: boolean) => void
@@ -35,13 +36,13 @@ export function ConfirmDialog({
             </button>
           )}
           <div className="grid grid-cols-2 border-t border-line">
-            <AlertDialogPrimitive.Cancel className="press-soft h-12 text-callout font-medium text-ink-2">{cancelText}</AlertDialogPrimitive.Cancel>
+            <AlertDialogPrimitive.Cancel className="press-soft h-12 text-callout font-medium text-ink-2">{cancelText ?? t('取消')}</AlertDialogPrimitive.Cancel>
             <button
               disabled={busy}
               onClick={onConfirm}
               className={cn('press-soft h-12 border-l border-line text-callout font-bold disabled:opacity-50', destructive ? 'text-bad' : 'text-primary')}
             >
-              {busy ? '处理中…' : confirmText}
+              {busy ? t('处理中…') : confirmText}
             </button>
           </div>
         </AlertDialogPrimitive.Content>

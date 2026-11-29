@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/i18n'
 import * as React from 'react'
 import { ChevronDown, Info, PenLine, BookOpen, ChevronRight } from 'lucide-react'
 import { Page, NavBar, SectionHeader, IngredientTile, RecipeRow } from '@/components/shell'
@@ -19,7 +20,7 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
   const push = useApp((s) => s.push)
   const city = useApp((s) => s.prefs.city)
   const observations = useApp((s) => s.observations)
-  const [region, setRegion] = React.useState(CUSTOMS[city] ? city : '杭州')
+  const [region, setRegion] = React.useState(CUSTOMS[city] ? city : tr("杭州"))
   const [regionOpen, setRegionOpen] = React.useState(false)
   const [obsOpen, setObsOpen] = React.useState(false)
   const idx = TERM_ORDER.indexOf(id)
@@ -40,7 +41,7 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
           <Dish art={heroDish} bg="night" className="absolute inset-x-0 bottom-[-10px] top-[60px] opacity-95" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#120A2C] via-[#120A2C]/40 to-transparent" />
           <div className="absolute bottom-5 left-5 right-5">
-            <span className="inline-flex h-6 items-center rounded-full px-2.5 text-micro font-bold text-white" style={{ background: SEASON_COLOR[T.season] }}>{SEASON_LABEL[T.season]}季 · 第 {idx + 1 > 2 ? idx - 1 : idx + 23} 个节气</span>
+            <span className="inline-flex h-6 items-center rounded-full px-2.5 text-micro font-bold text-white" style={{ background: SEASON_COLOR[T.season] }}>{trf("{0}季 · 第 {1} 个节气", SEASON_LABEL[T.season], idx + 1 > 2 ? idx - 1 : idx + 23)}</span>
             <h1 className="mt-2 font-serif text-[48px] font-black leading-[52px] text-sun">{T.name}</h1>
             <p className="text-callout text-white/80">{T.pinyin} · {T.hint}</p>
           </div>
@@ -50,29 +51,29 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
 
       <div className="relative z-10 mx-gutter mt-[64px] rounded-panel bg-card p-4 shadow-card">
         <dl className="grid grid-cols-2 gap-3 text-footnote">
-          <div><dt className="text-ink-3">公历</dt><dd className="mt-0.5 font-bold text-ink">{fmtFull(start)}</dd></div>
-          <div><dt className="text-ink-3">农历</dt><dd className="mt-0.5 font-bold text-ink">{lunar(start) ?? '暂无农历资料'}</dd></div>
-          <div><dt className="text-ink-3">交节时刻</dt><dd className="tnum mt-0.5 font-bold text-ink">{fmtTime(start)} <span className="font-normal text-ink-3">北京时间</span></dd></div>
-          <div><dt className="text-ink-3">持续</dt><dd className="mt-0.5 font-bold text-ink">{Math.round((next.getTime() - start.getTime()) / 864e5)} 天</dd></div>
+          <div><dt className="text-ink-3">{tr("公历")}</dt><dd className="mt-0.5 font-bold text-ink">{fmtFull(start)}</dd></div>
+          <div><dt className="text-ink-3">{tr("农历")}</dt><dd className="mt-0.5 font-bold text-ink">{lunar(start) ?? tr("暂无农历资料")}</dd></div>
+          <div><dt className="text-ink-3">{tr("交节时刻")}</dt><dd className="tnum mt-0.5 font-bold text-ink">{fmtTime(start)} <span className="font-normal text-ink-3">{tr("北京时间")}</span></dd></div>
+          <div><dt className="text-ink-3">{tr("持续")}</dt><dd className="mt-0.5 font-bold text-ink">{trf("{0} 天", Math.round((next.getTime() - start.getTime()) / 864e5))}</dd></div>
         </dl>
         {isCurrent && (
           <div className="mt-3">
-            <div className="flex justify-between text-caption text-ink-3"><span>进行中 · 第 {Math.floor((DEMO_NOW.getTime() - start.getTime()) / 864e5) + 1} 天</span><span>{Math.round(progress * 100)}%</span></div>
+            <div className="flex justify-between text-caption text-ink-3"><span>{trf("进行中 · 第 {0} 天", Math.floor((DEMO_NOW.getTime() - start.getTime()) / 864e5) + 1)}</span><span>{Math.round(progress * 100)}%</span></div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-violet-soft"><div className="h-full rounded-full bg-primary" style={{ width: `${progress * 100}%` }} /></div>
           </div>
         )}
-        <p className="mt-3 flex items-start gap-1.5 text-caption text-ink-3"><Info className="mt-px h-3.5 w-3.5 shrink-0" />交节时刻由太阳视黄经计算（Meeus 算法，±15 分钟），农历取自系统中国历法。</p>
+        <p className="mt-3 flex items-start gap-1.5 text-caption text-ink-3"><Info className="mt-px h-3.5 w-3.5 shrink-0" />{tr("交节时刻由太阳视黄经计算（Meeus 算法，±15 分钟），农历取自系统中国历法。")}</p>
       </div>
 
       <section className="px-gutter pt-6">
-        <h2 className="text-title-2 text-ink">节令</h2>
+        <h2 className="text-title-2 text-ink">{tr("节令")}</h2>
         <p className="mt-2 text-body text-ink-2">{T.intro}</p>
         <div className="mt-3 rounded-card bg-card px-4 shadow-card">
           <Accordion type="single" collapsible defaultValue="p0">
             {T.pentads.map(([n, t], i) => (
               <AccordionItem key={n} value={'p' + i}>
-                <AccordionTrigger><span><span className="mr-2 text-caption font-bold text-primary">{['初候', '二候', '三候'][i]}</span>{n}</span></AccordionTrigger>
-                <AccordionContent>{t}<span className="mt-1 block text-caption text-ink-3">来源：《逸周书·时训解》</span></AccordionContent>
+                <AccordionTrigger><span><span className="mr-2 text-caption font-bold text-primary">{tr(['初候', '二候', '三候'][i])}</span>{n}</span></AccordionTrigger>
+                <AccordionContent>{t}<span className="mt-1 block text-caption text-ink-3">{tr("来源：《逸周书·时训解》")}</span></AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
@@ -81,8 +82,8 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
 
       <section className="px-gutter pt-6">
         <div className="relative flex items-center justify-between pb-2">
-          <h2 className="text-title-2 text-ink">地方食俗</h2>
-          <button onClick={() => setRegionOpen((o) => !o)} aria-expanded={regionOpen} className="press flex h-10 items-center gap-1 rounded-full bg-card px-3.5 text-subhead font-bold text-primary shadow-card">{region}<ChevronDown className="h-4 w-4" /></button>
+          <h2 className="text-title-2 text-ink">{tr("地方食俗")}</h2>
+          <button onClick={() => setRegionOpen((o) => !o)} aria-expanded={regionOpen} className="press flex h-10 items-center gap-1 rounded-full bg-card px-3.5 text-subhead font-bold text-primary shadow-card">{tr(region)}<ChevronDown className="h-4 w-4" /></button>
           {regionOpen && (
             <div className="absolute right-0 top-12 z-20 w-40 animate-fade-up rounded-card bg-card p-1 shadow-float" role="listbox">
               {Object.keys(CUSTOMS).concat('温哥华').map((c) => (
@@ -91,52 +92,52 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
             </div>
           )}
         </div>
-        {region !== city && <p className="pb-2 text-caption text-ink-3">临时查看{region}的食俗，首页地区仍是{city}</p>}
+        {region !== city && <p className="pb-2 text-caption text-ink-3">{trf("临时查看{0}的食俗，首页地区仍是{1}", tr(region), tr(city))}</p>}
         {id === 'xiaoxue' && customs ? (
           <div className="space-y-2.5">
             {customs.map((c) => (
               <article key={c.title} className="rounded-card bg-card p-4 shadow-card">
                 <h3 className="text-headline text-ink">{c.title}</h3>
                 <p className="mt-1 text-subhead text-ink-2">{c.text}</p>
-                <p className="mt-2 rounded-thumb bg-violet-mist px-3 py-2 text-footnote text-primary"><b>现代做法</b> · {c.modern}</p>
-                <p className="mt-2 text-caption text-ink-3">来源：{c.source}</p>
+                <p className="mt-2 rounded-thumb bg-violet-mist px-3 py-2 text-footnote text-primary"><b>{tr("现代做法")}</b> · {c.modern}</p>
+                <p className="mt-2 text-caption text-ink-3">{trf("来源：{0}", c.source)}</p>
               </article>
             ))}
           </div>
         ) : (
           <div className="rounded-card bg-card p-4 shadow-card">
-            <p className="text-subhead text-ink-2">{region}的{T.name}食俗资料暂缺，以下为通用内容：</p>
+            <p className="text-subhead text-ink-2">{trf("{0}的{1}食俗资料暂缺，以下为通用内容：", tr(region), T.name)}</p>
             <p className="mt-2 text-subhead text-ink">{T.advice}</p>
-            <p className="mt-2 text-caption text-ink-3">来源范围：全国通用节令资料</p>
+            <p className="mt-2 text-caption text-ink-3">{tr("来源范围：全国通用节令资料")}</p>
           </div>
         )}
       </section>
 
       <section className="pt-6">
-        <SectionHeader title="当季食材" action="全部" onAction={() => push('J06', { term: id })} />
+        <SectionHeader title={tr("当季食材")} action={tr("全部")} onAction={() => push('J06', { term: id })} />
         <div className="grid grid-cols-3 gap-2.5 px-gutter">{T.foods.slice(0, 3).map((f) => <IngredientTile key={f} id={f} />)}</div>
       </section>
       <section className="pt-6">
-        <SectionHeader title="经典菜" action="全部" onAction={() => push('R01', { term: id, title: `${T.name}推荐` })} />
+        <SectionHeader title={tr("经典菜")} action={tr("全部")} onAction={() => push('R01', { term: id, title: trf("{0}推荐", T.name) })} />
         <div className="mx-gutter divide-y divide-line rounded-card bg-card px-3 shadow-card">{recipes.map((r) => <RecipeRow key={r.id} id={r.id} />)}</div>
       </section>
 
       <section className="px-gutter pt-6">
-        <h2 className="pb-3 text-title-2 text-ink">故事与观察</h2>
+        <h2 className="pb-3 text-title-2 text-ink">{tr("故事与观察")}</h2>
         {id === 'xiaoxue' && (
           <button onClick={() => push('J08', {})} className="press flex w-full items-center gap-3 rounded-card bg-card p-2 pr-3 text-left shadow-card">
             <Dish art={{ v: 'bowl', items: ['x:daikon', 'poultry-leg'], liquid: '#F1DDB0' }} bg="night" className="h-[72px] w-[96px] shrink-0" rounded="rounded-thumb" steam={false} />
-            <span className="min-w-0 flex-1"><span className="text-micro font-bold text-primary">{STORY.category}</span><span className="block font-serif text-headline text-ink">{STORY.title}</span><span className="text-caption text-ink-3">3 幕 · {STORY.source}</span></span>
+            <span className="min-w-0 flex-1"><span className="text-micro font-bold text-primary">{STORY.category}</span><span className="block font-serif text-headline text-ink">{STORY.title}</span><span className="text-caption text-ink-3">{trf("3 幕 · {0}", STORY.source)}</span></span>
             <BookOpen className="h-5 w-5 text-ink-3" />
           </button>
         )}
         {mine.map((o) => (
           <button key={o.id} onClick={() => push('M06', { open: o.id })} className="press mt-2.5 flex w-full items-start gap-3 rounded-card bg-card p-4 text-left shadow-card">
-            <Art name="spiral-calendar" size={28} /><span className="min-w-0 flex-1"><span className="block text-callout font-bold text-ink">{o.title}</span><span className="text-caption text-ink-3">{o.date.slice(5).replace('-', '/')} · 我的观察</span><span className="mt-1 line-clamp-2 block text-footnote text-ink-2">{o.text}</span></span><ChevronRight className="mt-1 h-4 w-4 text-ink-3" />
+            <Art name="spiral-calendar" size={28} /><span className="min-w-0 flex-1"><span className="block text-callout font-bold text-ink">{o.title}</span><span className="text-caption text-ink-3">{trf("{0} · 我的观察", o.date.slice(5).replace('-', '/'))}</span><span className="mt-1 line-clamp-2 block text-footnote text-ink-2">{o.text}</span></span><ChevronRight className="mt-1 h-4 w-4 text-ink-3" />
           </button>
         ))}
         <Button variant="secondary" className="mt-3 w-full" onClick={() => (mine.some((o) => o.date === TODAY) ? push('M06', { open: mine.find((o) => o.date === TODAY)!.id }) : setObsOpen(true))}>
-          <PenLine className="h-4 w-4" />{mine.some((o) => o.date === TODAY) ? '查看今天的观察' : '记一条观察'}
+          <PenLine className="h-4 w-4" />{mine.some((o) => o.date === TODAY) ? tr("查看今天的观察") : tr("记一条观察")}
         </Button>
       </section>
       <ObservationSheet open={obsOpen} onOpenChange={setObsOpen} term={id} />
@@ -157,16 +158,16 @@ export function ObservationSheet({ open, onOpenChange, term, existing }: { open:
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       {open && (
-        <SheetContent title={existing ? '编辑观察' : '记一条观察'} description="记录这个节气里看到的天气、菜场和餐桌"
-          footer={<div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>取消</Button>
-            <Button className="flex-[2]" disabled={!text.trim() || !!dup} onClick={() => { save({ id: existing?.id ?? 'o' + uid(), date, term: t, title: title.trim() || text.slice(0, 8), text }); onOpenChange(false); showToast({ msg: '观察已保存，可在「我的 · 节气观察」查看' }) }}>保存观察</Button></div>}>
+        <SheetContent title={existing ? tr("编辑观察") : tr("记一条观察")} description={tr("记录这个节气里看到的天气、菜场和餐桌")}
+          footer={<div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>{tr("取消")}</Button>
+            <Button className="flex-[2]" disabled={!text.trim() || !!dup} onClick={() => { save({ id: existing?.id ?? 'o' + uid(), date, term: t, title: title.trim() || text.slice(0, 8), text }); onOpenChange(false); showToast({ msg: tr("观察已保存，可在「我的 · 节气观察」查看") }) }}>{tr("保存观察")}</Button></div>}>
           <div className="space-y-3">
-            <label className="block"><span className="text-footnote font-bold text-ink-2">日期</span><Input type="date" className="mt-1" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-            <label className="block"><span className="text-footnote font-bold text-ink-2">节气</span>
+            <label className="block"><span className="text-footnote font-bold text-ink-2">{tr("日期")}</span><Input type="date" className="mt-1" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+            <label className="block"><span className="text-footnote font-bold text-ink-2">{tr("节气")}</span>
               <select value={t} onChange={(e) => setT(e.target.value as TermId)} className="mt-1 h-12 w-full rounded-input border border-line bg-card px-3 text-callout">{TERM_ORDER.map((x) => <option key={x} value={x}>{TERMS[x].name}</option>)}</select></label>
-            {dup && <p role="alert" className="rounded-thumb bg-sun-soft px-3 py-2 text-footnote text-[#6B4C00]">这一天已有一条{TERMS[t].name}观察「{dup.title}」，请到「我的 · 节气观察」打开原记录继续编辑。</p>}
-            <label className="block"><span className="text-footnote font-bold text-ink-2">标题</span><Input className="mt-1" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="如：菜场的萝卜多了" maxLength={20} /></label>
-            <label className="block"><span className="text-footnote font-bold text-ink-2">观察</span><Textarea className="mt-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="今天的天气、气味、餐桌…" maxLength={200} />
+            {dup && <p role="alert" className="rounded-thumb bg-sun-soft px-3 py-2 text-footnote text-[#6B4C00]">{trf("这一天已有一条{0}观察「{1}」，请到「我的 · 节气观察」打开原记录继续编辑。", TERMS[t].name, dup.title)}</p>}
+            <label className="block"><span className="text-footnote font-bold text-ink-2">{tr("标题")}</span><Input className="mt-1" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr("如：菜场的萝卜多了")} maxLength={20} /></label>
+            <label className="block"><span className="text-footnote font-bold text-ink-2">{tr("观察")}</span><Textarea className="mt-1" value={text} onChange={(e) => setText(e.target.value)} placeholder={tr("今天的天气、气味、餐桌…")} maxLength={200} />
               <span className="mt-1 block text-right text-caption text-ink-3">{text.length}/200</span></label>
           </div>
         </SheetContent>

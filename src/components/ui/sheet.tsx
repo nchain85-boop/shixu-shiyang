@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import * as React from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
@@ -44,7 +45,7 @@ export function SheetContent({
           <DialogPrimitive.Close
             onClick={onClose}
             className="press grid h-11 w-11 shrink-0 place-items-center rounded-full"
-            aria-label="关闭"
+            aria-label={t('关闭')}
           >
             <span className="grid h-8 w-8 place-items-center rounded-full bg-[#E9E5F2]"><X className="h-4 w-4 text-ink-2" strokeWidth={2.6} /></span>
           </DialogPrimitive.Close>

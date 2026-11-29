@@ -1,3 +1,4 @@
+import { tr, trf, joinT } from '@/lib/i18n'
 import * as React from 'react'
 import { Settings, ChevronRight, Heart, NotebookPen, SlidersHorizontal, HelpCircle, RotateCw, Target, Flame } from 'lucide-react'
 import { Page, LargeTitle, Row } from '@/components/shell'
@@ -50,109 +51,109 @@ export default function M01() {
 
   return (
     <Page>
-      <LargeTitle title="我的" right={<button aria-label="显示与帮助" onClick={() => push('M07')} className="press grid h-11 w-11 place-items-center rounded-[16px] bg-card shadow-card"><Settings className="h-5 w-5" /></button>} />
+      <LargeTitle title={tr("我的")} right={<button aria-label={tr("显示与帮助")} onClick={() => push('M07')} className="press grid h-11 w-11 place-items-center rounded-[16px] bg-card shadow-card"><Settings className="h-5 w-5" /></button>} />
       <div className="px-gutter">
         <div className="flex items-center gap-3 rounded-panel bg-card p-3 shadow-card">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet to-primary font-display text-title-2 text-white ring-4 ring-violet-soft">林</span>
-          <span className="min-w-0 flex-1"><span className="block text-title-3 text-ink">林一</span><span className="text-footnote text-ink-3">{prefs.city} · 常用 {prefs.serves} 人 · {prefs.tastes.join('、')}</span></span>
-          <button onClick={() => push('M02')} className="press flex h-10 items-center gap-1 rounded-full bg-violet-soft px-3.5 text-footnote font-bold text-primary"><SlidersHorizontal className="h-4 w-4" />偏好</button>
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet to-primary font-display text-title-2 text-white ring-4 ring-violet-soft">{tr("林")}</span>
+          <span className="min-w-0 flex-1"><span className="block text-title-3 text-ink">{tr("林一")}</span><span className="text-footnote text-ink-3">{trf("{0} · 常用 {1} 人 · {2}", tr(prefs.city), prefs.serves, joinT(prefs.tastes))}</span></span>
+          <button onClick={() => push('M02')} className="press flex h-10 items-center gap-1 rounded-full bg-violet-soft px-3.5 text-footnote font-bold text-primary"><SlidersHorizontal className="h-4 w-4" />{tr("偏好")}</button>
         </div>
       </div>
 
       {/* Period */}
       <section className="px-gutter pt-6">
-        <div className="flex items-end justify-between"><div><h2 className="text-title-2 text-ink">下厨回顾</h2><p className="tnum text-footnote text-ink-3">{range.label} · 来源：已保存的下厨记录</p></div>
-          <button onClick={() => goToM08('activity')} className="press-soft flex h-11 items-center text-subhead font-bold text-primary">查看明细<ChevronRight className="h-4 w-4" /></button></div>
-        <Segmented className="mt-2" value={String(period) as any} onChange={(v) => setPeriod(+v as Period)} options={[{ value: '7', label: '7 天' }, { value: '30', label: '30 天' }, { value: '90', label: '90 天' }]} />
+        <div className="flex items-end justify-between"><div><h2 className="text-title-2 text-ink">{tr("下厨回顾")}</h2><p className="tnum text-footnote text-ink-3">{trf("{0} · 来源：已保存的下厨记录", range.label)}</p></div>
+          <button onClick={() => goToM08('activity')} className="press-soft flex h-11 items-center text-subhead font-bold text-primary">{tr("查看明细")}<ChevronRight className="h-4 w-4" /></button></div>
+        <Segmented className="mt-2" value={String(period) as any} onChange={(v) => setPeriod(+v as Period)} options={[{ value: '7', label: tr("7 天") }, { value: '30', label: tr("30 天") }, { value: '90', label: tr("90 天") }]} />
       </section>
 
       {s.count === 0 ? (
-        <div className="mx-gutter mt-3 rounded-panel bg-card p-6 text-center shadow-card"><Art name="cooking" size={48} className="mx-auto" /><p className="mt-2 text-callout text-ink-2">这段时间还没有做过记录</p>
-          <button onClick={() => push('M04')} className="press mt-3 h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary">查看全部记录</button></div>
+        <div className="mx-gutter mt-3 rounded-panel bg-card p-6 text-center shadow-card"><Art name="cooking" size={48} className="mx-auto" /><p className="mt-2 text-callout text-ink-2">{tr("这段时间还没有做过记录")}</p>
+          <button onClick={() => push('M04')} className="press mt-3 h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary">{tr("查看全部记录")}</button></div>
       ) : (
         <div className="space-y-3 px-gutter pt-3">
           {/* Hero stats */}
           <div className="grid grid-cols-2 overflow-hidden rounded-panel bg-night text-white shadow-float">
             <button onClick={() => goToM08('duration')} className="press-soft p-4 text-left">
-              <div className="text-caption text-white/60">平均每次</div>
-              <div className="tnum font-display text-[34px] font-black leading-10 text-sun">{s.avg ?? '—'}<span className="ml-1 text-callout font-bold text-white">分钟</span></div>
-              <div className="text-caption text-white/60">{s.timed} 次有效耗时{s.timed < 2 && ' · 有效时长不足'}</div>
+              <div className="text-caption text-white/60">{tr("平均每次")}</div>
+              <div className="tnum font-display text-[34px] font-black leading-10 text-sun">{s.avg ?? '—'}<span className="ml-1 text-callout font-bold text-white">{tr("分钟")}</span></div>
+              <div className="text-caption text-white/60">{trf("{0} 次有效耗时{1}", s.timed, s.timed < 2 && tr(" · 有效时长不足"))}</div>
             </button>
             <button onClick={() => goToM08('activity')} className="press-soft border-l border-white/10 p-4 text-left">
-              <div className="text-caption text-white/60">已保存</div>
-              <div className="tnum font-display text-[34px] font-black leading-10">{s.count}<span className="ml-1 text-callout font-bold">次</span></div>
-              <div className="text-caption text-white/60">本周 {thisWeek} 次 · 目标每周 3 次</div>
+              <div className="text-caption text-white/60">{tr("已保存")}</div>
+              <div className="tnum font-display text-[34px] font-black leading-10">{s.count}<span className="ml-1 text-callout font-bold">{tr("次")}</span></div>
+              <div className="text-caption text-white/60">{trf("本周 {0} 次 · 目标每周 3 次", thisWeek)}</div>
             </button>
           </div>
 
-          <ChartCard title={`${period} 天里下厨 ${s.count} 次，${(() => { const d = days.filter((x) => x.count > 1)[0]; return d ? `${mdCN(d.date)}做了 ${d.count} 次` : '节奏平稳' })()}`} sub="每格一天 · 颜色越深次数越多"
-            table={{ head: ['日期', '次数'], rows: days.filter((d) => d.inRange && d.count).map((d) => [mdCN(d.date), d.count]) }} foot="点日期查看当天的记录">
-            {period === 90 ? <HBars data={Array.from({ length: 13 }, (_, k) => { const w = days.filter((d) => d.inRange).slice(k * 7, k * 7 + 7); return { label: w[0] ? `${+w[0].date.slice(5, 7)}/${+w[0].date.slice(8)} 周` : '', value: w.reduce((a, b) => a + b.count, 0) } }).filter((x) => x.label)} highlight={-1} labelW={76} />
+          <ChartCard title={trf("{0} 天里下厨 {1} 次，{2}", period, s.count, (() => { const d = days.filter((x) => x.count > 1)[0]; return d ? trf("{0}做了 {1} 次", mdCN(d.date), d.count) : tr("节奏平稳") })())} sub={tr("每格一天 · 颜色越深次数越多")}
+            table={{ head: ['日期', '次数'], rows: days.filter((d) => d.inRange && d.count).map((d) => [mdCN(d.date), d.count]) }} foot={tr("点日期查看当天的记录")}>
+            {period === 90 ? <HBars data={Array.from({ length: 13 }, (_, k) => { const w = days.filter((d) => d.inRange).slice(k * 7, k * 7 + 7); return { label: w[0] ? trf("{0}/{1} 周", +w[0].date.slice(5, 7), +w[0].date.slice(8)) : '', value: w.reduce((a, b) => a + b.count, 0) } }).filter((x) => x.label)} highlight={-1} labelW={76} />
               : <CalendarHeat days={days} today={TODAY} onSelect={(d) => goToM08('activity', { date: d })} />}
           </ChartCard>
 
-          <ChartCard title={s.cats[0] ? `${s.cats[0].label}做得最多，${s.cats[0].value}/${s.count} 次` : '常做什么'} sub="按菜品主类别 · 每条记录计一次"
+          <ChartCard title={s.cats[0] ? trf("{0}做得最多，{1}/{2} 次", tr(s.cats[0].label), s.cats[0].value, s.count) : tr("常做什么")} sub={tr("按菜品主类别 · 每条记录计一次")}
             table={{ head: ['类别', '次数'], rows: s.cats.map((c) => [c.label, c.value]) }}
-            action={<button onClick={() => goToM08('often')} aria-label="常做详情" className="press-soft grid h-9 w-9 place-items-center"><ChevronRight className="h-5 w-5 text-ink-3" /></button>}>
+            action={<button onClick={() => goToM08('often')} aria-label={tr("常做详情")} className="press-soft grid h-9 w-9 place-items-center"><ChevronRight className="h-5 w-5 text-ink-3" /></button>}>
             <HBars data={s.cats.slice(0, 4)} onSelect={(i) => goToM08('often', { cat: s.cats[i].label })} />
-            <button onClick={() => push('M02')} className="press-soft mt-2 flex h-11 w-full items-center justify-between border-t border-line text-footnote text-ink-2"><span>已设置的口味 · <b className="text-ink">{prefs.tastes.join('、')}</b></span><ChevronRight className="h-4 w-4 text-ink-3" /></button>
+            <button onClick={() => push('M02')} className="press-soft mt-2 flex h-11 w-full items-center justify-between border-t border-line text-footnote text-ink-2"><span>{tr("已设置的口味 ·")} <b className="text-ink">{joinT(prefs.tastes)}</b></span><ChevronRight className="h-4 w-4 text-ink-3" /></button>
           </ChartCard>
 
-          <ChartCard title={`蔬菜和蛋白质达标，水果和奶类偏少`} sub={`食材组出现次数 · ${s.classified}/${s.count} 次有分类 · 目标 6 次`}
-            table={{ head: ['食材组', '次数', `分母`], rows: s.groups.map((g) => [g.label, g.value, s.classified]) }} foot="一条记录可含多个食材组，不能相加为 100%"
-            action={<button onClick={() => goToM08('pairing')} aria-label="搭配详情" className="press-soft grid h-9 w-9 place-items-center"><ChevronRight className="h-5 w-5 text-ink-3" /></button>}>
+          <ChartCard title={tr("蔬菜和蛋白质达标，水果和奶类偏少")} sub={trf("食材组出现次数 · {0}/{1} 次有分类 · 目标 6 次", s.classified, s.count)}
+            table={{ head: ['食材组', '次数', `分母`], rows: s.groups.map((g) => [g.label, g.value, s.classified]) }} foot={tr("一条记录可含多个食材组，不能相加为 100%")}
+            action={<button onClick={() => goToM08('pairing')} aria-label={tr("搭配详情")} className="press-soft grid h-9 w-9 place-items-center"><ChevronRight className="h-5 w-5 text-ink-3" /></button>}>
             <BulletBars data={s.groups.map((g) => ({ label: g.label.replace('类', ''), value: g.value }))} bands={[3, 8]} target={6} max={Math.max(10, s.classified)} />
           </ChartCard>
 
-          <ChartCard title="营养轮廓：蛋白质充足，维生素 C 偏低" sub="按配方估算的六项达成率 · 100% = 中国居民膳食指南推荐量"
-            table={{ head: ['维度', '达成率'], rows: ['蛋白质', '膳食纤维', '维生素 C', '钙', '控油', '控盐'].map((a, i) => [a, `${radarVals[i]}%`]) }} foot="依据配方营养估算，非医学建议">
+          <ChartCard title={tr("营养轮廓：蛋白质充足，维生素 C 偏低")} sub={tr("按配方估算的六项达成率 · 100% = 中国居民膳食指南推荐量")}
+            table={{ head: ['维度', '达成率'], rows: ['蛋白质', '膳食纤维', '维生素 C', '钙', '控油', '控盐'].map((a, i) => [a, `${radarVals[i]}%`]) }} foot={tr("依据配方营养估算，非医学建议")}>
             <Radar axes={['蛋白质', '膳食纤维', '维生素 C', '钙', '控油', '控盐']} values={radarVals} />
           </ChartCard>
 
-          <ChartCard title={`蛋白质供能 ${pct(m.p * 4)}%，碳水略低`} sub={`三大营养素供能比 · 合计约 ${Math.round(m.kcal / Math.max(1, s.count))} kcal/次`}
-            table={{ head: ['营养素', '克', '供能比'], rows: [['蛋白质', Math.round(m.p), `${pct(m.p * 4)}%`], ['脂肪', Math.round(m.f), `${pct(m.f * 9)}%`], ['碳水', Math.round(m.c), `${pct(m.c * 4)}%`]] }} foot="推荐：蛋白质 10–20% · 脂肪 20–30% · 碳水 50–65%">
+          <ChartCard title={trf("蛋白质供能 {0}%，碳水略低", pct(m.p * 4))} sub={trf("三大营养素供能比 · 合计约 {0} kcal/次", Math.round(m.kcal / Math.max(1, s.count)))}
+            table={{ head: ['营养素', '克', '供能比'], rows: [['蛋白质', Math.round(m.p), `${pct(m.p * 4)}%`], ['脂肪', Math.round(m.f), `${pct(m.f * 9)}%`], ['碳水', Math.round(m.c), `${pct(m.c * 4)}%`]] }} foot={tr("推荐：蛋白质 10–20% · 脂肪 20–30% · 碳水 50–65%")}>
             <div className="flex items-center gap-4">
               <MacroDonut p={m.p} f={m.f} c={m.c} kcal={Math.round(m.kcal / Math.max(1, s.count))} size={128} />
               <div className="flex-1 space-y-2">
-                {[['蛋白质', m.p * 4, SERIES[0], '10–20%'], ['脂肪', m.f * 9, SERIES[1], '20–30%'], ['碳水', m.c * 4, SERIES[2], '50–65%']].map(([l, v, c, rec]) => (
+                {[[tr('蛋白质'), m.p * 4, SERIES[0], '10–20%'], [tr('脂肪'), m.f * 9, SERIES[1], '20–30%'], [tr('碳水'), m.c * 4, SERIES[2], '50–65%']].map(([l, v, c, rec]) => (
                   <div key={l as string}><div className="flex items-center gap-1.5 text-footnote"><span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: c as string }} /><span className="flex-1 text-ink-2">{l}</span><b className="tnum text-ink">{pct(v as number)}%</b></div>
-                    <div className="text-micro text-ink-3">推荐 {rec}</div></div>
+                    <div className="text-micro text-ink-3">{trf("推荐 {0}", rec)}</div></div>
                 ))}
               </div>
             </div>
           </ChartCard>
 
           {!!produce.length && (
-            <ChartCard title={`${INGREDIENTS[produce[0][0]].name}上桌最多，共 ${produce[0][1]} 次`} sub="果蔬出现次数 · 按记录所含配方统计"
-              table={{ head: ['果蔬', '次数'], rows: produce.map(([id, n]) => [INGREDIENTS[id].name, n]) }} foot="每个图标代表 1 次">
-              <Pictograph rows={produce.map(([id, n]) => ({ label: INGREDIENTS[id].name, value: n, art: INGREDIENTS[id].art }))} unit={1} unitLabel="1 次" highlight={0} />
+            <ChartCard title={trf("{0}上桌最多，共 {1} 次", INGREDIENTS[produce[0][0]].name, produce[0][1])} sub={tr("果蔬出现次数 · 按记录所含配方统计")}
+              table={{ head: ['果蔬', '次数'], rows: produce.map(([id, n]) => [INGREDIENTS[id].name, n]) }} foot={tr("每个图标代表 1 次")}>
+              <Pictograph rows={produce.map(([id, n]) => ({ label: INGREDIENTS[id].name, value: n, art: INGREDIENTS[id].art }))} unit={1} unitLabel={tr("1 次")} highlight={0} />
             </ChartCard>
           )}
 
-          <ChartCard title={`平均耗时稳定在 ${s.avg ?? '—'} 分钟左右`} sub="近 12 周每周平均烹饪时长（分钟）"
-            table={{ head: ['周（截至）', '平均分钟'], rows: weekly.map((w) => [w.label, w.value ?? '无记录']) }} foot="断开处表示该周没有有效耗时"
-            action={<button onClick={() => goToM08('duration')} aria-label="时长详情" className="press-soft grid h-9 w-9 place-items-center"><ChevronRight className="h-5 w-5 text-ink-3" /></button>}>
+          <ChartCard title={trf("平均耗时稳定在 {0} 分钟左右", s.avg ?? '—')} sub={tr("近 12 周每周平均烹饪时长（分钟）")}
+            table={{ head: ['周（截至）', '平均分钟'], rows: weekly.map((w) => [w.label, w.value ?? tr("无记录")]) }} foot={tr("断开处表示该周没有有效耗时")}
+            action={<button onClick={() => goToM08('duration')} aria-label={tr("时长详情")} className="press-soft grid h-9 w-9 place-items-center"><ChevronRight className="h-5 w-5 text-ink-3" /></button>}>
             <LineChart points={weekly} target={s.avg ?? undefined} />
           </ChartCard>
 
           {!!cuis.length && (
-            <ChartCard title={`最爱${CUISINE_LABEL[cuis[0][0]]}，占 ${Math.round((cuis[0][1] / s.count) * 100)}%`} sub="按菜系的下厨次数分布"
+            <ChartCard title={trf("最爱{0}，占 {1}%", CUISINE_LABEL[cuis[0][0]], Math.round((cuis[0][1] / s.count) * 100))} sub={tr("按菜系的下厨次数分布")}
               table={{ head: ['菜系', '次数'], rows: cuis.map(([c, n]) => [CUISINE_LABEL[c], n]) }}>
               <div className="flex items-center gap-4">
-                <Donut size={120} thickness={18} label="菜系分布" data={cuis.slice(0, 4).map(([c, n], i) => ({ label: CUISINE_LABEL[c], value: n, color: SERIES[i] }))} center={<div><div className="tnum text-title-3 text-ink">{cuis.length}</div><div className="text-micro text-ink-3">种菜系</div></div>} />
-                <Legend items={cuis.slice(0, 4).map(([c, n], i) => ({ label: CUISINE_LABEL[c], color: SERIES[i], value: `${n} 次` }))} />
+                <Donut size={120} thickness={18} label={tr("菜系分布")} data={cuis.slice(0, 4).map(([c, n], i) => ({ label: CUISINE_LABEL[c], value: n, color: SERIES[i] }))} center={<div><div className="tnum text-title-3 text-ink">{cuis.length}</div><div className="text-micro text-ink-3">{tr("种菜系")}</div></div>} />
+                <Legend items={cuis.slice(0, 4).map(([c, n], i) => ({ label: CUISINE_LABEL[c], color: SERIES[i], value: trf('{0} 次', n) }))} />
               </div>
             </ChartCard>
           )}
 
-          <ChartCard title="入冬后汤炖明显变多" sub="2026 年 1–11 月 · 每月各类别下厨次数" table={{ head: ['类别', ...'1 2 3 4 5 6 7 8 9 10 11'.split(' ').map((x) => x + '月')], rows: SEASONAL_MATRIX.map((r) => [r.cat, ...r.counts]) }} foot="夏季凉拌最多，冬季汤炖最多">
+          <ChartCard title={tr("入冬后汤炖明显变多")} sub={tr("2026 年 1–11 月 · 每月各类别下厨次数")} table={{ head: ['类别', ...'1 2 3 4 5 6 7 8 9 10 11'.split(' ').map((x) => x + tr("月"))], rows: SEASONAL_MATRIX.map((r) => [r.cat, ...r.counts]) }} foot={tr("夏季凉拌最多，冬季汤炖最多")}>
             <MatrixHeat rows={SEASONAL_MATRIX.map((r) => ({ label: r.cat, counts: r.counts }))} cols={'1 2 3 4 5 6 7 8 9 10 11'.split(' ')} highlightCol={10} />
           </ChartCard>
 
           <section className="rounded-panel bg-card p-4 shadow-card">
-            <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Target className="h-5 w-5 text-primary" />饮食目标</h3>
+            <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Target className="h-5 w-5 text-primary" />{tr("饮食目标")}</h3>
             <div className="mt-3 space-y-3.5">
-              {[{ g: '每周下厨 3 次', v: thisWeek, t: 3, u: '次', note: `本周已 ${thisWeek} 次` }, { g: '多吃蔬菜', v: s.groups[0].value, t: s.classified, u: '次', note: `${s.groups[0].value}/${s.classified} 次有蔬菜` }, { g: '控制油盐', v: s.rs.filter((r) => r.taste !== '偏咸').length, t: s.count, u: '', note: `${s.rs.filter((r) => r.taste === '偏咸').length} 次口味偏咸` }].map((x) => (
+              {[{ g: tr("每周下厨 3 次"), v: thisWeek, t: 3, u: tr("次"), note: trf("本周已 {0} 次", thisWeek) }, { g: tr("多吃蔬菜"), v: s.groups[0].value, t: s.classified, u: tr("次"), note: trf("{0}/{1} 次有蔬菜", s.groups[0].value, s.classified) }, { g: tr("控制油盐"), v: s.rs.filter((r) => r.taste !== '偏咸').length, t: s.count, u: '', note: trf("{0} 次口味偏咸", s.rs.filter((r) => r.taste === '偏咸').length) }].map((x) => (
                 <div key={x.g}>
                   <div className="flex items-baseline justify-between"><span className="text-callout font-bold text-ink">{x.g}</span><span className="text-footnote text-ink-3">{x.note}</span></div>
                   <Progress className="mt-1.5 h-2" value={(x.v / Math.max(1, x.t)) * 100} barClassName={x.v >= x.t ? 'bg-ok' : 'bg-primary'} />
@@ -162,11 +163,11 @@ export default function M01() {
           </section>
 
           <section className="rounded-panel bg-card p-4 shadow-card">
-            <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Flame className="h-5 w-5 text-sun-deep" />最爱做的菜</h3>
+            <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Flame className="h-5 w-5 text-sun-deep" />{tr("最爱做的菜")}</h3>
             <ol className="mt-2">{top.map(([id, n], i) => (
               <li key={id}><button onClick={() => push('R02', { id })} className="press-soft flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left last:border-0">
                 <span className={cn('grid h-7 w-7 place-items-center rounded-full text-caption font-black', i === 0 ? 'bg-sun text-ink' : 'bg-violet-soft text-primary')}>{i + 1}</span>
-                <Dish art={RECIPE[id].art} bg="soft" className="h-11 w-11" rounded="rounded-thumb" steam={false} /><span className="flex-1 text-callout font-bold text-ink">{RECIPE[id].name}</span><span className="tnum text-footnote font-bold text-ink-2">{n} 次</span></button></li>))}
+                <Dish art={RECIPE[id].art} bg="soft" className="h-11 w-11" rounded="rounded-thumb" steam={false} /><span className="flex-1 text-callout font-bold text-ink">{RECIPE[id].name}</span><span className="tnum text-footnote font-bold text-ink-2">{trf("{0} 次", n)}</span></button></li>))}
             </ol>
           </section>
         </div>
@@ -174,15 +175,15 @@ export default function M01() {
 
       {/* Recent */}
       <section className="px-gutter pt-6">
-        <div className="flex items-end justify-between pb-2"><h2 className="text-title-2 text-ink">最近做过</h2><button onClick={() => push('M04')} className="press-soft flex h-11 items-center text-subhead font-bold text-primary">全部记录<ChevronRight className="h-4 w-4" /></button></div>
+        <div className="flex items-end justify-between pb-2"><h2 className="text-title-2 text-ink">{tr("最近做过")}</h2><button onClick={() => push('M04')} className="press-soft flex h-11 items-center text-subhead font-bold text-primary">{tr("全部记录")}<ChevronRight className="h-4 w-4" /></button></div>
         <div className="rounded-card bg-card px-3 shadow-card">
           {records.slice(0, 2).map((r) => (
             <div key={r.id} className="flex min-h-[72px] items-center gap-3 border-b border-line last:border-0">
               <button onClick={() => push('M05', { id: r.id })} className="press-soft flex flex-1 items-center gap-3 text-left">
                 <Dish art={RECIPE[r.recipeId].art} bg="night" className="h-14 w-14 shrink-0" rounded="rounded-thumb" steam={false} />
-                <span><span className="block text-callout font-bold text-ink">{r.name}</span><span className="text-caption text-ink-3">{mdCN(r.date)} · {r.minutes ? `${r.minutes} 分钟` : '未记录耗时'} · {r.serves} 人</span></span>
+                <span><span className="block text-callout font-bold text-ink">{r.name}</span><span className="text-caption text-ink-3">{trf("{0} · {1} · {2} 人", mdCN(r.date), r.minutes ? trf("{0} 分钟", r.minutes) : tr("未记录耗时"), r.serves)}</span></span>
               </button>
-              <button onClick={() => push('R03', { id: r.recipeId, serves: r.serves })} className="press flex h-9 items-center gap-1 rounded-full bg-violet-soft px-3 text-footnote font-bold text-primary"><RotateCw className="h-3.5 w-3.5" />再做</button>
+              <button onClick={() => push('R03', { id: r.recipeId, serves: r.serves })} className="press flex h-9 items-center gap-1 rounded-full bg-violet-soft px-3 text-footnote font-bold text-primary"><RotateCw className="h-3.5 w-3.5" />{tr("再做")}</button>
             </div>
           ))}
         </div>
@@ -190,14 +191,14 @@ export default function M01() {
 
       <section className="px-gutter pt-6">
         <div className="rounded-card bg-card px-3 shadow-card">
-          <Row onClick={() => push('M03')} icon={<Heart className="h-5 w-5 text-bad" />} title="我的收藏" sub={`${favR} 道菜 / ${favI} 种食材`} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
-          <Row onClick={() => push('M06')} icon={<NotebookPen className="h-5 w-5 text-primary" />} title="节气观察" sub={`${obs} 条`} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
+          <Row onClick={() => push('M03')} icon={<Heart className="h-5 w-5 text-bad" />} title={tr("我的收藏")} sub={trf("{0} 道菜 / {1} 种食材", favR, favI)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
+          <Row onClick={() => push('M06')} icon={<NotebookPen className="h-5 w-5 text-primary" />} title={tr("节气观察")} sub={trf("{0} 条", obs)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
         </div>
         <div className="mt-3 rounded-card bg-card px-3 shadow-card">
-          <Row onClick={() => push('M02')} icon={<SlidersHorizontal className="h-5 w-5 text-primary" />} title="饮食偏好" sub={`${prefs.allergyMode === 'none' ? '无已知过敏' : prefs.allergyMode === 'unset' ? '过敏未设置' : `过敏：${prefs.allergies.join('、')}`} · ${prefs.tools.join('、')}`} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
-          <Row onClick={() => push('M07')} icon={<HelpCircle className="h-5 w-5 text-primary" />} title="显示与帮助" sub="减少动态 · 降低透明度 · 常见问题" right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
+          <Row onClick={() => push('M02')} icon={<SlidersHorizontal className="h-5 w-5 text-primary" />} title={tr("饮食偏好")} sub={trf("{0} · {1}", prefs.allergyMode === 'none' ? tr("无已知过敏") : prefs.allergyMode === 'unset' ? tr("过敏未设置") : trf("过敏：{0}", joinT(prefs.allergies)), joinT(prefs.tools))} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
+          <Row onClick={() => push('M07')} icon={<HelpCircle className="h-5 w-5 text-primary" />} title={tr("显示、语言与帮助")} sub={tr("语言 · 减少动态 · 常见问题")} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
         </div>
-        {last && <p className="pt-4 text-center text-caption text-ink-3">上一条记录 {mdCN(last.date)} · 统计口径见「显示与帮助」</p>}
+        {last && <p className="pt-4 text-center text-caption text-ink-3">{trf("上一条记录 {0} · 统计口径见「显示与帮助」", mdCN(last.date))}</p>}
       </section>
     </Page>
   )

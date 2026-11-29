@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/i18n'
 import * as React from 'react'
 import { useApp, type Tab } from '@/store/app'
 import { SCREENS } from '@/nav/registry'
@@ -23,6 +24,7 @@ export default function App() {
   const tab = useApp((s) => s.tab)
   const stacks = useApp((s) => s.stacks)
   const settings = useApp((s) => s.settings)
+  const lang = settings.lang ?? 'zh'
   const pop = useApp((s) => s.pop)
   const top = stacks[tab][stacks[tab].length - 1]
   const meta = SCREENS[top.name]?.meta ?? {}
@@ -35,7 +37,7 @@ export default function App() {
   }, [pop])
 
   return (
-    <div className={cn('flex min-h-full items-center justify-center bg-[radial-gradient(ellipse_at_top,#3B2390_0%,#160E2E_55%,#0B0718_100%)] p-0 sm:p-6', settings.reduceMotion && 'reduce-motion', settings.reduceTransparency && 'reduce-transparency')}>
+    <div key={lang} className={cn('flex min-h-full items-center justify-center bg-[radial-gradient(ellipse_at_top,#3B2390_0%,#160E2E_55%,#0B0718_100%)] p-0 sm:p-6', settings.reduceMotion && 'reduce-motion', settings.reduceTransparency && 'reduce-transparency')}>
       <div id="device" className="device">
         <div className="island" aria-hidden />
         <StatusBar light={meta.lightStatus} />
@@ -46,7 +48,7 @@ export default function App() {
               const isTop = i === stacks[t].length - 1
               return (
                 <div key={r.key} className={cn('absolute inset-0', !isTop && 'invisible', i > 0 && 'animate-push-in')} aria-hidden={!isTop} {...(!isTop ? { inert: '' as any } : {})}>
-                  <React.Suspense fallback={<Skeleton />}>{S ? <S {...(r.params ?? {})} routeKey={r.key} /> : <div className="p-10">未知页面 {r.name}</div>}</React.Suspense>
+                  <React.Suspense fallback={<Skeleton />}>{S ? <S {...(r.params ?? {})} routeKey={r.key} /> : <div className="p-10">{trf("未知页面 {0}", r.name)}</div>}</React.Suspense>
                 </div>
               )
             })}

@@ -1,13 +1,14 @@
+import { tr, trf } from '@/lib/i18n'
 import { Sprout, BookOpenText, ShoppingBasket, CircleUserRound, Undo2 } from 'lucide-react'
 import * as React from 'react'
 import { useApp, type Tab } from '@/store/app'
 import { cn } from '@/lib/utils'
 
 const TABS: { id: Tab; label: string; Icon: typeof Sprout }[] = [
-  { id: 'jieqi', label: '节气', Icon: Sprout },
-  { id: 'recipes', label: '食谱', Icon: BookOpenText },
-  { id: 'cart', label: '购物车', Icon: ShoppingBasket },
-  { id: 'me', label: '我的', Icon: CircleUserRound },
+  { id: 'jieqi', label: tr("节气"), Icon: Sprout },
+  { id: 'recipes', label: tr("食谱"), Icon: BookOpenText },
+  { id: 'cart', label: tr("购物车"), Icon: ShoppingBasket },
+  { id: 'me', label: tr("我的"), Icon: CircleUserRound },
 ]
 
 /**
@@ -21,7 +22,7 @@ export function TabBar() {
   const pending = useApp((s) => s.cart.filter((l) => !l.done).length)
   const idx = TABS.findIndex((t) => t.id === tab)
   return (
-    <nav aria-label="主导航" className="absolute inset-x-4 z-50" style={{ bottom: 'calc(var(--safe-bottom) - 8px)' }}>
+    <nav aria-label={tr("主导航")} className="absolute inset-x-4 z-50" style={{ bottom: 'calc(var(--safe-bottom) - 8px)' }}>
       <div className="glass relative flex h-[64px] items-stretch rounded-full p-1">
         <span
           aria-hidden
@@ -41,10 +42,10 @@ export function TabBar() {
               <span className="relative">
                 <Icon className={cn('h-[23px] w-[23px] transition-colors duration-300', on ? 'text-primary' : 'text-ink-2')} strokeWidth={on ? 2.5 : 2} />
                 {id === 'cart' && pending > 0 && (
-                  <span className="absolute -right-2.5 -top-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-sun px-1 text-[10px] font-black text-ink ring-2 ring-white/80" aria-label={`待买 ${pending} 项`}>{pending}</span>
+                  <span className="absolute -right-2.5 -top-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-sun px-1 text-[10px] font-black text-ink ring-2 ring-white/80" aria-label={trf("待买 {0} 项", pending)}>{pending}</span>
                 )}
               </span>
-              <span className={cn('text-micro transition-colors duration-300', on ? 'font-bold text-primary' : 'font-medium text-ink-2')}>{label}</span>
+              <span className={cn('text-micro transition-colors duration-300', on ? 'font-bold text-primary' : 'font-medium text-ink-2')}>{tr(label)}</span>
             </a>
           )
         })}
@@ -69,8 +70,7 @@ export function ToastHost({ lifted }: { lifted: boolean }) {
       <span className="min-w-0 flex-1 text-footnote font-medium">{toast.msg}</span>
       {toast.undo && (
         <button className="press flex h-9 items-center gap-1 rounded-full bg-white/15 px-3 text-footnote font-bold text-sun" onClick={() => { toast.undo!(); clear() }}>
-          <Undo2 className="h-4 w-4" />撤销
-        </button>
+          <Undo2 className="h-4 w-4" />{tr("撤销")}</button>
       )}
       {toast.action && (
         <button className="press h-9 rounded-full bg-sun px-3 text-footnote font-bold text-ink" onClick={() => { toast.action!.run(); clear() }}>{toast.action.label}</button>

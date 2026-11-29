@@ -2,13 +2,14 @@ import type { CookRecord, Group5 } from '@/data/records'
 import { RECIPE, type Cuisine } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
 import { TODAY } from '@/data/misc'
+import { mdLong } from '@/lib/i18n'
 
 export type Period = 7 | 30 | 90
 const DAY = 864e5
 const toD = (s: string) => new Date(s + 'T00:00:00+08:00')
 export const iso = (d: Date) => new Date(d.getTime() + 8 * 36e5).toISOString().slice(0, 10)
 export const md = (s: string) => `${+s.slice(5, 7)}/${+s.slice(8)}`
-export const mdCN = (s: string) => `${+s.slice(5, 7)} 月 ${+s.slice(8)} 日`
+export const mdCN = (s: string) => mdLong(+s.slice(5, 7), +s.slice(8))
 
 export function rangeOf(p: Period, end = TODAY) {
   const e = toD(end), s = new Date(e.getTime() - (p - 1) * DAY)

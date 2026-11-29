@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/i18n'
 import * as React from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { Page, RecipeRow } from '@/components/shell'
@@ -21,13 +22,13 @@ export default function J08() {
     <Page tabBar={false} bg="bg-[#FBF8F2]"
       bottom={
         <div className="glass flex h-[60px] items-center justify-between rounded-full px-1.5">
-          <button disabled={i === 0} onClick={() => setI(i - 1)} className="press flex h-12 items-center gap-1 rounded-full px-4 text-callout font-bold text-primary disabled:opacity-30"><ChevronLeft className="h-5 w-5" />上一幕</button>
+          <button disabled={i === 0} onClick={() => setI(i - 1)} className="press flex h-12 items-center gap-1 rounded-full px-4 text-callout font-bold text-primary disabled:opacity-30"><ChevronLeft className="h-5 w-5" />{tr("上一幕")}</button>
           <span className="tnum text-callout font-bold text-ink" aria-live="polite">{i + 1} / {n}</span>
-          <button disabled={i === n - 1} onClick={() => setI(i + 1)} className="press flex h-12 items-center gap-1 rounded-full bg-primary px-4 text-callout font-bold text-white disabled:opacity-30">下一幕<ChevronRight className="h-5 w-5" /></button>
+          <button disabled={i === n - 1} onClick={() => setI(i + 1)} className="press flex h-12 items-center gap-1 rounded-full bg-primary px-4 text-callout font-bold text-white disabled:opacity-30">{tr("下一幕")}<ChevronRight className="h-5 w-5" /></button>
         </div>
       }>
       <div className="sticky top-0 z-20 flex items-center justify-between bg-[#FBF8F2]/90 px-3 backdrop-blur" style={{ paddingTop: 'var(--safe-top)' }}>
-        <button onClick={pop} aria-label="关闭阅读" className="press grid h-11 w-11 place-items-center"><X className="h-5 w-5" /></button>
+        <button onClick={pop} aria-label={tr("关闭阅读")} className="press grid h-11 w-11 place-items-center"><X className="h-5 w-5" /></button>
         <span className="text-footnote font-bold text-ink-2">{STORY.term} · {STORY.region}</span>
         <span className="w-11" />
       </div>
@@ -46,7 +47,7 @@ export default function J08() {
         <p className="mt-3 text-[17px] leading-[1.85] text-ink-2">{s.text}</p>
         {i === n - 1 && (
           <div className="mt-6 animate-fade-up">
-            <h2 className="text-headline text-ink">故事里的食材和菜</h2>
+            <h2 className="text-headline text-ink">{tr("故事里的食材和菜")}</h2>
             <div className="mt-2 flex gap-2.5">
               {STORY.ingredients.map((id) => (
                 <button key={id} onClick={() => push('J07', { id })} className="press flex flex-1 items-center gap-2 rounded-card bg-card p-2.5 shadow-card"><Art name={INGREDIENTS[id].art} size={32} /><span className="text-callout font-bold">{INGREDIENTS[id].name}</span></button>
@@ -55,7 +56,7 @@ export default function J08() {
             <div className="mt-2.5 divide-y divide-line rounded-card bg-card px-3 shadow-card">{STORY.recipes.map((id) => <RecipeRow key={id} id={id} />)}</div>
           </div>
         )}
-        <p className="mt-6 text-caption text-ink-3">来源：{STORY.source}</p>
+        <p className="mt-6 text-caption text-ink-3">{trf("来源：{0}", STORY.source)}</p>
       </article>
     </Page>
   )

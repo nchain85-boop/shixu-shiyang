@@ -4,6 +4,10 @@ import { RECORDS, type CookRecord } from '@/data/records'
 import { RECIPE } from '@/data/recipes'
 import { type CartLine, type CartSource, keyOf } from '@/lib/cart'
 import { uid } from '@/lib/utils'
+import { setLangValue, type Lang } from '@/lib/i18n'
+import { applyContentLang, localizeRecords, localizeObservations } from '@/i18n/content'
+
+export function applyLanguage(l: Lang) { setLangValue(l); applyContentLang(l) }
 
 export type Tab = 'jieqi' | 'recipes' | 'cart' | 'me'
 export interface Route { key: string; name: string; params?: Record<string, any> }
@@ -29,7 +33,8 @@ interface State {
   switchTab: (t: Tab) => void
   popToRoot: (t?: Tab) => void
 
-  settings: { reduceMotion: boolean; reduceTransparency: boolean }
+  settings: { reduceMotion: boolean; reduceTransparency: boolean; lang: Lang }
+  setLang: (l: Lang) => void
   setSetting: (k: 'reduceMotion' | 'reduceTransparency', v: boolean) => void
   prefs: Prefs
   savePrefs: (p: Partial<Prefs>) => void
@@ -72,6 +77,11 @@ interface State {
   clearToast: () => void
 }
 
+const SEED_OBS: Observation[] = [
+        { id: 'o1', date: '2026-11-23', term: 'xiaoxue', title: '一碗热汤', text: '小雪第二天，杭州降温到 6℃。晚上炖了香菇鸡汤，窗户上全是雾气。菜场的白萝卜明显多了，2 块钱一斤。' },
+        { id: 'o2', date: '2026-11-08', term: 'lidong', title: '第一次炖萝卜', text: '立冬，第一次自己炖萝卜。萝卜要切大块，不然会炖化。邻居阿姨送了一串自家晒的酱鸭。' },
+      ]
+
 const root = (name: string): Route => ({ key: name, name })
 const now = Date.now()
 const src = (recipeId: string | null, qty: number, serves = 2): CartSource => ({ recipeId, qty, serves })
@@ -105,7 +115,8 @@ export const useApp = create<State>()(
       switchTab: (t) => set((s) => (s.tab === t ? { stacks: { ...s.stacks, [t]: s.stacks[t].slice(0, 1) } } : { tab: t })),
       popToRoot: (t) => set((s) => { const k = t ?? s.tab; return { tab: k, stacks: { ...s.stacks, [k]: s.stacks[k].slice(0, 1) } } }),
 
-      settings: { reduceMotion: false, reduceTransparency: false },
+      settings: { reduceMotion: false, reduceTransparency: false, lang: 'zh' },
+      setLang: (l) => { applyLanguage(l); set((s) => ({ settings: { ...s.settings, lang: l }, records: localizeRecords(s.records, l), observations: localizeObservations(s.observations, l, SEED_OBS) })) },
       setSetting: (k, v) => set((s) => ({ settings: { ...s.settings, [k]: v } })),
       prefs: { city: '杭州', serves: 2, tastes: ['清淡', '鲜香'], dislikes: ['香菜', '肥肉'], allergyMode: 'none', allergies: [], tools: ['炒锅', '汤锅', '蒸锅'],
         cuisines: ['zhe', 'yue', 'home'], goals: ['多吃蔬菜', '控制油盐', '每周下厨 3 次'], meals: ['午餐', '晚餐'], spice: 1, personalize: true },
@@ -159,10 +170,7 @@ export const useApp = create<State>()(
       deleteRecord: (id) => { const r = get().records.find((x) => x.id === id); set((s) => ({ records: s.records.filter((x) => x.id !== id) })); return r },
       restoreRecord: (r) => set((s) => ({ records: [...s.records, r].sort((a, b) => (a.date < b.date ? 1 : -1)) })),
 
-      observations: [
-        { id: 'o1', date: '2026-11-23', term: 'xiaoxue', title: '一碗热汤', text: '小雪第二天，杭州降温到 6℃。晚上炖了香菇鸡汤，窗户上全是雾气。菜场的白萝卜明显多了，2 块钱一斤。' },
-        { id: 'o2', date: '2026-11-08', term: 'lidong', title: '第一次炖萝卜', text: '立冬，第一次自己炖萝卜。萝卜要切大块，不然会炖化。邻居阿姨送了一串自家晒的酱鸭。' },
-      ],
+      observations: SEED_OBS,
       saveObservation: (o) => set((s) => ({ observations: [o, ...s.observations.filter((x) => x.id !== o.id)].sort((a, b) => (a.date < b.date ? 1 : -1)) })),
       deleteObservation: (id) => set((s) => ({ observations: s.observations.filter((x) => x.id !== id) })),
 

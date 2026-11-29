@@ -1,5 +1,6 @@
 import { INGREDIENTS } from '@/data/ingredients'
 import { RECIPE } from '@/data/recipes'
+import { unitLabel, t } from '@/lib/i18n'
 
 export interface CartSource { recipeId: string | null; serves: number; qty: number } // recipeId null = 手动添加
 export interface CartLine { key: string; ing: string; unit: string; sources: CartSource[]; plan?: number | null; done: boolean; at: number }
@@ -8,7 +9,7 @@ export const lineNeed = (l: CartLine) => l.sources.reduce((s, x) => s + x.qty, 0
 export const lineQty = (l: CartLine) => (l.plan ?? null) !== null ? (l.plan as number) : lineNeed(l)
 export const fmtQty = (q: number, u: string) => {
   if (u === 'g' && q >= 1000) return `${+(q / 1000).toFixed(2)} kg`
-  return `${+q.toFixed(1)} ${u}`.replace(' 枚', ' 枚').replace(/^(\d+(\.\d)?) (枚|瓶|包|个|根|头|片|条|颗|朵|把|袋|盒)$/, '$1 $3')
+  return `${+q.toFixed(1)} ${unitLabel(u)}`
 }
 /** Unit price × quantity. Market prices are per 斤 (500 g) or per piece/package. */
 export function linePrice(ingId: string, qty: number, unit: string): number {
@@ -38,4 +39,4 @@ export function cartUnitFor(ingId: string, q: number | null, unit: string): { qt
   }
   return { qty: q, unit }
 }
-export const recipeName = (id: string | null) => (id ? RECIPE[id]?.name ?? '已失效食谱' : '手动添加')
+export const recipeName = (id: string | null) => (id ? RECIPE[id]?.name ?? t('已失效食谱') : t('手动添加'))

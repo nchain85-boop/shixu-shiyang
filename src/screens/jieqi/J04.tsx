@@ -1,3 +1,4 @@
+import { tr, trf } from '@/lib/i18n'
 import * as React from 'react'
 import { ChevronLeft, ChevronRight, LocateFixed } from 'lucide-react'
 import { Page, NavBar } from '@/components/shell'
@@ -12,10 +13,10 @@ import { cn } from '@/lib/utils'
 const topIn = (el: HTMLElement, c: HTMLElement) => el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop
 
 const SEASONS: { id: Season; label: string; range: number[] }[] = [
-  { id: 'spring', label: '春', range: [2, 3, 4, 5, 6, 7] },
-  { id: 'summer', label: '夏', range: [8, 9, 10, 11, 12, 13] },
-  { id: 'autumn', label: '秋', range: [14, 15, 16, 17, 18, 19] },
-  { id: 'winter', label: '冬', range: [20, 21, 22, 23, 24, 25] }, // 24/25 = next year's 小寒/大寒
+  { id: 'spring', label: tr("春"), range: [2, 3, 4, 5, 6, 7] },
+  { id: 'summer', label: tr("夏"), range: [8, 9, 10, 11, 12, 13] },
+  { id: 'autumn', label: tr("秋"), range: [14, 15, 16, 17, 18, 19] },
+  { id: 'winter', label: tr("冬"), range: [20, 21, 22, 23, 24, 25] }, // 24/25 = next year's 小寒/大寒
 ]
 
 /** J04 节气日历 — year switcher, season anchors and a vertical timeline. */
@@ -40,23 +41,22 @@ export default function J04() {
 
   return (
     <Page innerRef={scrollRef}>
-      <NavBar title="节气日历" subtitle="交节时刻按北京时间计算" />
+      <NavBar title={tr("节气日历")} subtitle={tr("交节时刻按北京时间计算")} />
       <div className="sticky top-[calc(var(--safe-top)+52px)] z-30 bg-bg/90 px-gutter pb-3 pt-1 backdrop-blur-xl">
         <div className="flex items-center justify-between rounded-card bg-card p-1 shadow-card">
-          <button aria-label="上一年" onClick={() => setYear(year - 1)} className="press grid h-11 w-11 place-items-center rounded-full"><ChevronLeft className="h-5 w-5" /></button>
-          <span className="tnum text-title-3 text-ink">{year} 年</span>
-          <button aria-label="下一年" onClick={() => setYear(year + 1)} className="press grid h-11 w-11 place-items-center rounded-full"><ChevronRight className="h-5 w-5" /></button>
+          <button aria-label={tr("上一年")} onClick={() => setYear(year - 1)} className="press grid h-11 w-11 place-items-center rounded-full"><ChevronLeft className="h-5 w-5" /></button>
+          <span className="tnum text-title-3 text-ink">{trf("{0} 年", year)}</span>
+          <button aria-label={tr("下一年")} onClick={() => setYear(year + 1)} className="press grid h-11 w-11 place-items-center rounded-full"><ChevronRight className="h-5 w-5" /></button>
           <button onClick={() => { setYear(2026); setTimeout(() => { const el = scrollRef.current?.querySelector('[data-current]') as HTMLElement; el && scrollRef.current!.scrollTo({ top: topIn(el, scrollRef.current!) - 260, behavior: 'smooth' }) }, 60); setSeason('winter') }}
-            className="press mr-1 flex h-9 items-center gap-1 rounded-full bg-violet-soft px-3 text-footnote font-bold text-primary"><LocateFixed className="h-4 w-4" />回到当前</button>
+            className="press mr-1 flex h-9 items-center gap-1 rounded-full bg-violet-soft px-3 text-footnote font-bold text-primary"><LocateFixed className="h-4 w-4" />{tr("回到当前")}</button>
         </div>
-        <Segmented className="mt-2" value={season} onChange={(s) => jump(s)} options={SEASONS.map((s) => ({ value: s.id, label: s.label + '季' }))} />
+        <Segmented className="mt-2" value={season} onChange={(s) => jump(s)} options={SEASONS.map((s) => ({ value: s.id, label: s.label + tr("季") }))} />
       </div>
       <div className="px-gutter">
         {rows.map((s) => (
           <section key={s.id} data-season={s.id} className="pb-2">
             <h2 className="flex items-center gap-2 pb-2 pt-3 text-headline" style={{ color: SEASON_COLOR[s.id] }}>
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: SEASON_COLOR[s.id] }} />{s.label}季 · 6 个节气
-            </h2>
+              <span className="h-2.5 w-2.5 rounded-full" style={{ background: SEASON_COLOR[s.id] }} />{trf("{0}季 · 6 个节气", s.label)}</h2>
             <ol className="relative">
               <span className="absolute bottom-3 left-[59px] top-3 w-0.5 bg-line" aria-hidden />
               {s.items.map((t) => {
@@ -71,8 +71,8 @@ export default function J04() {
                       <span className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-card p-2.5 pr-3', isCur ? 'bg-night text-white shadow-float' : 'bg-card shadow-card', past && 'opacity-70')}>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2"><span className={cn('font-serif text-title-3', isCur ? 'text-sun' : 'text-ink')}>{T.name}</span>
-                            <span className={cn('rounded-full px-1.5 py-px text-micro font-bold', isCur ? 'bg-sun text-ink' : past ? 'bg-[#EEEAF6] text-ink-3' : 'bg-violet-soft text-primary')}>{isCur ? '当前' : past ? '已过' : '将至'}</span></span>
-                          <span className={cn('block truncate text-caption', isCur ? 'text-white/70' : 'text-ink-3')}>{lunar(t.start) ?? ''} · {fmtTime(t.start)} 交节</span>
+                            <span className={cn('rounded-full px-1.5 py-px text-micro font-bold', isCur ? 'bg-sun text-ink' : past ? 'bg-[#EEEAF6] text-ink-3' : 'bg-violet-soft text-primary')}>{isCur ? tr("当前") : past ? tr("已过") : tr("将至")}</span></span>
+                          <span className={cn('block truncate text-caption', isCur ? 'text-white/70' : 'text-ink-3')}>{trf("{0} · {1} 交节", lunar(t.start) ?? '', fmtTime(t.start))}</span>
                         </span>
                         <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-thumb', isCur ? 'bg-white/10' : 'bg-violet-mist')}><Art name={T.icon} size={28} /></span>
                         <ChevronRight className={cn('h-4 w-4 shrink-0', isCur ? 'text-white/60' : 'text-ink-3')} />
@@ -84,7 +84,7 @@ export default function J04() {
             </ol>
           </section>
         ))}
-        <p className="pt-2 text-center text-caption text-ink-3">共 {TERM_ORDER.length} 个节气 · 时刻按 Meeus 天文算法计算，误差约 ±15 分钟</p>
+        <p className="pt-2 text-center text-caption text-ink-3">{trf("共 {0} 个节气 · 时刻按 Meeus 天文算法计算，误差约 ±15 分钟", TERM_ORDER.length)}</p>
       </div>
     </Page>
   )

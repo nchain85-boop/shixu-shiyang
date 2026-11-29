@@ -1,3 +1,4 @@
+import { tr, trf, unitLabel, joinT } from '@/lib/i18n'
 import * as React from 'react'
 import { AlertTriangle, Info, ChevronRight, Clock, Flame, Wallet, Star, Play, ShoppingBasket, ClipboardCheck, ArrowRightLeft, Lightbulb } from 'lucide-react'
 import { Page, NavBar, FavButton, Stepper, RecipeCard, SectionHeader } from '@/components/shell'
@@ -15,9 +16,9 @@ import { MacroDonut } from '@/components/charts'
 import { cn, yuan } from '@/lib/utils'
 
 const SUBS: Record<string, { to: string; note: string }> = {
-  'chicken-breast': { to: '鸡腿肉', note: '等量替换，口感更嫩，热量略高' },
-  'pork': { to: '猪梅花肉', note: '等量替换，肥瘦更均匀' },
-  'sugar': { to: '冰糖', note: '用量 ×1.2，甜味更柔和' },
+  'chicken-breast': { to: tr("鸡腿肉"), note: tr("等量替换，口感更嫩，热量略高") },
+  'pork': { to: tr("猪梅花肉"), note: tr("等量替换，肥瘦更均匀") },
+  'sugar': { to: tr("冰糖"), note: tr("用量 ×1.2，甜味更柔和") },
 }
 
 /** R02 食谱详情 — understand → act. */
@@ -50,38 +51,38 @@ export default function R02({ id }: { id: string }) {
     const on = missing.includes(x.id)
     return (
       <div className="flex min-h-[56px] items-center gap-1 border-b border-line last:border-0">
-        <Checkbox checked={on} onCheckedChange={(v) => setMissing((m) => (v ? [...m, x.id] : m.filter((k) => k !== x.id)))} aria-label={`${ing.name}家里没有`} className="-ml-2" />
+        <Checkbox checked={on} onCheckedChange={(v) => setMissing((m) => (v ? [...m, x.id] : m.filter((k) => k !== x.id)))} aria-label={trf("{0}家里没有", ing.name)} className="-ml-2" />
         <button onClick={() => push('J07', { id: x.id })} className="press-soft flex min-w-0 flex-1 items-center gap-2.5 text-left">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-thumb bg-violet-mist"><Art name={ing.art} size={24} /></span>
           <span className="min-w-0"><span className={cn('block truncate text-callout font-medium', on ? 'text-primary' : 'text-ink')}>{ing.name}</span>
-            {(x.note || ing.allergen) && <span className="block truncate text-caption text-ink-3">{x.note}{x.note && ing.allergen && ' · '}{ing.allergen && `含${ing.allergen}`}</span>}</span>
+            {(x.note || ing.allergen) && <span className="block truncate text-caption text-ink-3">{x.note}{x.note && ing.allergen && ' · '}{ing.allergen && trf("含{0}", tr(ing.allergen))}</span>}</span>
         </button>
-        {SUBS[x.id] && <button onClick={() => setSub(x.id)} className="press-soft flex h-11 items-center gap-1 px-2 text-caption font-bold text-primary"><ArrowRightLeft className="h-3.5 w-3.5" />替代</button>}
-        <span className="tnum w-[72px] shrink-0 text-right text-callout font-bold text-ink">{q === null ? <span className="text-ink-3">{x.u}</span> : `${q} ${x.u}`}</span>
+        {SUBS[x.id] && <button onClick={() => setSub(x.id)} className="press-soft flex h-11 items-center gap-1 px-2 text-caption font-bold text-primary"><ArrowRightLeft className="h-3.5 w-3.5" />{tr("替代")}</button>}
+        <span className="tnum w-[72px] shrink-0 text-right text-callout font-bold text-ink">{q === null ? <span className="text-ink-3">{unitLabel(x.u)}</span> : `${q} ${unitLabel(x.u)}`}</span>
       </div>
     )
   }
 
   const footer = session
-    ? <Button className="w-full" onClick={() => push('R05', { sessionId: session.id })}><Play className="h-4 w-4 fill-white" />继续跟做 · 第 {session.step + 1}/{r.steps.length} 步</Button>
+    ? <Button className="w-full" onClick={() => push('R05', { sessionId: session.id })}><Play className="h-4 w-4 fill-white" />{trf("继续跟做 · 第 {0}/{1} 步", session.step + 1, r.steps.length)}</Button>
     : missing.length
-      ? <div className="flex gap-2"><Button variant="sun" className="flex-1 px-3" onClick={() => openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves, preselect: missing } })}><ShoppingBasket className="h-4 w-4" />加入 {missing.length} 项缺料</Button>
-          <Button className="flex-1 px-3" onClick={() => push('R03', { id, serves, missing })}><ClipboardCheck className="h-4 w-4" />先检查食材</Button></div>
-      : <Button className="w-full" onClick={() => push('R03', { id, serves })}><Play className="h-4 w-4 fill-white" />开始跟做</Button>
+      ? <div className="flex gap-2"><Button variant="sun" className="flex-1 px-3" onClick={() => openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves, preselect: missing } })}><ShoppingBasket className="h-4 w-4" />{trf("加入 {0} 项缺料", missing.length)}</Button>
+          <Button className="flex-1 px-3" onClick={() => push('R03', { id, serves, missing })}><ClipboardCheck className="h-4 w-4" />{tr("先检查食材")}</Button></div>
+      : <Button className="w-full" onClick={() => push('R03', { id, serves })}><Play className="h-4 w-4 fill-white" />{tr("开始跟做")}</Button>
 
   return (
     <Page tabBar={false} bottom={<div className="glass rounded-[30px] p-1.5">{footer}</div>}>
-      <NavBar title={r.name} subtitle={`${totalTime(r)} 分钟 · ${serves} 人`} right={<FavButton on={fav} label={r.name} onToggle={() => toggleFav(id)} />} />
+      <NavBar title={r.name} subtitle={trf("{0} 分钟 · {1} 人", totalTime(r), serves)} right={<FavButton on={fav} label={r.name} onToggle={() => toggleFav(id)} />} />
       <div className="px-gutter">
         <div className="relative overflow-hidden rounded-panel shadow-float">
           <Dish art={r.art} bg="night" className="h-[200px] w-full" />
           <div className="absolute left-3 top-3 flex gap-1.5"><Badge variant="sun">{CUISINE_LABEL[r.cuisine]}</Badge><Badge variant="glass">{CAT_LABEL[r.cat]}</Badge></div>
-          <span className="glass-dark absolute bottom-3 right-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-bold text-white"><Star className="h-3.5 w-3.5 fill-sun text-sun" />{r.rating} · {(r.cooks / 1000).toFixed(1)}k 人做过</span>
+          <span className="glass-dark absolute bottom-3 right-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-bold text-white"><Star className="h-3.5 w-3.5 fill-sun text-sun" />{trf("{0} · {1}k 人做过", r.rating, (r.cooks / 1000).toFixed(1))}</span>
         </div>
         <h1 className="mt-4 font-display text-[26px] font-black leading-8 text-ink">{r.name}</h1>
         <p className="mt-1 text-subhead text-ink-2">{r.desc}</p>
         <div className="mt-3 grid grid-cols-4 gap-2">
-          {[[Clock, `${r.prep}+${r.cook}`, '准备+烹饪 分'], [Flame, DIFF[r.diff], '难度'], [Wallet, yuan(Math.round(budget)), '食材预算'], [Art, r.tools[0], '厨具']].map(([I, v, l], k) => (
+          {[[Clock, `${r.prep}+${r.cook}`, tr('准备+烹饪 分')], [Flame, DIFF[r.diff], tr('难度')], [Wallet, yuan(Math.round(budget)), tr('食材预算')], [Art, tr(r.tools[0]), tr('厨具')]].map(([I, v, l], k) => (
             <div key={k} className="rounded-inner bg-card px-1 py-2.5 text-center shadow-card">
               {I === Art ? <Art name="cooking" size={18} className="mx-auto" /> : React.createElement(I as any, { className: 'mx-auto h-[18px] w-[18px] text-primary' })}
               <div className="tnum mt-1 text-subhead font-bold text-ink">{v as string}</div><div className="text-micro text-ink-3">{l as string}</div>
@@ -90,7 +91,7 @@ export default function R02({ id }: { id: string }) {
         </div>
         {record && (
           <button onClick={() => { useApp.getState().switchTab('me'); useApp.getState().push('M05', { id: record.id }) }} className="press-soft mt-3 flex h-11 items-center gap-1.5 text-footnote text-ink-2">
-            <Art name="check-mark-button" size={18} />最近做过 {+record.date.slice(5, 7)} 月 {+record.date.slice(8)} 日{record.minutes && ` · ${record.minutes} 分钟`}<ChevronRight className="h-4 w-4 text-ink-3" />
+            <Art name="check-mark-button" size={18} />{trf("最近做过 {0} 月 {1} 日{2}", +record.date.slice(5, 7), +record.date.slice(8), record.minutes && trf(" · {0} 分钟", record.minutes))}<ChevronRight className="h-4 w-4 text-ink-3" />
           </button>
         )}
 
@@ -98,46 +99,46 @@ export default function R02({ id }: { id: string }) {
         {conflicts.length ? (
           <div role="alert" className="mt-2 flex items-start gap-2.5 rounded-card bg-bad p-3.5 text-white">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-            <div className="flex-1"><div className="text-callout font-bold">你的档案含{conflicts.join('、')}过敏项</div><div className="text-footnote opacity-90">此菜含{conflicts.join('、')}，准备页将无法直接开始</div></div>
-            <button onClick={() => { useApp.getState().switchTab('me'); useApp.getState().push('M02') }} className="press h-9 shrink-0 rounded-full bg-white/20 px-3 text-footnote font-bold">检查偏好</button>
+            <div className="flex-1"><div className="text-callout font-bold">{trf("你的档案含{0}过敏项", joinT(conflicts))}</div><div className="text-footnote opacity-90">{trf("此菜含{0}，准备页将无法直接开始", joinT(conflicts))}</div></div>
+            <button onClick={() => { useApp.getState().switchTab('me'); useApp.getState().push('M02') }} className="press h-9 shrink-0 rounded-full bg-white/20 px-3 text-footnote font-bold">{tr("检查偏好")}</button>
           </div>
         ) : r.allergens.length ? (
-          <div className="mt-2 flex items-center gap-2 rounded-input bg-card px-3.5 py-2.5 text-footnote text-ink-2 shadow-card"><Info className="h-4 w-4 text-primary" />含{r.allergens.join('、')} · 与你的档案（无已知过敏）无冲突</div>
+          <div className="mt-2 flex items-center gap-2 rounded-input bg-card px-3.5 py-2.5 text-footnote text-ink-2 shadow-card"><Info className="h-4 w-4 text-primary" />{trf("含{0} · 与你的档案（无已知过敏）无冲突", joinT(r.allergens))}</div>
         ) : null}
 
         {/* ingredients */}
         <section className="mt-5 rounded-panel bg-card p-4 shadow-card">
           <div className="flex items-center justify-between">
-            <div><h2 className="text-title-3 text-ink">食材</h2><p className="text-caption text-ink-3">勾选家里没有的食材</p></div>
-            <Stepper value={serves} onChange={setServes} min={1} max={8} format={(v) => `${v} 人`} label="份量" size="sm" />
+            <div><h2 className="text-title-3 text-ink">{tr("食材")}</h2><p className="text-caption text-ink-3">{tr("勾选家里没有的食材")}</p></div>
+            <Stepper value={serves} onChange={setServes} min={1} max={8} format={(v) => trf("{0} 人", v)} label={tr("份量")} size="sm" />
           </div>
           {cartHasSource && serves !== prefs.serves && (
             <button onClick={() => openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves, preselect: main.map((x) => x.id) } })}
               className="press mt-3 flex w-full items-center gap-2 rounded-thumb bg-sun-soft px-3 py-2 text-left text-footnote text-[#6B4C00]">
-              <ShoppingBasket className="h-4 w-4" />购物车里有本菜食材，份量改为 {serves} 人后采购量需重新确认<ChevronRight className="ml-auto h-4 w-4" />
+              <ShoppingBasket className="h-4 w-4" />{trf("购物车里有本菜食材，份量改为 {0} 人后采购量需重新确认", serves)}<ChevronRight className="ml-auto h-4 w-4" />
             </button>
           )}
-          <div className="mt-2 text-caption font-bold text-ink-3">主料</div>
+          <div className="mt-2 text-caption font-bold text-ink-3">{tr("主料")}</div>
           {main.map((x) => <IngRow key={x.id} x={x} />)}
-          <div className="mt-3 text-caption font-bold text-ink-3">调味</div>
+          <div className="mt-3 text-caption font-bold text-ink-3">{tr("调味")}</div>
           {season.map((x) => <IngRow key={x.id} x={x} />)}
         </section>
 
         {/* steps preview */}
         <section className="mt-4 rounded-panel bg-card px-4 pt-3 shadow-card">
-          <div className="flex items-baseline justify-between"><h2 className="text-title-3 text-ink">做法</h2><span className="text-caption text-ink-3">{r.steps.length} 步 · {phases.length} 个阶段</span></div>
+          <div className="flex items-baseline justify-between"><h2 className="text-title-3 text-ink">{tr("做法")}</h2><span className="text-caption text-ink-3">{trf("{0} 步 · {1} 个阶段", r.steps.length, phases.length)}</span></div>
           <Accordion type="multiple" defaultValue={[phases[0]]}>
             {phases.map((ph, k) => (
               <AccordionItem key={ph} value={ph}>
-                <AccordionTrigger><span className="flex items-center gap-2"><span className="grid h-6 w-6 place-items-center rounded-full bg-night text-micro text-sun">{k + 1}</span>{ph}<span className="text-caption font-normal text-ink-3">{stepsOf(ph).reduce((s, x) => s + x.s.min, 0)} 分钟</span></span></AccordionTrigger>
+                <AccordionTrigger><span className="flex items-center gap-2"><span className="grid h-6 w-6 place-items-center rounded-full bg-night text-micro text-sun">{k + 1}</span>{ph}<span className="text-caption font-normal text-ink-3">{trf("{0} 分钟", stepsOf(ph).reduce((s, x) => s + x.s.min, 0))}</span></span></AccordionTrigger>
                 <AccordionContent>
                   <ol className="space-y-3">
                     {stepsOf(ph).map(({ s, i }) => (
                       <li key={i} className="flex gap-3">
                         <span className="tnum mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-soft text-caption font-bold text-primary">{i + 1}</span>
-                        <div className="flex-1"><div className="text-callout font-bold text-ink">{s.t}<span className="ml-2 text-caption font-normal text-ink-3">{s.min} 分钟</span></div>
+                        <div className="flex-1"><div className="text-callout font-bold text-ink">{s.t}<span className="ml-2 text-caption font-normal text-ink-3">{trf("{0} 分钟", s.min)}</span></div>
                           <p className="text-subhead text-ink-2">{s.d}</p>
-                          {s.tech && <button onClick={() => push('R07', { id: s.tech, recipeId: id })} className="press-soft mt-1 flex items-center gap-1 text-footnote font-bold text-primary"><Lightbulb className="h-3.5 w-3.5" />技巧：{TECHNIQUES[s.tech].name}</button>}
+                          {s.tech && <button onClick={() => push('R07', { id: s.tech, recipeId: id })} className="press-soft mt-1 flex items-center gap-1 text-footnote font-bold text-primary"><Lightbulb className="h-3.5 w-3.5" />{trf("技巧：{0}", TECHNIQUES[s.tech].name)}</button>}
                         </div>
                       </li>
                     ))}
@@ -146,7 +147,7 @@ export default function R02({ id }: { id: string }) {
               </AccordionItem>
             ))}
             <AccordionItem value="nutr">
-              <AccordionTrigger>每份营养估算</AccordionTrigger>
+              <AccordionTrigger>{tr("每份营养估算")}</AccordionTrigger>
               <AccordionContent>
                 <div className="flex items-center gap-4">
                   <MacroDonut p={r.nutr.p} f={r.nutr.f} c={r.nutr.c} kcal={r.nutr.kcal} size={112} />
@@ -156,25 +157,25 @@ export default function R02({ id }: { id: string }) {
                     ))}
                   </ul>
                 </div>
-                <p className="mt-2 text-caption text-ink-3">按配方 {r.serves} 人份估算，依据《中国食物成分表》参考值；调味料未计入。</p>
+                <p className="mt-2 text-caption text-ink-3">{trf("按配方 {0} 人份估算，依据《中国食物成分表》参考值；调味料未计入。", r.serves)}</p>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
         </section>
       </div>
       <section className="pt-6">
-        <SectionHeader title="相关推荐" />
+        <SectionHeader title={tr("相关推荐")} />
         <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-gutter pb-2">{related.map((x) => <RecipeCard key={x.id} id={x.id} width={152} />)}</div>
       </section>
 
       <Sheet open={!!sub} onOpenChange={(o) => !o && setSub(null)}>
         {sub && (
-          <SheetContent title={`${INGREDIENTS[sub].name}的替代`} description="经核验的替代方案" footer={<Button className="w-full" onClick={() => setSub(null)}>知道了，按原配方</Button>}>
+          <SheetContent title={trf("{0}的替代", INGREDIENTS[sub].name)} description={tr("经核验的替代方案")} footer={<Button className="w-full" onClick={() => setSub(null)}>{tr("知道了，按原配方")}</Button>}>
             <div className="rounded-card bg-card p-4 shadow-card">
               <div className="flex items-center gap-2 text-headline text-ink">{INGREDIENTS[sub].name}<ArrowRightLeft className="h-4 w-4 text-ink-3" />{SUBS[sub].to}</div>
               <p className="mt-1 text-subhead text-ink-2">{SUBS[sub].note}</p>
-              <p className="mt-3 rounded-thumb bg-ok-soft px-3 py-2 text-footnote text-ok">过敏核对：替代后不新增过敏原</p>
-              <p className="mt-2 text-caption text-ink-3">应用替代后将在准备页重新核对缺料与用量</p>
+              <p className="mt-3 rounded-thumb bg-ok-soft px-3 py-2 text-footnote text-ok">{tr("过敏核对：替代后不新增过敏原")}</p>
+              <p className="mt-2 text-caption text-ink-3">{tr("应用替代后将在准备页重新核对缺料与用量")}</p>
             </div>
           </SheetContent>
         )}

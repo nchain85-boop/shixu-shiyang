@@ -1,3 +1,4 @@
+import { isEn } from './i18n'
 /**
  * Solar-term (节气) times from the Sun's apparent ecliptic longitude.
  * Algorithm: Jean Meeus, "Astronomical Algorithms" ch. 25 (low-precision solar coordinates),
@@ -60,7 +61,7 @@ export function currentTerm(now: Date) {
 
 const TZ = 'Asia/Shanghai'
 export const fmtMD = (d: Date) =>
-  new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', timeZone: TZ }).format(d)
+  new Intl.DateTimeFormat(isEn() ? 'en-US' : 'zh-CN', { month: isEn() ? 'short' : 'numeric', day: 'numeric', timeZone: TZ }).format(d)
 export const fmtMDshort = (d: Date) => {
   const p = new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', timeZone: TZ }).formatToParts(d)
   return `${p.find((x) => x.type === 'month')!.value}/${p.find((x) => x.type === 'day')!.value}`
@@ -68,7 +69,7 @@ export const fmtMDshort = (d: Date) => {
 export const fmtTime = (d: Date) =>
   new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ }).format(d)
 export const fmtFull = (d: Date) =>
-  new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: TZ }).format(d)
+  new Intl.DateTimeFormat(isEn() ? 'en-GB' : 'zh-CN', { year: 'numeric', month: isEn() ? 'short' : 'long', day: 'numeric', timeZone: TZ }).format(d)
 export const weekday = (d: Date) => new Intl.DateTimeFormat('zh-CN', { weekday: 'short', timeZone: TZ }).format(d)
 
 const CN_DAY = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十']
@@ -79,6 +80,7 @@ export function lunar(d: Date): string | null {
     const m = parts.find((p) => p.type === 'month')?.value
     const day = Number(parts.find((p) => p.type === 'day')?.value)
     if (!m || !day) return null
+    if (isEn()) { const mi = ['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','腊月'].indexOf(m.replace('闰', '')); return `Lunar ${m.startsWith('闰') ? 'leap ' : ''}${mi + 1}/${day}` }
     return `${m}${CN_DAY[day - 1] ?? day}`
   } catch {
     return null
