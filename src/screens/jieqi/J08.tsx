@@ -2,9 +2,10 @@ import { tr, trf } from '@/lib/i18n'
 import * as React from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { Page, RecipeRow } from '@/components/shell'
-import { Art, Dish } from '@/art'
+import { Art, Dish, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { STORY } from '@/data/misc'
+import { photoFor } from '@/data/photos'
 import { INGREDIENTS } from '@/data/ingredients'
 import { cn } from '@/lib/utils'
 
@@ -38,7 +39,7 @@ export default function J08() {
         <div className="mt-2 flex gap-1.5">{STORY.scenes.map((_, k) => <span key={k} className={cn('h-1 flex-1 rounded-full', k <= i ? 'bg-primary' : 'bg-line')} />)}</div>
         <figure key={i} className="mt-4 animate-fade-up">
           <div className="relative aspect-[4/3] overflow-hidden rounded-panel bg-night shadow-float" role="img" aria-label={s.alt}>
-            <Dish art={{ v: i === 0 ? 'board' : 'bowl', items: s.art.concat(i === 0 ? ['x:daikon', 'leafy-green'] : ['x:daikon']), liquid: '#F1DDB0' }} bg="night" className="absolute inset-0" />
+            <Dish art={{ v: i === 0 ? 'board' : 'bowl', items: s.art.concat(i === 0 ? ['x:daikon', 'leafy-green'] : ['x:daikon']), liquid: '#F1DDB0', photo: [photoFor('i:daikon'), photoFor('r:daikon-chicken'), photoFor('r:shiitake-chicken')][i] }} bg="night" className="absolute inset-0" />
             {i === 0 && <div className="snowfield absolute inset-0">{Array.from({ length: 18 }, (_, k) => <span key={k} style={{ left: `${(k * 29) % 100}%`, animationDuration: `${5 + (k % 4)}s`, animationDelay: `${-k * 0.6}s` }} />)}</div>}
           </div>
           <figcaption className="mt-1.5 text-caption text-ink-3">{s.alt}</figcaption>
@@ -50,7 +51,7 @@ export default function J08() {
             <h2 className="text-headline text-ink">{tr("故事里的食材和菜")}</h2>
             <div className="mt-2 flex gap-2.5">
               {STORY.ingredients.map((id) => (
-                <button key={id} onClick={() => push('J07', { id })} className="press flex flex-1 items-center gap-2 rounded-card bg-card p-2.5 shadow-card"><Art name={INGREDIENTS[id].art} size={32} /><span className="text-callout font-bold">{INGREDIENTS[id].name}</span></button>
+                <button key={id} onClick={() => push('J07', { id })} className="press flex flex-1 items-center gap-2 rounded-card bg-card p-2.5 shadow-card"><IngImg ing={INGREDIENTS[id]} size={36} /><span className="text-callout font-bold">{INGREDIENTS[id].name}</span></button>
               ))}
             </div>
             <div className="mt-2.5 divide-y divide-line rounded-card bg-card px-3 shadow-card">{STORY.recipes.map((id) => <RecipeRow key={id} id={id} />)}</div>

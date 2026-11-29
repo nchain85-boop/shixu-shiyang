@@ -2,7 +2,7 @@ import { tr, trf } from '@/lib/i18n'
 import { ChevronRight, ClipboardCheck, ShoppingBasket } from 'lucide-react'
 import { Page, NavBar } from '@/components/shell'
 import { Button } from '@/components/ui/button'
-import { Art, Dish } from '@/art'
+import { Art, Dish, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { useCartUi } from './ui'
 import { INGREDIENTS } from '@/data/ingredients'
@@ -25,7 +25,7 @@ export default function C05({ recipeId }: { recipeId: string }) {
     const shared = l.sources.length > 1
     return (
       <button onClick={() => push('C03', { lineKey: l.key })} className="press-soft flex min-h-[60px] w-full items-center gap-3 border-b border-line text-left last:border-0">
-        <Art name={INGREDIENTS[l.ing].art} size={30} />
+        <IngImg ing={INGREDIENTS[l.ing]} size={36} />
         <span className="flex-1"><span className="block text-callout font-bold text-ink">{INGREDIENTS[l.ing].name}</span>
           {shared && <span className="text-caption text-ink-3">{trf("本菜 {0} · {1} 菜合计 {2}", fmtQty(mine.qty, l.unit), l.sources.length, fmtQty(lineNeed(l), l.unit))}</span>}</span>
         <span className="tnum text-callout font-bold text-ink">{fmtQty(mine.qty, l.unit)}</span><ChevronRight className="h-4 w-4 text-ink-3" />

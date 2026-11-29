@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
+import './data/photos'
 import { useApp, applyLanguage } from './store/app'
 
 // First run: adopt the system's accessibility preferences (M07: 初次读取系统偏好)

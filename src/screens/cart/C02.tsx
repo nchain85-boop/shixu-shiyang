@@ -4,7 +4,7 @@ import { Search, ArrowRight, Info } from 'lucide-react'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Art } from '@/art'
+import { Art, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { RECIPE } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
@@ -104,7 +104,7 @@ export function CartSheet() {
                 {pool.map((i) => (
                   <button key={i.id} onClick={() => { setRows((rs) => [...rs.filter((x) => x.ing !== i.id), { ing: i.id, unit: i.unit === 'g' ? 'g' : i.unit, need: i.unit === 'g' ? 500 : 1, qty: i.unit === 'g' ? '500' : '1', on: true, units: [i.unit] }]); setQ('') }}
                     className="press-soft flex h-[52px] w-full items-center gap-3 border-b border-line text-left last:border-0">
-                    <Art name={i.art} size={28} /><span className="flex-1 text-callout text-ink">{i.name}{i.alias && <span className="ml-1 text-caption text-ink-3">{i.alias}</span>}</span><span className="text-caption text-primary">{tr("添加")}</span>
+                    <IngImg ing={i} size={32} /><span className="flex-1 text-callout text-ink">{i.name}{i.alias && <span className="ml-1 text-caption text-ink-3">{i.alias}</span>}</span><span className="text-caption text-primary">{tr("添加")}</span>
                   </button>
                 ))}
                 {!pool.length && <p className="py-4 text-center text-footnote text-ink-3">{trf("食材库里没有「{0}」", q)}</p>}
@@ -122,7 +122,7 @@ export function CartSheet() {
               <div key={x.ing + x.unit} className={cn('rounded-card bg-card p-3 shadow-card transition-opacity', !x.on && 'opacity-60')}>
                 <div className="flex items-center gap-1">
                   {p.mode !== 'edit' && <Checkbox checked={x.on} onCheckedChange={(v) => set(i, { on: !!v })} aria-label={trf("选择{0}", ing.name)} className="-ml-2" />}
-                  <span className="grid h-11 w-11 place-items-center rounded-thumb bg-violet-mist"><Art name={ing.art} size={30} /></span>
+                  <span className="grid h-11 w-11 place-items-center rounded-thumb bg-violet-mist"><IngImg ing={ing} size={44} /></span>
                   <span className="ml-2 min-w-0 flex-1">
                     <span className="block text-callout font-bold text-ink">{ing.name}</span>
                     <span className="block text-caption text-ink-3">{r ? trf("本菜需要 {0}", fmtQty(x.need, x.unit)) : p.mode === 'edit' ? trf("需求合计 {0}", fmtQty(x.need, x.unit)) : tr("手动添加")}</span>

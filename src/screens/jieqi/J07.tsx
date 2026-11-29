@@ -4,7 +4,7 @@ import { ShoppingBasket, ChevronLeft, AlertTriangle, Sun, Refrigerator, Snowflak
 import { Page, NavBar, FavButton, RecipeRow, SupplyBadge, SectionHeader } from '@/components/shell'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
-import { Art } from '@/art'
+import { Art, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { INGREDIENTS, GROUP_LABEL } from '@/data/ingredients'
 import { RECIPES } from '@/data/recipes'
@@ -37,7 +37,9 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
         {i.alias && <p className="text-footnote text-ink-2">{trf("又名 {0}", i.alias)}</p>}
         <p className="mt-2 text-footnote text-ink-3">{trf("产地 · {0}", i.origin ?? tr("暂无法判断"))}</p>
       </div>
-      <Art name={i.art} size={150} className="absolute -right-4 top-1/2 -translate-y-1/2 drop-shadow-[0_18px_20px_rgba(40,20,100,.25)]" alt={i.name} />
+      {i.photo
+        ? <div className="absolute inset-y-0 right-0 w-[46%] [mask-image:linear-gradient(to_right,transparent,#000_30%)]"><IngImg ing={i} size={150} fill /></div>
+        : <Art name={i.art} size={150} className="absolute -right-4 top-1/2 -translate-y-1/2 drop-shadow-[0_18px_20px_rgba(40,20,100,.25)]" alt={i.name} />}
     </div>
   )
   return (

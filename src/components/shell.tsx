@@ -3,7 +3,7 @@ import * as React from 'react'
 import { ChevronLeft, Heart, Plus, Minus, Clock, ChefHat, Users, Check, X, Signal, Wifi, BatteryFull } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useApp } from '@/store/app'
-import { Dish, Art } from '@/art'
+import { Dish, Art, IngImg } from '@/art'
 import { RECIPE, totalTime, DIFF, type Recipe } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
 
@@ -222,8 +222,8 @@ export function IngredientTile({ id, note, className, square = true }: { id: str
   return (
     <div className={cn('relative rounded-card bg-card p-1 shadow-card', className)}>
       <button onClick={() => push('J07', { id, from: 'explore' })} className="press block w-full text-left">
-        <div className={cn('grid place-items-center rounded-inner bg-gradient-to-b from-violet-mist to-[#E8E2F8]', square ? 'aspect-square' : 'h-[84px]')}>
-          <Art name={i.art} size={square ? 64 : 52} className="drop-shadow-[0_8px_10px_rgba(40,20,100,.18)]" alt={i.name} />
+        <div className={cn('relative grid place-items-center overflow-hidden rounded-inner bg-gradient-to-b from-violet-mist to-[#E8E2F8]', square ? 'aspect-square' : 'h-[84px]')}>
+          {i.photo ? <IngImg ing={i} size={64} fill /> : <Art name={i.art} size={square ? 64 : 52} className="drop-shadow-[0_8px_10px_rgba(40,20,100,.18)]" alt={i.name} />}
         </div>
         <div className="px-2 pb-2 pt-1.5">
           <div className="truncate text-subhead font-bold text-ink">{i.name}</div>

@@ -21,6 +21,7 @@ export interface Ingredient {
   n?: { kcal: number; p: number; f: number; c: number; fiber?: number; vc?: number }
   price?: { v: number; per: string } // ¥ per unit label
   unit: string // default shopping unit
+  photo?: string // set from the photo manifest
 }
 
 const I = (x: Ingredient) => x

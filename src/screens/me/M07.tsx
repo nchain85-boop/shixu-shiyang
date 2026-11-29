@@ -3,6 +3,9 @@ import { Page, NavBar } from '@/components/shell'
 import { Switch } from '@/components/ui/switch'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { useApp } from '@/store/app'
+import { PHOTOS } from '@/data/photos'
+import { RECIPE } from '@/data/recipes'
+import { INGREDIENTS } from '@/data/ingredients'
 import { Segmented } from '@/components/ui/segmented'
 
 /** M07 显示与帮助 */
@@ -39,9 +42,25 @@ export default function M07() {
         <h2 className="px-1 pt-2 text-footnote font-bold text-ink-3">{tr("资料来源与署名")}</h2>
         <div className="space-y-1.5 rounded-panel bg-card p-4 text-footnote text-ink-2 shadow-card">
           <p>{tr("食物插画：Microsoft Fluent Emoji（MIT 许可）及本应用自绘插画")}</p>
+          <p>{tr("食物照片：Unsplash 摄影师，署名见下方")}</p>
           <p>{tr("物候：《逸周书·时训解》；食俗：各地方志与民俗资料")}</p>
           <p>{tr("营养：《中国食物成分表（标准版·第 6 版）》")}</p>
           <p>{tr("价格：杭州农贸市场 2026 年 11 月参考价（演示数据）")}</p>
+          {Object.keys(PHOTOS).length > 0 && (
+            <Accordion type="single" collapsible>
+              <AccordionItem value="photos" className="border-0">
+                <AccordionTrigger className="min-h-[44px] py-1 text-footnote">{trf("照片署名（{0} 张）", Object.keys(PHOTOS).length)}</AccordionTrigger>
+                <AccordionContent>
+                  <ul className="space-y-1.5 text-caption">
+                    {Object.entries(PHOTOS).map(([k, p]) => (
+                      <li key={k}><b className="text-ink">{k.startsWith('r:') ? RECIPE[k.slice(2)]?.name : INGREDIENTS[k.slice(2)]?.name}</b> · {tr("摄影")} {p.authorUrl ? <a href={p.authorUrl} target="_blank" rel="noreferrer" className="text-primary">{p.author}</a> : p.author} · <a href={p.page} target="_blank" rel="noreferrer" className="text-primary">{p.source}</a> · {p.licenseUrl ? <a href={p.licenseUrl} target="_blank" rel="noreferrer" className="text-primary">{p.license}</a> : p.license}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-caption text-ink-3">{tr("照片按各自许可使用，从来源网站直接加载。")}</p>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          )}
           <p className="pt-1 text-caption text-ink-3">{tr("时序食养 1.0 · 演示日期 2026 年 11 月 28 日")}</p>
         </div>
       </div>

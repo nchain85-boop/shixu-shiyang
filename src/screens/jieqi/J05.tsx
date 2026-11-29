@@ -9,7 +9,7 @@ import { Textarea, Input } from '@/components/ui/input'
 import { Art, Dish } from '@/art'
 import { useApp } from '@/store/app'
 import { TERMS, CUSTOMS, SEASON_LABEL, SEASON_COLOR } from '@/data/terms'
-import { RECIPES } from '@/data/recipes'
+import { RECIPES, RECIPE } from '@/data/recipes'
 import { termsOfYear, fmtFull, fmtTime, lunar, TERM_ORDER, type TermId } from '@/lib/solar'
 import { DEMO_NOW, TODAY, STORY } from '@/data/misc'
 import { uid } from '@/lib/utils'
@@ -126,7 +126,7 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
         <h2 className="pb-3 text-title-2 text-ink">{tr("故事与观察")}</h2>
         {id === 'xiaoxue' && (
           <button onClick={() => push('J08', {})} className="press flex w-full items-center gap-3 rounded-card bg-card p-2 pr-3 text-left shadow-card">
-            <Dish art={{ v: 'bowl', items: ['x:daikon', 'poultry-leg'], liquid: '#F1DDB0' }} bg="night" className="h-[72px] w-[96px] shrink-0" rounded="rounded-thumb" steam={false} />
+            <Dish art={{ ...RECIPE['daikon-chicken'].art, v: 'bowl' }} bg="night" className="h-[72px] w-[96px] shrink-0" rounded="rounded-thumb" steam={false} />
             <span className="min-w-0 flex-1"><span className="text-micro font-bold text-primary">{STORY.category}</span><span className="block font-serif text-headline text-ink">{STORY.title}</span><span className="text-caption text-ink-3">{trf("3 幕 · {0}", STORY.source)}</span></span>
             <BookOpen className="h-5 w-5 text-ink-3" />
           </button>

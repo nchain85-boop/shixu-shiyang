@@ -5,7 +5,7 @@ import { Page, NavBar } from '@/components/shell'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
-import { Art } from '@/art'
+import { Art, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { INGREDIENTS } from '@/data/ingredients'
 import { RECIPE } from '@/data/recipes'
@@ -39,7 +39,7 @@ export default function C03({ lineKey }: { lineKey: string }) {
       <NavBar title={tr("采购明细")} right={<button aria-label={tr("删除整条")} onClick={() => setDel(true)} className="press grid h-11 w-11 place-items-center"><Trash2 className="h-5 w-5 text-bad" /></button>} />
       <div className="px-gutter">
         <div className="flex items-center gap-4 rounded-panel bg-card p-4 shadow-card">
-          <span className="grid h-16 w-16 place-items-center rounded-thumb bg-violet-mist"><Art name={ing.art} size={44} /></span>
+          <span className="grid h-16 w-16 place-items-center rounded-thumb bg-violet-mist"><IngImg ing={ing} size={64} /></span>
           <div className="flex-1"><div className="flex items-center gap-2"><span className="text-title-2 text-ink">{ing.name}</span><Badge variant={line.done ? 'ok' : 'sun'}>{line.done ? tr("已备齐") : tr("待买")}</Badge></div>
             <button onClick={() => push('J07', { id: line.ing, from: 'cart', lineKey: line.key })} className="press-soft mt-1 flex items-center text-footnote font-bold text-primary">{tr("查看食材与挑选")}<ChevronRight className="h-4 w-4" /></button></div>
         </div>

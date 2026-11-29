@@ -7,7 +7,7 @@ import { Segmented } from '@/components/ui/segmented'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/dialog'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
-import { Art, Dish } from '@/art'
+import { Art, Dish, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { useCartUi } from './ui'
 import { INGREDIENTS, cartCat } from '@/data/ingredients'
@@ -65,7 +65,7 @@ export default function C01() {
       <div className="flex items-center gap-1 border-b border-line py-2 last:border-0">
         <Checkbox tone="ok" checked={l.done} onCheckedChange={(v) => mark(l, !!v)} aria-label={trf("{0}{1}", ing.name, l.done ? tr("移回待买") : tr("标为已备齐"))} className="-ml-2" />
         <button onClick={() => push('C03', { lineKey: l.key })} className="press-soft flex min-w-0 flex-1 items-center gap-3 text-left">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-thumb bg-gradient-to-b from-violet-mist to-[#E8E2F8]"><Art name={ing.art} size={36} /></span>
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-thumb bg-gradient-to-b from-violet-mist to-[#E8E2F8]"><IngImg ing={ing} size={56} /></span>
           <span className="min-w-0 flex-1">
             <span className={cn('block truncate text-callout font-bold', l.done ? 'text-ink-3 line-through decoration-ink-3/50' : 'text-ink')}>{ing.name}</span>
             <span className="block truncate text-caption text-ink-3">{mine && users > 1 ? trf("本菜 {0} · 整行 {1}", fmtQty(mine.qty, l.unit), fmtQty(lineNeed(l), l.unit)) : users > 1 ? trf("{0} 道菜共用", users) : recipeName(l.sources[0].recipeId)}</span>
@@ -218,7 +218,7 @@ export default function C01() {
           <div className="rounded-card bg-card px-3 shadow-card">
             {todo.map((l) => (
               <label key={l.key} className="flex min-h-[56px] items-center gap-2 border-b border-line last:border-0">
-                <Checkbox tone="ok" checked={l.done} onCheckedChange={(v) => setDone([l.key], !!v)} className="-ml-2" /><Art name={INGREDIENTS[l.ing].art} size={28} />
+                <Checkbox tone="ok" checked={l.done} onCheckedChange={(v) => setDone([l.key], !!v)} className="-ml-2" /><IngImg ing={INGREDIENTS[l.ing]} size={32} />
                 <span className="flex-1 text-callout font-bold text-ink">{INGREDIENTS[l.ing].name}</span><span className="tnum text-callout font-bold text-ink">{fmtQty(lineQty(l), l.unit)}</span><span className="tnum w-14 text-right text-footnote text-primary">{yuan(price(l))}</span>
               </label>
             ))}

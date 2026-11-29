@@ -7,7 +7,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Badge } from '@/components/ui/badge'
-import { Dish, Art } from '@/art'
+import { Dish, Art, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { RECIPE, RECIPES, CUISINE_LABEL, CAT_LABEL, DIFF, totalTime, TECHNIQUES } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
@@ -53,7 +53,7 @@ export default function R02({ id }: { id: string }) {
       <div className="flex min-h-[56px] items-center gap-1 border-b border-line last:border-0">
         <Checkbox checked={on} onCheckedChange={(v) => setMissing((m) => (v ? [...m, x.id] : m.filter((k) => k !== x.id)))} aria-label={trf("{0}家里没有", ing.name)} className="-ml-2" />
         <button onClick={() => push('J07', { id: x.id })} className="press-soft flex min-w-0 flex-1 items-center gap-2.5 text-left">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-thumb bg-violet-mist"><Art name={ing.art} size={24} /></span>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-thumb bg-violet-mist"><IngImg ing={ing} size={30} /></span>
           <span className="min-w-0"><span className={cn('block truncate text-callout font-medium', on ? 'text-primary' : 'text-ink')}>{ing.name}</span>
             {(x.note || ing.allergen) && <span className="block truncate text-caption text-ink-3">{x.note}{x.note && ing.allergen && ' · '}{ing.allergen && trf("含{0}", tr(ing.allergen))}</span>}</span>
         </button>

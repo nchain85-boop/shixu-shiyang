@@ -6,7 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Segmented } from '@/components/ui/segmented'
 import { Button } from '@/components/ui/button'
-import { Art } from '@/art'
+import { Art, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { RECIPE, totalTime } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
@@ -73,7 +73,7 @@ export default function R03({ id, serves: s0, missing = [] }: { id: string; serv
             return (
               <div key={x.id} data-check={'ing-' + x.id} className={cn('flex min-h-[52px] items-center gap-1 border-b border-line last:border-0', blocker === 'ing-' + x.id && 'rounded-thumb bg-bad-soft')}>
                 <Checkbox tone="ok" checked={on} onCheckedChange={(v) => { setHave((h) => (v ? [...h, x.id] : h.filter((k) => k !== x.id))); setBlocker(null) }} aria-label={trf("{0}已在手边", ing.name)} className="-ml-2" />
-                <Art name={ing.art} size={24} /><span className="ml-2 flex-1 text-callout text-ink">{ing.name}</span>
+                <IngImg ing={ing} size={28} /><span className="ml-2 flex-1 text-callout text-ink">{ing.name}</span>
                 {missing.includes(x.id) && !on && <button onClick={() => openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves, preselect: [x.id] } })} className="press-soft flex h-9 items-center gap-1 px-2 text-caption font-bold text-primary"><ShoppingBasket className="h-3.5 w-3.5" />{tr("去采购")}</button>}
                 <span className="tnum text-footnote font-bold text-ink-2">{q === null ? unitLabel(x.u) : `${q} ${unitLabel(x.u)}`}</span>
               </div>

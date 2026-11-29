@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { CUSTOM } from './custom'
 import { cn } from '@/lib/utils'
 
@@ -24,6 +24,7 @@ export interface DishArt {
   items: string[]          // art keys, first = hero item
   liquid?: string          // soup / sauce colour
   accent?: string          // plate/bowl glaze accent
+  photo?: string           // real photo; replaces the illustration when present
 }
 
 /* Item layouts inside the vessel (x, y, size) in a 160×120 scene, hero item first. */
@@ -44,6 +45,15 @@ export function Dish({
   art, bg = 'none', className, steam = true, rounded,
 }: { art: DishArt; bg?: 'none' | 'night' | 'soft' | 'warm'; className?: string; steam?: boolean; rounded?: string }) {
   const uid = useId().replace(/:/g, '')
+  const [failed, setFailed] = useState(false)
+  if (art.photo && !failed) {
+    return (
+      <div className={cn('relative overflow-hidden bg-[#2a1d4f]', rounded, className)}>
+        <img src={art.photo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        {bg === 'night' && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120A2C]/35 to-transparent" />}
+      </div>
+    )
+  }
   const id = (s: string) => `${s}${uid}`
   const items = art.items.slice(0, 6)
   const pile = PILES[items.length - 1] ?? PILES[0]
@@ -156,4 +166,14 @@ export function Dish({
       </svg>
     </div>
   )
+}
+
+/** Ingredient image: the photo when there is one (cropped to fill), otherwise the 3D illustration. */
+export function IngImg({ ing, size, className, fill }: { ing: { art: string; photo?: string; name: string }; size: number; className?: string; fill?: boolean }) {
+  const [failed, setFailed] = useState(false)
+  if (ing.photo && !failed) {
+    return <img src={ing.photo} alt={ing.name} loading="lazy" decoding="async" onError={() => setFailed(true)} draggable={false}
+      className={cn('select-none object-cover', fill ? 'absolute inset-0 h-full w-full' : 'rounded-[10px]', className)} style={fill ? undefined : { width: size, height: size }} />
+  }
+  return <Art name={ing.art} size={size} alt={ing.name} className={className} />
 }

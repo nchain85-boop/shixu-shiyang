@@ -105,7 +105,7 @@ export default function J01() {
       {/* Hero — QuickBite night palette, Taco Bell banner geometry */}
       <div className="px-gutter pt-4">
         <button onClick={() => push('J05', { id: term.id })} className="press relative block h-[204px] w-full overflow-hidden rounded-hero bg-night text-left shadow-float" aria-label={trf("{0}，{1}，查看节气详情", term.name, term.hint)}>
-          <Dish art={{ v: 'pot', items: ['x:daikon', 'poultry-leg', 'x:daikon', 'x:goji'], liquid: '#F1DDB0' }} bg="night" className="absolute inset-y-0 right-[-36px] w-[250px]" />
+          <Dish art={RECIPE['daikon-chicken'].art} bg="night" className="absolute inset-y-0 right-[-36px] w-[250px]" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#160E2E] via-[#160E2E]/85 to-transparent" />
           {!reduceMotion && (
             <div className="snowfield pointer-events-none absolute inset-0" aria-hidden>
@@ -250,7 +250,7 @@ export default function J01() {
       <section className="px-gutter pt-6">
         <button onClick={() => push('J08', {})} className="press flex h-[148px] w-full overflow-hidden rounded-panel bg-night text-left shadow-float">
           <span className="relative w-[56%] shrink-0">
-            <Dish art={{ v: 'bowl', items: ['x:daikon', 'poultry-leg', 'x:goji'], liquid: '#F1DDB0' }} bg="night" className="absolute inset-0" />
+            <Dish art={{ ...RECIPE['shiitake-chicken'].art, v: 'bowl' }} bg="night" className="absolute inset-0" />
           </span>
           <span className="flex min-w-0 flex-col justify-center gap-1 px-4">
             <span className="text-micro font-bold tracking-[0.16em] text-sun">{trf("{0} · 3 幕", STORY.category)}</span>

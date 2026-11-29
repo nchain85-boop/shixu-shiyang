@@ -203,7 +203,7 @@ export const EN: Record<string, string> = {
   '准备+烹饪 分': 'prep+cook min', '难度': 'Difficulty', '食材预算': 'Budget', '有效耗时': 'Time', '还没好': 'Not yet', '对照': 'Compare', '遇到问题': 'Problem',
   '奶': 'Dairy', '钙': 'Calcium', '控油': 'Low oil', '控盐': 'Low salt', '活动': 'Activity', '时长': 'Time', '常做': 'Most cooked', '搭配': 'Food groups', '处理中…': 'Working…',
   '维度': 'Measure', '达成率': 'Achieved', '次数': 'Count', '食材组': 'Food group', '分母': 'Out of', '营养素': 'Nutrient', '克': 'g', '供能比': 'Energy %', '果蔬': 'Produce',
-  '周（截至）': 'Week ending', '腌笃鲜': 'Yanduxian', '冬笋鸡丁': 'Bamboo chicken', '面': 'Noodles', '汤': 'Soup', '已确认步骤': 'Steps done', '平均分钟': 'Avg min', '起始': 'From',
+  '周（截至）': 'Week ending', '照片署名（{0} 张）': 'Photo credits ({0})', '照片按各自许可使用，从来源网站直接加载。': 'Photos are used under their licences and loaded directly from the source site.', '食物照片：Unsplash 摄影师，署名见下方': 'Food photos: Unsplash photographers, credited below', '摄影': 'Photo:', '腌笃鲜': 'Yanduxian', '冬笋鸡丁': 'Bamboo chicken', '面': 'Noodles', '汤': 'Soup', '已确认步骤': 'Steps done', '平均分钟': 'Avg min', '起始': 'From',
   '节气时间怎么算的？': 'How are solar term times calculated?',
   '交节时刻按太阳视黄经每 15° 一个节气计算（Meeus《天文算法》低精度公式），误差约 ±15 分钟，显示为北京时间。首页的当前节气总按真实时间计算，浏览其他节气不会改变它。': 'A new term starts every 15° of the sun\'s apparent longitude, computed with the low-precision formula from Meeus\'s Astronomical Algorithms (about ±15 minutes) and shown in Beijing time. The current term on the home screen always follows the real date; browsing other terms doesn\'t change it.',
   '购物车的「已备齐」是什么意思？': 'What does “Got it” mean in the cart?',

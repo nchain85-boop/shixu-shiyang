@@ -4,7 +4,7 @@ import { ChevronLeft, Search, X, Clock, TrendingUp, ChevronRight, SlidersHorizon
 import { Page, RecipeRow, Empty, SupplyBadge } from '@/components/shell'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfirmDialog } from '@/components/ui/dialog'
-import { Art } from '@/art'
+import { Art, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { RECIPES } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
@@ -122,7 +122,7 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
               <div className="divide-y divide-line rounded-card bg-card px-3 shadow-card">
                 {res.ings.map((i) => (
                   <button key={i.id} onClick={() => push('J07', { id: i.id, from: 'explore' })} className="press-soft flex min-h-[64px] w-full items-center gap-3 py-2 text-left">
-                    <span className="grid h-12 w-12 place-items-center rounded-thumb bg-violet-mist"><Art name={i.art} size={32} /></span>
+                    <span className="grid h-12 w-12 place-items-center rounded-thumb bg-violet-mist"><IngImg ing={i} size={44} /></span>
                     <span className="flex-1"><span className="block text-callout font-bold text-ink">{i.name}{i.alias && <span className="ml-1.5 text-caption font-normal text-ink-3">{trf("又名{0}", i.alias)}</span>}</span>
                       <span className="mt-0.5 block text-caption text-ink-3">{i.origin ?? tr("产地待核实")}</span></span>
                     <SupplyBadge s={i.supply} /><ChevronRight className="h-4 w-4 text-ink-3" />
