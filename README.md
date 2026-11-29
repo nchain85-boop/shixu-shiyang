@@ -9,11 +9,12 @@ npm install
 npm run dev            # http://localhost:5173
 npm run build          # dist/ (multi-file)
 npm run build:single   # dist-single/index.html — one self-contained file
+npm run build:docs     # docs/ — the GitHub Pages copy
 ```
 
 Live: https://nchain85-boop.github.io/shixu-shiyang/
 
-Every push to `main` builds and deploys the site with GitHub Actions (`.github/workflows/pages.yml`). One-time setup: **Settings → Pages → Source: GitHub Actions**.
+GitHub Pages serves the `docs/` folder on `main`. After changing the app, run `npm run build:docs` and commit `docs/` along with your changes.
 
 On a desktop browser the app renders inside an iPhone-sized frame. Below 500 px wide it fills the screen and uses the device safe areas.
 
