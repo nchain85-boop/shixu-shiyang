@@ -26,8 +26,8 @@ const SHORTCUTS = [
 /** Ingredient budget for a recipe (seasonal pantry items excluded), as on R02. */
 const budgetOf = (r: Recipe, serves: number) => Math.round(r.ings.reduce((sum, x) => { const c = cartUnitFor(x.id, scaleQty(x.q, r.serves, serves, x.u), x.u); return sum + (x.season ? 0 : linePrice(x.id, c.qty, c.unit)) }, 0))
 /** Hero: the season's showcase dish, served at a larger crop than the card photos. */
-const HERO_ID = 'hui-yipinguo'
-const HERO_SRC = PHOTOS['r:' + HERO_ID]?.url?.replace(/&w=\d+&h=\d+&fit=crop&crop=entropy/, '&w=760&h=1060&fit=crop&crop=focalpoint&fp-x=.5&fp-y=.6')
+const HERO_ID = 'dongpo'
+const HERO_SRC = PHOTOS['hero:' + HERO_ID]?.url?.replace(/&w=\d+&h=\d+&fit=crop&crop=entropy/, '&w=760&h=1060&fit=crop&crop=focalpoint&fp-x=.5&fp-y=.42')
 const STORY_SRC = PHOTOS['r:shiitake-chicken']?.url?.replace(/&w=\d+&h=\d+/, '&w=700&h=392')
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -91,11 +91,11 @@ export default function J01() {
       {/* Hero — full-bleed night panel (QuickBite) */}
       <section className="relative overflow-hidden rounded-b-hero bg-night pb-12 text-white" style={{ paddingTop: 'calc(var(--safe-top) + 2px)' }}>
         {/* Full-bleed hero photograph, faded into the night panel on the left, top and bottom */}
-        <button onClick={() => push('R02', { id: HERO_ID })} aria-label={trf("今日主推：{0}", RECIPE[HERO_ID].name)} className="absolute inset-y-0 right-0 w-[76%]">
+        <button onClick={() => push('R02', { id: HERO_ID })} aria-label={trf("今日主推：{0}", RECIPE[HERO_ID].name)} className="absolute inset-y-0 right-0 w-[70%]">
           {HERO_SRC ? <img src={HERO_SRC} alt="" fetchPriority="high" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
             : <Dish art={RECIPE[HERO_ID].art} bg="night" className="absolute inset-0" />}
         </button>
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(var(--c-night))_24%,rgb(var(--c-night)/.75)_42%,rgb(var(--c-night)/.1)_64%,transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(var(--c-night))_28%,rgb(var(--c-night)/.6)_44%,transparent_60%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/90 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-night to-transparent" />
         {!reduceMotion && (
@@ -132,7 +132,7 @@ export default function J01() {
           </button>
           <div className="relative w-[64%] pt-7">
             <span className={cn('block font-bold text-white/60', isEn() ? 'text-[10px] tracking-[0.12em]' : 'text-caption tracking-[0.2em]')}>{trf("{0} · 第 {1} 天", tr("二十四节气 · 冬"), dayOf)}</span>
-            <h1 className={cn('mt-1 font-display font-black tracking-tight', isEn() ? 'text-[36px] leading-[38px]' : 'text-[46px] leading-[50px]')}>
+            <h1 className={cn('mt-1 font-display font-black tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,.55)]', isEn() ? 'text-[36px] leading-[38px]' : 'text-[46px] leading-[50px]')}>
               <span className="block">{term.name}</span>
               <span className="block text-sun drop-shadow-[0_2px_14px_rgba(255,199,44,.35)]">{tr("吃点暖的")}</span>
             </h1>
