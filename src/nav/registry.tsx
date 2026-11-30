@@ -38,4 +38,6 @@ export const SCREENS: Record<string, { C: React.ComponentType<any>; meta?: Meta;
   M06: { C: lazy(() => import('@/screens/me/M06')) },
   M07: { C: lazy(() => import('@/screens/me/M07')) },
   M08: { C: lazy(() => import('@/screens/me/M08')) },
+  M09: { C: lazy(() => import('@/screens/me/M09')) },
+  M10: { C: lazy(() => import('@/screens/me/M10')), meta: { hideTabBar: true } },
 }

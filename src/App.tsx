@@ -9,6 +9,7 @@ import { CartSheet } from '@/screens/cart/C02'
 import { RegionSheet } from '@/screens/jieqi/J03'
 import { ScreenBoundary, NotFound } from '@/components/errors'
 import { useNowTerm } from '@/lib/term'
+import { AuthGate, authVisible } from '@/screens/auth/Auth'
 
 const TABS: Tab[] = ['jieqi', 'recipes', 'cart', 'me']
 
@@ -28,6 +29,9 @@ export default function App() {
   const settings = useApp((s) => s.settings)
   const lang = settings.lang ?? 'zh'
   const pop = useApp((s) => s.pop)
+  const authShown = useApp(authVisible)
+  // The sign-in page opens on a photograph (light status bar); the profile step is a plain light page.
+  const authHero = useApp((s) => (s.account.status === 'new' || !!s.auth) && !(s.account.status === 'user' && s.account.user && !s.account.user.profileDone))
   const top = stacks[tab][stacks[tab].length - 1]
   // Mount a tab's screens only once it has been opened, so hidden tabs don't load their images at startup.
   const [visited, setVisited] = React.useState<Tab[]>([tab])
@@ -57,9 +61,9 @@ export default function App() {
     <div key={lang} className={cn('flex min-h-full items-center justify-center app-backdrop p-0 sm:p-6', settings.reduceMotion && 'reduce-motion', settings.reduceTransparency && 'reduce-transparency')}>
       <div id="device" className="device">
         <div className="island" aria-hidden />
-        <StatusBar light={meta.lightStatus} />
+        <StatusBar light={authHero || (!authShown && meta.lightStatus)} />
         {TABS.filter((t) => visited.includes(t)).map((t) => (
-          <div key={t} className={cn('absolute inset-0', t !== tab && 'invisible')} aria-hidden={t !== tab} {...(t !== tab ? { inert: '' as any } : {})}>
+          <div key={t} className={cn('absolute inset-0', t !== tab && 'invisible')} aria-hidden={t !== tab || authShown} {...(t !== tab || authShown ? { inert: '' as any } : {})}>
             {stacks[t].map((r, i) => {
               const entry = SCREENS[r.name]
               const S = entry?.C
@@ -75,10 +79,11 @@ export default function App() {
             })}
           </div>
         ))}
-        {!meta.hideTabBar && <TabBar />}
+        {!meta.hideTabBar && !authShown && <TabBar />}
         <ToastHost lifted={!meta.hideTabBar} />
         <CartSheet />
         <RegionSheet />
+        <AuthGate />
         <div className="pointer-events-none absolute bottom-2 left-1/2 z-[99] h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-ink/80 max-[500px]:hidden" aria-hidden />
       </div>
     </div>

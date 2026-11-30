@@ -178,5 +178,52 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "cut:bokchoy-shiitake": {
+  "file": "cutouts/bokchoy-shiitake.png",
+  "title": "Stir-fried greens (cut-out)",
+  "author": "You Le",
+  "source": "Unsplash",
+  "license": "Unsplash License",
+  "licenseUrl": "https://unsplash.com/license",
+  "page": "https://unsplash.com/photos/a-plate-of-cooked-green-chinese-broccoli-7mlApdLeHF0"
+ },
+ "cut:yam-date-congee": {
+  "file": "cutouts/yam-date-congee.png",
+  "title": "Congee (cut-out)",
+  "author": "Charles Chen",
+  "source": "Unsplash",
+  "license": "Unsplash License",
+  "licenseUrl": "https://unsplash.com/license",
+  "page": "https://unsplash.com/photos/white-round-plastic-container-on-brown-textile-GKVtl_Q7ZmA"
+ },
+ "cut:bamboo-chicken": {
+  "file": "cutouts/bamboo-chicken.png",
+  "title": "Diced chicken (cut-out)",
+  "author": "Karolina Kołodziejczak",
+  "source": "Unsplash",
+  "license": "Unsplash License",
+  "licenseUrl": "https://unsplash.com/license",
+  "page": "https://unsplash.com/photos/cooked-food-on-white-ceramic-bowl-8qFMa9-ljD8"
+ },
+ "cut:daikon-chicken": {
+  "title": "Chicken and daikon soup (cut-out)",
+  "author": "Louis Hansel",
+  "authorUrl": "https://unsplash.com/@louishansel?utm_source=seasonal_table&utm_medium=referral",
+  "source": "Unsplash",
+  "page": "https://unsplash.com/photos/soup-with-sliced-lemon-in-white-ceramic-bowl-HzuMCJnT70g?utm_source=seasonal_table&utm_medium=referral",
+  "license": "Unsplash License",
+  "licenseUrl": "https://unsplash.com/license",
+  "id": "HzuMCJnT70g",
+  "file": "cutouts/daikon-chicken.png"
+ },
+ "cut:set-meal": {
+  "file": "cutouts/set-meal.png",
+  "title": "Set meal (composite of the three cut-outs above)",
+  "author": "时序食养",
+  "source": "应用方合成",
+  "license": "Unsplash License",
+  "licenseUrl": "https://unsplash.com/license",
+  "page": ""
  }
 }

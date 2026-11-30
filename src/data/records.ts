@@ -15,15 +15,19 @@ export interface CookRecord {
   taste?: string
   photo?: boolean
   term?: string
+  /** Who can see the record when shared: private (default) or public. */
+  visibility?: 'private' | 'public'
+  /** Date the record was published as a share (poster / share sheet), if ever. */
+  sharedAt?: string
 }
 const R = (id: string, date: string, recipeId: string, name: string, cat: string, minutes: number | null, groups: Group5[] | null, tags: string[] = [], extra: Partial<CookRecord> = {}): CookRecord =>
   ({ id, date, recipeId, name, cat, minutes, groups, tags, serves: 2, photo: true, ...extra })
 
 export const RECORDS: CookRecord[] = [
   R('D01', '2026-11-28', 'tomato-egg', '番茄炒蛋', '家常炒菜', 20, ['蔬菜', '蛋白质类'], ['鸡蛋', '番茄'], { note: '下次少放一点盐，番茄再多炒一会儿更出沙。', taste: '偏咸', term: '小雪' }),
-  R('D02', '2026-11-26', 'daikon-chicken', '白萝卜炖鸡', '汤炖', 26, ['蔬菜', '蛋白质类'], ['鸡肉', '白萝卜'], { note: '萝卜吸满汤汁，家人都说比上次好。', taste: '刚好', term: '小雪' }),
+  R('D02', '2026-11-26', 'daikon-chicken', '白萝卜炖鸡', '汤炖', 26, ['蔬菜', '蛋白质类'], ['鸡肉', '白萝卜'], { note: '萝卜吸满汤汁，家人都说比上次好。', taste: '刚好', term: '小雪', visibility: 'public', sharedAt: '2026-11-26' }),
   R('D03', '2026-11-25', 'bamboo-chicken', '冬笋鸡丁配饭', '家常炒菜', 18, ['蔬菜', '蛋白质类', '主食'], ['鸡肉'], { note: '冬笋焯水后完全不涩。', term: '小雪' }),
-  R('D04', '2026-11-23', 'shiitake-chicken', '香菇炖鸡', '汤炖', 32, ['蔬菜', '蛋白质类'], ['鸡肉', '香菇'], { note: '泡菇水一起下锅，香味更浓。', term: '小雪' }),
+  R('D04', '2026-11-23', 'shiitake-chicken', '香菇炖鸡', '汤炖', 32, ['蔬菜', '蛋白质类'], ['鸡肉', '香菇'], { note: '泡菇水一起下锅，香味更浓。', term: '小雪', visibility: 'public', sharedAt: '2026-11-23' }),
   R('D05', '2026-11-22', 'egg-greens-noodle', '青菜面配橙子', '主食', null, ['蔬菜', '主食', '水果'], [], { photo: false, term: '小雪' }),
   R('D06', '2026-11-20', 'egg-greens-noodle', '鸡蛋青菜面', '主食', 24, ['蔬菜', '蛋白质类', '主食'], ['鸡蛋'], { term: '立冬' }),
   R('D07', '2026-11-16', 'tomato-egg', '番茄炒蛋', '家常炒菜', 28, ['蔬菜', '蛋白质类'], ['鸡蛋', '番茄'], { note: '第一次试着先炒番茄，汁更多。', term: '立冬' }),

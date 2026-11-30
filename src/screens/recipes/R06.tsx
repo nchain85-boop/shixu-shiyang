@@ -72,6 +72,7 @@ export default function R06({ sessionId }: { sessionId: string }) {
   const recId = 'R-' + snap.id
 
   const save = () => {
+    if (!useApp.getState().requireAccount(tr("保存这次的下厨记录"))) return
     setState('saving')
     setTimeout(() => {
       const now = appNow()
@@ -127,7 +128,7 @@ export default function R06({ sessionId }: { sessionId: string }) {
   )
 }
 
-function PosterSheet({ open, onOpenChange, name, note, art, photo, recipeId }: { open: boolean; onOpenChange: (o: boolean) => void; name: string; note: string; art: any; photo: string | null; recipeId: string }) {
+export function PosterSheet({ open, onOpenChange, name, note, art, photo, recipeId, onShared }: { open: boolean; onOpenChange: (o: boolean) => void; name: string; note: string; art: any; photo: string | null; recipeId: string; onShared?: () => void }) {
   const [withNote, setWithNote] = React.useState(true)
   const [withPhoto, setWithPhoto] = React.useState(!!photo)
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator
@@ -138,6 +139,7 @@ function PosterSheet({ open, onOpenChange, name, note, art, photo, recipeId }: {
     try {
       const blob = await renderPoster({ image: withPhoto && photo ? photo : art?.photo, label: `${TERMS[currentTerm(appNow()).id].name} · ${todayLabel()}`, name, note: withNote ? note : undefined, brand: tr("时序食养 · 跟着节气吃") })
       await saveBlob(blob, `seasonal-table-${recipeId}.png`)
+      onShared?.()
       showToast({ msg: tr("海报已生成") })
     } catch { showToast({ msg: tr("海报生成失败，请稍后再试") }) }
     setSaving(false)
@@ -146,7 +148,7 @@ function PosterSheet({ open, onOpenChange, name, note, art, photo, recipeId }: {
     <Sheet open={open} onOpenChange={onOpenChange}>
       {open && (
         <SheetContent title={tr("分享海报")} footer={<div className="flex gap-2"><Button variant="outline" className="flex-1" disabled={saving} onClick={savePoster}><Download className="h-4 w-4" />{saving ? tr("正在生成…") : tr("保存图片")}</Button>
-          {canShare && <Button className="flex-1" onClick={() => navigator.share?.({ title: name, text: trf("我在时序食养做了{0}", name) }).catch(() => {})}><Share2 className="h-4 w-4" />{tr("分享")}</Button>}</div>}>
+          {canShare && <Button className="flex-1" onClick={() => navigator.share?.({ title: name, text: trf("我在时序食养做了{0}", name) }).then(() => onShared?.()).catch(() => {})}><Share2 className="h-4 w-4" />{tr("分享")}</Button>}</div>}>
           <div className="mx-auto w-[240px] overflow-hidden rounded-panel bg-night text-white shadow-float">
             {withPhoto && photo ? <img src={photo} alt="" className="h-[200px] w-full object-cover" /> : <Dish art={art} bg="night" className="h-[200px] w-full" />}
             <div className="p-4"><div className="text-micro font-bold text-sun">{`${TERMS[currentTerm(appNow()).id].name} · ${todayLabel()}`}</div><div className="font-serif text-title-2">{name}</div>

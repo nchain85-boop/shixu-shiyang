@@ -1,7 +1,11 @@
 import { tr, trf, joinT } from '@/lib/i18n'
 import * as React from 'react'
 import { useRecordPhoto } from '@/lib/photos'
-import { MoreHorizontal, Pencil, Trash2, RotateCw, BookOpen } from 'lucide-react'
+import { MoreHorizontal, Pencil, Trash2, RotateCw, BookOpen, Camera, Share2, Globe2, Lock } from 'lucide-react'
+import { Switch } from '@/components/ui/switch'
+import { shrinkImage, savePhoto } from '@/lib/photos'
+import { PosterSheet } from '@/screens/recipes/R06'
+import { appNow, ymd } from '@/lib/clock'
 import { Page, NavBar } from '@/components/shell'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
@@ -26,7 +30,11 @@ export default function M05({ id }: { id: string }) {
   const [confirmDel, setConfirmDel] = React.useState(false)
   const [note, setNote] = React.useState(r?.note ?? '')
   const [taste, setTaste] = React.useState(r?.taste ?? tr("刚好"))
+  const [poster, setPoster] = React.useState(false)
   const photoSrc = useRecordPhoto(r?.id, r?.photo)
+  // A photo uploaded on this screen shows immediately; the stored copy is read on the next visit.
+  const [fresh, setFresh] = React.useState<string | null>(null)
+  const fileRef = React.useRef<HTMLInputElement>(null)
   if (!r) return <Page tabBar={false}><NavBar title={tr("记录")} /><p className="pt-10 text-center text-ink-3">{tr("记录已删除")}</p></Page>
   const recipe = RECIPE[r.recipeId]
   return (
@@ -42,8 +50,12 @@ export default function M05({ id }: { id: string }) {
           </div></>}
       </div>} />
       <div className="px-gutter">
-        <div className="overflow-hidden rounded-panel shadow-float">{photoSrc ? <img src={photoSrc} alt={tr("我的成品照片")} className="h-[220px] w-full object-cover" /> : <Dish art={recipe.art} bg="night" className="h-[220px] w-full" />}</div>
-        {!r.photo && <p className="mt-1.5 text-caption text-ink-3">{tr("这次没有拍照 · 显示食谱示意图")}</p>}
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) shrinkImage(f).then(async (data) => { await savePhoto(r.id, data); setFresh(data); update(r.id, { photo: true }); showToast({ msg: tr("照片已上传") }) }).catch(() => showToast({ msg: tr("这张照片无法读取，换一张试试") })) }} />
+        <div className="relative overflow-hidden rounded-panel">
+          {(fresh ?? photoSrc) ? <img src={fresh ?? photoSrc} alt={tr("我的成品照片")} className="h-[240px] w-full object-cover" /> : <Dish art={recipe.art} bg="night" className="h-[240px] w-full" />}
+          <button onClick={() => fileRef.current?.click()} className="press absolute bottom-3 right-3 flex h-10 items-center gap-1.5 rounded-full bg-black/45 px-3.5 text-footnote font-semibold text-white backdrop-blur-md"><Camera className="h-4 w-4" aria-hidden />{(fresh ?? photoSrc) ? tr("更换照片") : tr("上传实拍照片")}</button>
+        </div>
+        {!(fresh ?? photoSrc) && <p className="mt-1.5 text-caption text-ink-3">{tr("还没有实拍照片 · 显示食谱示意图")}</p>}
         <h1 className="mt-4 font-display text-title-1 text-ink">{r.name}</h1>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           {[[mdCN(r.date), tr('日期')], [r.minutes ? trf("{0} 分钟", r.minutes) : tr("未记录"), tr('有效耗时')], [trf('{0} 人', r.serves), tr('份量')]].map(([v, l]) => <div key={l} className="rounded-inner bg-card py-3 shadow-card"><div className="tnum text-callout font-bold text-ink">{v}</div><div className="text-micro text-ink-3">{l}</div></div>)}
@@ -58,9 +70,22 @@ export default function M05({ id }: { id: string }) {
             {r.taste && <p className="mt-2 text-footnote text-ink-3">{tr("口味：")}<b className="text-ink">{tr(r.taste)}</b></p>}
           </>}
         </section>
+        <section className="mt-3 rounded-panel bg-card px-4">
+          <label className="flex min-h-[56px] items-center gap-3 border-b border-line">
+            {r.visibility === 'public' ? <Globe2 className="h-5 w-5 text-ink" aria-hidden /> : <Lock className="h-5 w-5 text-ink" aria-hidden />}
+            <span className="flex-1"><span className="block text-callout text-ink">{tr("公开这条记录")}</span><span className="block text-caption text-ink-3">{r.visibility === 'public' ? tr("分享后其他人可以看到照片和心得") : tr("仅自己可见")}</span></span>
+            <Switch checked={r.visibility === 'public'} onCheckedChange={(v) => { if (!v || useApp.getState().requireAccount(tr("公开你的餐食记录"))) update(r.id, { visibility: v ? 'public' : 'private' }) }} aria-label={tr("公开这条记录")} />
+          </label>
+          <button onClick={() => { if (useApp.getState().requireAccount(tr("发布餐食分享"))) setPoster(true) }} className="press-soft flex min-h-[56px] w-full items-center gap-3 text-left">
+            <Share2 className="h-5 w-5 text-ink" aria-hidden />
+            <span className="flex-1"><span className="block text-callout text-ink">{r.sharedAt ? tr("再次分享") : tr("分享这顿饭")}</span><span className="block text-caption text-ink-3">{r.sharedAt ? trf("已于 {0} 分享", mdCN(r.sharedAt)) : tr("生成海报，或发送到微信等应用")}</span></span>
+          </button>
+        </section>
         <button onClick={() => push('R02', { id: r.recipeId })} className="press mt-3 flex h-14 w-full items-center gap-3 rounded-card bg-card px-4 shadow-card"><BookOpen className="h-5 w-5 text-primary" /><span className="flex-1 text-left text-callout font-bold text-ink">{tr("查看原食谱")}</span><span className="text-footnote text-ink-3">{recipe.name}</span></button>
         <p className="mt-3 text-caption text-ink-3">{trf("分类：{0} · 食材组：{1} · 节气：{2}", tr(r.cat), r.groups ? joinT(r.groups) : tr("未记录"), r.term ? tr(r.term) : '—')}</p>
       </div>
+      <PosterSheet open={poster} onOpenChange={setPoster} name={r.name} note={r.note ?? ''} art={recipe.art} photo={fresh ?? photoSrc ?? null} recipeId={r.recipeId}
+        onShared={() => update(r.id, { sharedAt: ymd(appNow()) })} />
       <ConfirmDialog open={confirmDel} onOpenChange={setConfirmDel} title={tr("删除这条记录？")} description={trf("{0} {1}。删除后会从下厨统计中移除，收藏不受影响。", mdCN(r.date), r.name)} destructive confirmText={tr("删除")}
         onConfirm={() => { const rec = del(r.id); setConfirmDel(false); pop(); if (rec) showToast({ msg: tr("记录已删除，统计已更新"), undo: () => restore(rec) }) }} />
     </Page>

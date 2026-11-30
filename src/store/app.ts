@@ -5,7 +5,7 @@ import { RECORDS, type CookRecord } from '@/data/records'
 import { RECIPE } from '@/data/recipes'
 import { type CartLine, type CartSource, keyOf } from '@/lib/cart'
 import { uid } from '@/lib/utils'
-import { setLangValue, type Lang } from '@/lib/i18n'
+import { setLangValue, t, type Lang } from '@/lib/i18n'
 import { applyContentLang, localizeRecords, localizeObservations } from '@/i18n/content'
 
 export function applyLanguage(l: Lang) { setLangValue(l); applyContentLang(l) }
@@ -24,6 +24,19 @@ export interface Prefs {
   cuisines: string[]; goals: string[]; meals: string[]; spice: number; personalize: boolean
 }
 type Sheet = { name: 'c02'; params: { mode: 'manual' | 'ingredient' | 'recipe' | 'edit'; ing?: string; recipeId?: string; serves?: number; preselect?: string[]; lineKey?: string } } | { name: 'j03'; params?: { from?: string } } | null
+/** Sign-in method shown on the profile. WeChat is listed for completeness but needs platform keys before it can be used. */
+export type AuthMethod = 'phone' | 'email' | 'wechat' | 'whatsapp'
+export interface User {
+  id: string; nickname: string; method: AuthMethod
+  phone?: string; dial?: string; email?: string
+  avatarKey?: string        // IndexedDB key of the uploaded avatar
+  profileDone: boolean      // finished the first-run profile step
+  since: string
+}
+/** Local demo accounts (email + password). No server yet: hashes stay on this device. */
+export interface LocalAccount { email: string; pwHash: string; userId: string }
+/** 'new' = first launch, sign-in page shows; 'guest' = browsing without an account; 'user' = signed in. */
+export interface Account { status: 'new' | 'guest' | 'user'; user?: User; known: Record<string, User> }
 interface Toast { id: string; msg: string; undo?: () => void; action?: { label: string; run: () => void } }
 
 interface State {
@@ -71,6 +84,21 @@ interface State {
   observations: Observation[]
   saveObservation: (o: Observation) => void
   deleteObservation: (id: string) => void
+
+  account: Account
+  localAccounts: LocalAccount[]
+  /** Open sign-in page; `reason` explains why (e.g. saving a record as a guest). Not persisted. */
+  auth: { reason?: string } | null
+  openAuth: (reason?: string) => void
+  closeAuth: () => void
+  signIn: (u: User) => void
+  continueAsGuest: () => void
+  signOut: () => void
+  updateUser: (patch: Partial<User>) => void
+  addLocalAccount: (a: LocalAccount) => void
+  setLocalPassword: (email: string, pwHash: string) => void
+  /** True when signed in; otherwise opens the sign-in page with the reason and returns false. */
+  requireAccount: (reason: string) => boolean
 
   sheet: Sheet
   openSheet: (s: Sheet) => void
@@ -145,8 +173,8 @@ export const useApp = create<State>()(
 
       favRecipes: ['tomato-egg', 'daikon-chicken', 'yanduxian', 'steamed-bass'],
       favIngs: ['daikon', 'bamboo', 'tangerine'],
-      toggleFavRecipe: (id) => set((s) => ({ favRecipes: s.favRecipes.includes(id) ? s.favRecipes.filter((x) => x !== id) : [id, ...s.favRecipes] })),
-      toggleFavIng: (id) => set((s) => ({ favIngs: s.favIngs.includes(id) ? s.favIngs.filter((x) => x !== id) : [id, ...s.favIngs] })),
+      toggleFavRecipe: (id) => { const adding = !get().favRecipes.includes(id); set((s) => ({ favRecipes: adding ? [id, ...s.favRecipes] : s.favRecipes.filter((x) => x !== id) })); if (adding) guestSyncHint() },
+      toggleFavIng: (id) => { const adding = !get().favIngs.includes(id); set((s) => ({ favIngs: adding ? [id, ...s.favIngs] : s.favIngs.filter((x) => x !== id) })); if (adding) guestSyncHint() },
       recent: ['daikon-chicken', 'tomato-tofu-soup', 'pianerchuan', 'yanduxian'],
       viewRecipe: (id) => set((s) => ({ recent: [id, ...s.recent.filter((x) => x !== id)].slice(0, 8) })),
       searchHistory: ['白萝卜', '番茄', '冬笋鸡丁', '20 分钟'],
@@ -199,6 +227,23 @@ export const useApp = create<State>()(
       saveObservation: (o) => set((s) => ({ observations: [o, ...s.observations.filter((x) => x.id !== o.id)].sort((a, b) => (a.date < b.date ? 1 : -1)) })),
       deleteObservation: (id) => set((s) => ({ observations: s.observations.filter((x) => x.id !== id) })),
 
+      account: { status: 'new', known: {} },
+      localAccounts: [],
+      auth: null,
+      openAuth: (reason) => set({ auth: { reason } }),
+      closeAuth: () => set({ auth: null }),
+      signIn: (u) => set((s) => ({ account: { status: 'user', user: u, known: { ...s.account.known, [u.id]: u } } })),
+      continueAsGuest: () => set((s) => ({ account: { ...s.account, status: 'guest', user: undefined }, auth: null })),
+      signOut: () => set((s) => ({ account: { ...s.account, status: 'guest', user: undefined } })),
+      updateUser: (patch) => set((s) => {
+        if (!s.account.user) return s
+        const u = { ...s.account.user, ...patch }
+        return { account: { ...s.account, user: u, known: { ...s.account.known, [u.id]: u } } }
+      }),
+      addLocalAccount: (a) => set((s) => ({ localAccounts: [...s.localAccounts.filter((x) => x.email !== a.email), a] })),
+      setLocalPassword: (email, pwHash) => set((s) => ({ localAccounts: s.localAccounts.map((x) => (x.email === email ? { ...x, pwHash } : x)) })),
+      requireAccount: (reason) => { if (get().account.status === 'user') return true; set({ auth: { reason } }); return false },
+
       sheet: null,
       openSheet: (sheet) => set({ sheet }),
       toast: null,
@@ -212,18 +257,29 @@ export const useApp = create<State>()(
       migrate: (persisted) => persisted as any, // v0 → v1: same shape; restored navigation is sanitised in merge
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<State>
-        const merged = { ...current, ...p, settings: { ...current.settings, ...(p.settings ?? {}) }, prefs: { ...current.prefs, ...(p.prefs ?? {}) } } as State
+        const merged = { ...current, ...p, settings: { ...current.settings, ...(p.settings ?? {}) }, prefs: { ...current.prefs, ...(p.prefs ?? {}) }, account: { ...current.account, ...(p.account ?? {}) } } as State
+        if (!['new', 'guest', 'user'].includes(merged.account.status) || (merged.account.status === 'user' && !merged.account.user)) merged.account = { status: 'new', known: merged.account.known ?? {} }
+        if (!Array.isArray(merged.localAccounts)) merged.localAccounts = []
         merged.stacks = sanitizeStacks(p.stacks, current.stacks)
         if (!(['jieqi', 'recipes', 'cart', 'me'] as Tab[]).includes(merged.tab)) merged.tab = 'jieqi'
         return merged
       },
       partialize: (s) => {
-        const { toast, sheet, ...rest } = s
+        const { toast, sheet, auth, ...rest } = s
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== 'function')) as any
       },
     },
   ),
 )
+
+/** Guests can favourite on this device; remind them (once per session) that signing in keeps favourites in sync. */
+let hinted = false
+function guestSyncHint() {
+  const s = useApp.getState()
+  if (s.account.status === 'user' || hinted) return
+  hinted = true
+  s.showToast({ msg: t('已收藏到本机，登录后可同步'), action: { label: t('登录'), run: () => useApp.getState().openAuth(t('同步收藏')) } })
+}
 
 export const nav = () => useApp.getState()
 export const recipeOf = (id: string) => RECIPE[id]

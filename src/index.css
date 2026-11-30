@@ -68,10 +68,29 @@ body {
 :focus-visible { outline: 2.5px solid rgb(var(--c-accent)); outline-offset: 2px; border-radius: 10px; }
 button { -webkit-user-select: none; user-select: none; }
 
-/* ---------- Pressable: iOS-like press feedback (~160ms) ---------- */
+/* ---------- Pressable: iOS-like press feedback (~160ms, scales to 97%) ---------- */
 .press { transition: transform .16s ease, opacity .16s ease, background-color .22s ease, box-shadow .22s ease; }
 .press:active { transform: scale(.97); }
+.press-soft { transition: opacity .16s ease; }
 .press-soft:active { opacity: .7; }
+/* Cards lift slightly on press, then settle (dish cards, feature modules) */
+.press-card { transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease; }
+.press-card:active { transform: scale(.98); }
+
+/* ---------- Icon system ----------
+   Functional icons are single-colour line icons with one stroke weight (1.75px at 24px).
+   Brand marks, culture illustrations and food photography are exempt. */
+svg.lucide { stroke-width: 1.75; }
+svg.lucide.icon-strong { stroke-width: 2; }
+
+/* ---------- Image placeholders: same box as the image, so nothing jumps when it loads ---------- */
+.img-skel { background: linear-gradient(100deg, rgb(var(--c-fill)) 30%, rgb(var(--c-line)) 50%, rgb(var(--c-fill)) 70%); background-size: 300% 100%; animation: skel 1.4s ease-in-out infinite; }
+@keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.fade-img { opacity: 0; transition: opacity .25s ease; }
+.fade-img[data-loaded] { opacity: 1; }
+/* Favourite toggle */
+@keyframes fav-pop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.fav-pop { animation: fav-pop .26s ease-out; }
 
 @layer components {
 /* ---------- Liquid Glass ----------
@@ -131,6 +150,11 @@ button { -webkit-user-select: none; user-select: none; }
 .reduce-transparency .glass-dark { background: rgb(var(--c-night-2)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .reduce-transparency .glass::after { display: none; }
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition-duration: 0s !important; }
+/* The system "Reduce Motion" setting is honoured too, not only the in-app switch */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .press:active, .press-card:active { transform: none; }
+}
 
 /* Device frame (desktop preview) */
 .device {

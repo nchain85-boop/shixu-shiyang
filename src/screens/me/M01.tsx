@@ -13,6 +13,11 @@ import { INGREDIENTS } from '@/data/ingredients'
 import { SEASONAL_MATRIX } from '@/data/records'
 import { TODAY } from '@/data/misc'
 import { cn } from '@/lib/utils'
+import { Avatar } from '@/components/brand'
+import { recordStats } from '@/screens/me/M09'
+import { METHOD_LABEL } from '@/screens/me/M10'
+import { maskEmail, maskPhone } from '@/screens/auth/Auth'
+import { appNow, ymd } from '@/lib/clock'
 
 export let lastPeriod: Period = 30
 
@@ -23,6 +28,8 @@ export default function M01() {
   const favR = useApp((s) => s.favRecipes.length), favI = useApp((s) => s.favIngs.length)
   const obs = useApp((s) => s.observations.length)
   const push = useApp((s) => s.push)
+  const user = useApp((s) => (s.account.status === 'user' ? s.account.user : undefined))
+  const rs = React.useMemo(() => recordStats(records, ymd(appNow())), [records])
   const [period, setP] = React.useState<Period>(lastPeriod)
   const setPeriod = (p: Period) => { lastPeriod = p; setP(p) }
   const s = React.useMemo(() => stats(records, period), [records, period])
@@ -51,14 +58,44 @@ export default function M01() {
 
   return (
     <Page>
-      <LargeTitle title={tr("我的")} right={<button aria-label={tr("显示与帮助")} onClick={() => push('M07')} className="press grid h-11 w-11 place-items-center rounded-[16px] bg-card shadow-card"><Settings className="h-5 w-5" /></button>} />
-      <div className="px-gutter">
-        <div className="flex items-center gap-3 rounded-panel bg-card p-3 shadow-card">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-violet to-primary font-display text-title-2 text-white ring-4 ring-violet-soft">{tr("林")}</span>
-          <span className="min-w-0 flex-1"><span className="block text-title-3 text-ink">{tr("林一")}</span><span className="text-footnote text-ink-3">{trf("{0} · 常用 {1} 人 · {2}", tr(prefs.city), prefs.serves, joinT(prefs.tastes))}</span></span>
-          <button onClick={() => push('M02')} className="press flex h-10 items-center gap-1 rounded-full bg-violet-soft px-3.5 text-footnote font-bold text-primary-700"><SlidersHorizontal className="h-4 w-4" />{tr("偏好")}</button>
+      <LargeTitle title={tr("我的")} right={<button aria-label={tr("显示与帮助")} onClick={() => push('M07')} className="press grid h-11 w-11 place-items-center rounded-full"><Settings className="h-[22px] w-[22px]" /></button>} />
+      {/* Profile: large avatar left, name and masked account details right */}
+      <section className="px-gutter pt-1">
+        <div className="flex items-center gap-4">
+          <button onClick={() => (user ? push('M10') : useApp.getState().openAuth())} aria-label={user ? tr("编辑个人资料") : tr("登录或注册")} className="press shrink-0 rounded-full">
+            <Avatar size={72} />
+          </button>
+          <div className="min-w-0 flex-1">
+            {user ? (<>
+              <p className="truncate font-display text-[22px] font-bold leading-7 text-ink">{user.nickname}</p>
+              <p className="tnum truncate text-footnote text-ink-3">{user.email ? maskEmail(user.email) : maskPhone(user.dial, user.phone)}</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-caption text-ink-3"><span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden />{trf("已登录 · {0}", tr(METHOD_LABEL[user.method]))}</p>
+            </>) : (<>
+              <p className="font-display text-[22px] font-bold leading-7 text-ink">{tr("游客")}</p>
+              <p className="text-footnote text-ink-3">{tr("登录后可保存记录、发布分享、同步收藏")}</p>
+            </>)}
+          </div>
+          {user
+            ? <button onClick={() => push('M10')} className="press flex h-11 shrink-0 items-center gap-0.5 text-footnote font-semibold text-primary">{tr("编辑资料")}<ChevronRight className="h-4 w-4" aria-hidden /></button>
+            : <button onClick={() => useApp.getState().openAuth()} className="press h-10 shrink-0 rounded-full bg-ink px-4 text-footnote font-bold text-white">{tr("登录 / 注册")}</button>}
         </div>
-      </div>
+        <p className="mt-3 text-footnote text-ink-3">{trf("{0} · 常用 {1} 人 · {2}", tr(prefs.city), prefs.serves, joinT(prefs.tastes))}</p>
+      </section>
+
+      {/* Meal records & sharing entry */}
+      <section className="px-gutter pt-4">
+        <button onClick={() => push('M09')} className="press-card block w-full rounded-panel bg-card p-4 text-left">
+          <span className="flex items-center justify-between">
+            <span className="text-headline text-ink">{tr("查看我的餐食记录与分享")}</span>
+            <ChevronRight className="h-5 w-5 text-ink-3" aria-hidden />
+          </span>
+          <span className="mt-3 grid grid-cols-4 gap-2">
+            {[[rs.meals, tr("已完成餐食")], [rs.recipes, tr("尝试过的食谱")], [rs.shares, tr("已发布分享")], [rs.streak, tr("连续记录天数")]].map(([v, l]) => (
+              <span key={l as string} className="min-w-0"><span className="tnum block text-[22px] font-bold leading-7 text-ink">{v}</span><span className="block text-[11px] leading-[14px] text-ink-3">{l}</span></span>
+            ))}
+          </span>
+        </button>
+      </section>
 
       {/* Period */}
       <section className="px-gutter pt-6">
@@ -151,7 +188,7 @@ export default function M01() {
           </ChartCard>
 
           <section className="rounded-panel bg-card p-4 shadow-card">
-            <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Target className="h-5 w-5 text-primary" />{tr("饮食目标")}</h3>
+            <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Target className="h-5 w-5 text-ink" />{tr("饮食目标")}</h3>
             <div className="mt-3 space-y-3.5">
               {[{ g: tr("每周下厨 3 次"), v: thisWeek, t: 3, u: tr("次"), note: trf("本周已 {0} 次", thisWeek) }, { g: tr("多吃蔬菜"), v: s.groups[0].value, t: s.classified, u: tr("次"), note: trf("{0}/{1} 次有蔬菜", s.groups[0].value, s.classified) }, { g: tr("控制油盐"), v: s.rs.filter((r) => r.taste !== '偏咸').length, t: s.count, u: '', note: trf("{0} 次口味偏咸", s.rs.filter((r) => r.taste === '偏咸').length) }].map((x) => (
                 <div key={x.g}>
@@ -163,7 +200,7 @@ export default function M01() {
           </section>
 
           <section className="rounded-panel bg-card p-4 shadow-card">
-            <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Flame className="h-5 w-5 text-sun-deep" />{tr("最爱做的菜")}</h3>
+            <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Flame className="h-5 w-5 text-ink" />{tr("最爱做的菜")}</h3>
             <ol className="mt-2">{top.map(([id, n], i) => (
               <li key={id}><button onClick={() => push('R02', { id })} className="press-soft flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left last:border-0">
                 <span className={cn('grid h-7 w-7 place-items-center rounded-full text-caption font-black', i === 0 ? 'bg-sun text-ink' : 'bg-violet-soft text-primary-700')}>{i + 1}</span>
@@ -191,12 +228,12 @@ export default function M01() {
 
       <section className="px-gutter pt-6">
         <div className="rounded-card bg-card px-3 shadow-card">
-          <Row onClick={() => push('M03')} icon={<Heart className="h-5 w-5 text-bad" />} title={tr("我的收藏")} sub={trf("{0} 道菜 / {1} 种食材", favR, favI)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
-          <Row onClick={() => push('M06')} icon={<NotebookPen className="h-5 w-5 text-primary" />} title={tr("节气观察")} sub={trf("{0} 条", obs)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
+          <Row onClick={() => push('M03')} icon={<Heart className="h-5 w-5 text-ink" />} title={tr("我的收藏")} sub={trf("{0} 道菜 / {1} 种食材", favR, favI)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
+          <Row onClick={() => push('M06')} icon={<NotebookPen className="h-5 w-5 text-ink" />} title={tr("节气观察")} sub={trf("{0} 条", obs)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
         </div>
         <div className="mt-3 rounded-card bg-card px-3 shadow-card">
-          <Row onClick={() => push('M02')} icon={<SlidersHorizontal className="h-5 w-5 text-primary" />} title={tr("饮食偏好")} sub={trf("{0} · {1}", prefs.allergyMode === 'none' ? tr("无已知过敏") : prefs.allergyMode === 'unset' ? tr("过敏未设置") : trf("过敏：{0}", joinT(prefs.allergies)), joinT(prefs.tools))} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
-          <Row onClick={() => push('M07')} icon={<HelpCircle className="h-5 w-5 text-primary" />} title={tr("显示、语言与帮助")} sub={tr("语言 · 减少动态 · 常见问题")} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
+          <Row onClick={() => push('M02')} icon={<SlidersHorizontal className="h-5 w-5 text-ink" />} title={tr("饮食偏好")} sub={trf("{0} · {1}", prefs.allergyMode === 'none' ? tr("无已知过敏") : prefs.allergyMode === 'unset' ? tr("过敏未设置") : trf("过敏：{0}", joinT(prefs.allergies)), joinT(prefs.tools))} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
+          <Row onClick={() => push('M07')} icon={<HelpCircle className="h-5 w-5 text-ink" />} title={tr("显示、语言与帮助")} sub={tr("语言 · 减少动态 · 常见问题")} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
         </div>
         {last && <p className="pt-4 text-center text-caption text-ink-3">{trf("上一条记录 {0} · 统计口径见「显示与帮助」", mdCN(last.date))}</p>}
       </section>
