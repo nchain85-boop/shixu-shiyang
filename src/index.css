@@ -9,6 +9,8 @@
    yellow bowl and the food. The season shows in tags, soft chips and dark panels (--c-accent, --c-soft,
    --c-accent-ink, --c-night). Yellow --c-sun stays the brand accent. */
 :root, [data-season="winter"] {
+  --c-card: 255 255 255; --c-on-primary: 255 255 255;
+  --c-ok: 36 81 59; --c-ok-soft: 227 241 232; --c-bad: 175 48 72; --c-bad-soft: 251 231 235;
   --c-primary: 142 58 34; --c-primary-600: 120 48 28; --c-primary-700: 96 38 22; --c-accent-ink: 21 51 119;
   --c-accent: 63 123 232; --c-soft: 220 232 255; --c-mist: 238 244 255;
   --c-night: 12 23 48; --c-night-2: 19 35 74; --c-night-3: 27 50 102; --c-deep: 8 16 34; --c-glow: 46 91 208;
@@ -44,9 +46,41 @@
    so the logo needs no third-party font service (Google Fonts is unreachable in mainland China). */
 @font-face { font-family: 'Ma Shan Zheng'; font-style: normal; font-weight: 400; font-display: block; src: url('/fonts/ma-shan-zheng-wordmark.ttf') format('truetype'); }
 
+
+/* ---------- Dark appearance ----------
+   html[data-theme="dark"] (system setting or 显示、语言与帮助). Each season keeps its hue in a dark, slightly tinted
+   neutral; the action colour lightens to a soft terracotta with dark text on it. Night panels stay as they are. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-primary: 226 137 106; --c-primary-600: 236 156 128; --c-primary-700: 245 178 152; --c-on-primary: 26 14 10;
+  --c-shadow: 0 0 0;
+  --c-ok: 128 204 160; --c-ok-soft: 24 52 38; --c-bad: 255 140 158; --c-bad-soft: 70 24 34;
+  --s1: #E2896A; --s2: #E9B341; --s3: #6FB79C; --s4: #9AA9CC;
+}
+[data-theme="dark"][data-season="winter"], [data-theme="dark"] [data-season="winter"], :root[data-theme="dark"]:not([data-season]) {
+  --c-bg: 15 18 26; --c-card: 26 30 41; --c-line: 44 50 64; --c-fill: 36 41 54; --c-muted: 70 78 96;
+  --c-ink: 236 240 247; --c-ink-2: 182 191 207; --c-ink-3: 142 152 170;
+  --c-soft: 32 44 74; --c-mist: 24 32 52; --c-accent: 120 160 240; --c-accent-ink: 176 200 255;
+}
+[data-theme="dark"][data-season="spring"], [data-theme="dark"] [data-season="spring"] {
+  --c-bg: 14 20 17; --c-card: 25 33 29; --c-line: 42 54 47; --c-fill: 33 44 38; --c-muted: 66 84 74;
+  --c-ink: 236 245 239; --c-ink-2: 180 199 187; --c-ink-3: 140 160 148;
+  --c-soft: 28 56 40; --c-mist: 21 40 30; --c-accent: 110 196 140; --c-accent-ink: 168 226 188;
+}
+[data-theme="dark"][data-season="summer"], [data-theme="dark"] [data-season="summer"] {
+  --c-bg: 22 15 14; --c-card: 35 26 25; --c-line: 56 42 40; --c-fill: 46 34 32; --c-muted: 92 70 66;
+  --c-ink: 248 238 236; --c-ink-2: 206 186 182; --c-ink-3: 168 146 142;
+  --c-soft: 70 34 28; --c-mist: 46 26 23; --c-accent: 240 128 106; --c-accent-ink: 255 186 172;
+}
+[data-theme="dark"][data-season="autumn"], [data-theme="dark"] [data-season="autumn"] {
+  --c-bg: 21 17 12; --c-card: 34 28 21; --c-line: 55 46 36; --c-fill: 45 37 28; --c-muted: 90 76 60;
+  --c-ink: 248 241 232; --c-ink-2: 205 190 172; --c-ink-3: 166 150 132;
+  --c-soft: 66 44 18; --c-mist: 44 31 15; --c-accent: 236 160 80; --c-accent-ink: 255 204 150;
+}
+
 :root {
   --bg: rgb(var(--c-bg));
-  --card: #FFFFFF;
+  --card: rgb(var(--c-card));
   --ink: rgb(var(--c-ink));
   --ink-2: rgb(var(--c-ink-2));
   --ink-3: rgb(var(--c-ink-3));
@@ -56,6 +90,7 @@
   --gutter: 20px;
   color-scheme: light;
 }
+[data-theme="dark"] { color-scheme: dark; }
 @media (max-width: 380px) { :root { --gutter: 16px; } }
 
 html, body, #root { height: 100%; }
@@ -155,6 +190,17 @@ svg.lucide.icon-strong { stroke-width: 2; }
 }
 
 }
+
+/* Glass materials in the dark appearance: same structure, dark tint instead of white */
+[data-theme="dark"] .glass {
+  background: linear-gradient(180deg, rgb(var(--c-card) / .72) 0%, rgb(var(--c-card) / .55) 100%);
+  box-shadow: inset 0 1px 0.5px rgba(255,255,255,.14), inset 0 0 0 0.5px rgba(255,255,255,.08), 0 10px 34px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.3);
+}
+[data-theme="dark"] .glass::before { background: linear-gradient(140deg, rgba(255,255,255,.22), rgba(255,255,255,0) 45%, rgba(255,255,255,.08) 100%); }
+[data-theme="dark"] .glass::after { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0)); }
+[data-theme="dark"] .glass-chip { background: linear-gradient(180deg, rgb(var(--c-card) / .7), rgb(var(--c-card) / .5)); box-shadow: inset 0 1px 0.5px rgba(255,255,255,.16), inset 0 0 0 0.5px rgba(255,255,255,.1), 0 4px 14px rgba(0,0,0,.35); }
+[data-theme="dark"] .lens { background: radial-gradient(120% 140% at 30% 0%, rgb(var(--c-soft) / .95), rgb(var(--c-soft) / .8)); box-shadow: inset 0 1px 1px rgba(255,255,255,.12), 0 2px 8px rgba(0,0,0,.3); }
+[data-theme="dark"].reduce-transparency .glass, [data-theme="dark"] .reduce-transparency .glass, [data-theme="dark"] .reduce-transparency .glass-chip { background: rgb(var(--c-card)); }
 
 /* Accessibility settings (M07) */
 .reduce-transparency .glass, .reduce-transparency .glass-chip { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }

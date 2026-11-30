@@ -246,7 +246,7 @@ export default function J01() {
         <div className="relative h-[440px] overflow-hidden">
           <button onClick={() => push('R02', { id: pick.id })} aria-hidden tabIndex={-1} className="absolute inset-0 block"><Photo src={pick.art.photo} className="h-full w-full" /></button>
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.32)_0%,rgba(0,0,0,0)_26%,rgba(0,0,0,0)_42%,rgba(0,0,0,.62)_72%,rgba(0,0,0,.82)_100%)]" />
-          <span className="absolute left-gutter top-5 rounded-full bg-white/90 px-2.5 py-1 text-micro font-bold tracking-[0.08em] text-ink">{trf("今日主推 · {0}", term.name)}</span>
+          <span className="absolute left-gutter top-5 rounded-full bg-white/90 px-2.5 py-1 text-micro font-bold tracking-[0.08em] text-onlight">{trf("今日主推 · {0}", term.name)}</span>
           <button onClick={() => { toggleFav(pick.id); setFavBump((n) => n + 1) }} aria-pressed={pickFav} aria-label={pickFav ? trf("取消收藏{0}", pick.name) : trf("收藏{0}", pick.name)}
             className="press absolute right-[12px] top-[10px] grid h-11 w-11 place-items-center">
             <span key={favBump} className={cn('grid h-9 w-9 place-items-center rounded-full bg-black/30 backdrop-blur-md', favBump > 0 && 'fav-pop')}><Heart className={cn('h-[18px] w-[18px] text-white transition-colors', pickFav && 'fill-white')} aria-hidden /></span>
@@ -260,7 +260,7 @@ export default function J01() {
               <span className="inline-flex items-center gap-1"><Wallet className="h-3.5 w-3.5" aria-hidden />{trf("约 ¥{0}–{1}", pickFacts.cost[0], pickFacts.cost[1])}</span>
             </p>
             <div className="mt-4 flex gap-2">
-              <button onClick={() => push('R02', { id: pick.id })} className="press h-11 flex-1 rounded-full bg-white text-subhead font-bold text-ink">{tr("查看食谱")}</button>
+              <button onClick={() => push('R02', { id: pick.id })} className="press h-11 flex-1 rounded-full bg-white text-subhead font-bold text-onlight">{tr("查看食谱")}</button>
               <button onClick={() => push('R03', { id: pick.id, serves: prefs.serves })} className="press flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/60 text-subhead font-bold text-white"><Play className="h-4 w-4" aria-hidden />{tr("开始跟做")}</button>
             </div>
           </div>
@@ -275,7 +275,7 @@ export default function J01() {
               <h2 className="font-serif text-title-3 text-ink">{tr("做一顿节气饭")}</h2>
               <p className="text-caption text-ink-3">{tr("顺着节气，四步上桌")}</p>
             </div>
-            <button onClick={() => push('J06', {})} className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-ink pl-4 pr-3 text-footnote font-bold text-white">{tr("开始做")}<ChevronRight className="h-4 w-4" aria-hidden /></button>
+            <button onClick={() => push('J06', {})} className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-ink pl-4 pr-3 text-footnote font-bold text-bg">{tr("开始做")}<ChevronRight className="h-4 w-4" aria-hidden /></button>
           </div>
           <ol className="mt-4 flex items-start justify-between">
             {steps.map((st, i) => (
@@ -285,7 +285,7 @@ export default function J01() {
                   <button onClick={st.go} className="press flex w-full flex-col items-center gap-1.5">
                     <span className="relative grid h-12 w-12 place-items-center rounded-full border border-ink/15 text-ink">
                       <st.Icon className="h-[22px] w-[22px]" aria-hidden />
-                      <span className="absolute -right-1 -top-1 grid h-[18px] w-[18px] place-items-center rounded-full bg-ink text-[10px] font-bold text-white">{i + 1}</span>
+                      <span className="absolute -right-1 -top-1 grid h-[18px] w-[18px] place-items-center rounded-full bg-ink text-[10px] font-bold text-bg">{i + 1}</span>
                     </span>
                     <span className="whitespace-nowrap text-caption font-medium text-ink-2">{st.label}</span>
                   </button>
@@ -308,7 +308,7 @@ export default function J01() {
               <button key={r.id} onClick={() => push('R02', { id: r.id })} className="press-card w-[156px] shrink-0 snap-start text-left" aria-label={trf("{0}，{1} 分钟", r.name, totalTime(r))}>
                 <span className="relative block h-[196px] overflow-hidden rounded-card bg-fill">
                   <Photo src={r.art.photo} className="h-full w-full" />
-                  {badges[r.id] && <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-micro font-semibold text-ink">{badges[r.id].text}</span>}
+                  {badges[r.id] && <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-micro font-semibold text-onlight">{badges[r.id].text}</span>}
                 </span>
                 <span className={cn('mt-2 block font-serif text-headline text-ink', isEn() ? 'line-clamp-2' : 'truncate')}>{r.name}</span>
                 <span className="mt-0.5 block text-caption text-ink-3 line-clamp-1">{r.reason ?? r.desc}</span>
@@ -333,7 +333,7 @@ export default function J01() {
                 <span className="block truncate text-callout font-semibold text-ink">{RECIPE[resume.recipeId].name}</span>
                 <span className="block text-caption text-ink-3">{trf("第 {0}/{1} 步 · 昨日 20:16 暂停", resume.step + 1, RECIPE[resume.recipeId].steps.length)}</span>
               </span>
-              <span className="flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-footnote font-bold text-white"><Play className="h-3.5 w-3.5" aria-hidden />{tr("继续")}</span>
+              <span className="flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-footnote font-bold text-on-primary"><Play className="h-3.5 w-3.5" aria-hidden />{tr("继续")}</span>
             </button>
           </div>
         )}
@@ -409,7 +409,7 @@ export default function J01() {
           <button onClick={() => push('J08', {})} className="press-card relative block h-[188px] w-full text-left">
             <Photo src={STORY_SRC} className="absolute inset-0 h-full w-full" />
             <span aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.72)_0%,rgba(0,0,0,.35)_45%,rgba(0,0,0,0)_75%)]" />
-            <span className="absolute left-4 top-3.5 rounded-full bg-white/90 px-2.5 py-0.5 text-micro font-semibold text-ink">{trf("{0} · 3 幕", STORY.category)}</span>
+            <span className="absolute left-4 top-3.5 rounded-full bg-white/90 px-2.5 py-0.5 text-micro font-semibold text-onlight">{trf("{0} · 3 幕", STORY.category)}</span>
             <span className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-4 text-white">
               <span className="min-w-0 flex-1">
                 <span className={cn('block font-serif', isEn() ? 'text-title-3 line-clamp-2' : 'text-title-2')}>{STORY.title}</span>

@@ -42,7 +42,7 @@ export function TabBar() {
               <span className="relative">
                 <Icon className={cn('h-[23px] w-[23px] transition-colors duration-300', on ? 'text-primary' : 'text-ink-2')} strokeWidth={on ? 2.5 : 2} />
                 {id === 'cart' && pending > 0 && (
-                  <span className="absolute -right-2.5 -top-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-sun px-1 text-[10px] font-bold text-ink ring-2 ring-white/80" aria-label={trf("待买 {0} 项", pending)}>{pending}</span>
+                  <span className="absolute -right-2.5 -top-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-sun px-1 text-[10px] font-bold text-onlight ring-2 ring-white/80" aria-label={trf("待买 {0} 项", pending)}>{pending}</span>
                 )}
               </span>
               <span className={cn('text-micro transition-colors duration-300', on ? 'font-bold text-primary' : 'font-medium text-ink-2')}>{tr(label)}</span>
@@ -73,7 +73,7 @@ export function ToastHost({ lifted }: { lifted: boolean }) {
           <Undo2 className="h-4 w-4" />{tr("撤销")}</button>
       )}
       {toast.action && (
-        <button className="press h-9 rounded-full bg-sun px-3 text-footnote font-bold text-ink" onClick={() => { toast.action!.run(); clear() }}>{toast.action.label}</button>
+        <button className="press h-9 rounded-full bg-sun px-3 text-footnote font-bold text-onlight" onClick={() => { toast.action!.run(); clear() }}>{toast.action.label}</button>
       )}
     </div>
   )

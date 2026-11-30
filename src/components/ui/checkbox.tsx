@@ -22,7 +22,7 @@ export const Checkbox = React.forwardRef<
       )}
     >
       <CheckboxPrimitive.Indicator>
-        <Check className="h-3.5 w-3.5 text-white" strokeWidth={3.5} />
+        <Check className={cn('h-3.5 w-3.5', tone === 'ok' ? 'text-white' : 'text-on-primary')} strokeWidth={3.5} />
       </CheckboxPrimitive.Indicator>
     </span>
   </CheckboxPrimitive.Root>

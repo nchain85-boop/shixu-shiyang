@@ -89,7 +89,7 @@ export default function R04({ sessionId }: { sessionId: string }) {
         <p className={cn('mt-1.5 text-white/80', focus ? 'text-callout' : 'text-headline leading-7')}>{focus ? step.d.split('，')[0] + tr("。") : step.d}</p>
 
         {step.timer && !readOnly && (
-          <div className={cn('mt-4 rounded-panel p-4', finished ? 'bg-sun text-ink' : 'bg-white/[.07]')} aria-live="off">
+          <div className={cn('mt-4 rounded-panel p-4', finished ? 'bg-sun text-onlight' : 'bg-white/[.07]')} aria-live="off">
             <div className="flex items-center justify-between">
               <span className={cn('flex items-center gap-1.5 text-footnote font-bold', finished ? 'text-ink' : 'text-white/60')}><Hourglass className="h-4 w-4" />{finished ? tr("时间到 · 请对照本步状态") : t?.running ? tr("计时中") : t ? tr("已暂停") : tr("本步计时")}</span>
               <span className="text-caption opacity-60">{tr("不会自动进入下一步")}</span>
@@ -149,7 +149,7 @@ export default function R04({ sessionId }: { sessionId: string }) {
                 const st = i < session.step ? tr("已完成") : i === session.step ? tr("当前") : tr("待进行")
                 return (
                   <li key={i}><button onClick={() => { setViewStep(i === session.step ? null : i); setOverview(false) }} className="press-soft flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left last:border-0">
-                    <span className={cn('tnum grid h-7 w-7 place-items-center rounded-full text-caption font-bold', st === '已完成' ? 'bg-ok text-white' : st === '当前' ? 'bg-primary text-white' : 'bg-violet-soft text-violet-ink')}>{st === '已完成' ? <Check className="h-4 w-4" /> : i + 1}</span>
+                    <span className={cn('tnum grid h-7 w-7 place-items-center rounded-full text-caption font-bold', st === '已完成' ? 'bg-ok text-white' : st === '当前' ? 'bg-primary text-on-primary' : 'bg-violet-soft text-violet-ink')}>{st === '已完成' ? <Check className="h-4 w-4" /> : i + 1}</span>
                     <span className="flex-1 text-callout text-ink">{s.t}</span><span className={cn('text-caption font-bold', st === '当前' ? 'text-primary' : 'text-ink-3')}>{st === '待进行' ? tr("预览") : st}</span>
                   </button></li>
                 )

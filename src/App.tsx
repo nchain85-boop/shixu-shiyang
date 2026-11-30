@@ -50,6 +50,21 @@ export default function App() {
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(el).getPropertyValue('--c-night').trim().split(/\s+/).reduce((h, n) => h + (+n).toString(16).padStart(2, '0'), '#'))
   }, [season])
 
+  // Appearance: follow the system unless set in M07; the dark palette lives in index.css under [data-theme="dark"]
+  const appearance = settings.appearance ?? 'system'
+  const [systemDark, setSystemDark] = React.useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches)
+  React.useEffect(() => {
+    if (typeof matchMedia === 'undefined') return
+    const mq = matchMedia('(prefers-color-scheme: dark)'); const on = () => setSystemDark(mq.matches)
+    mq.addEventListener('change', on); return () => mq.removeEventListener('change', on)
+  }, [])
+  const dark = appearance === 'dark' || (appearance === 'system' && systemDark)
+  React.useLayoutEffect(() => {
+    const el = document.documentElement
+    if (!!el.dataset.theme !== dark && el.dataset.season) { el.classList.add('theme-fade'); window.setTimeout(() => el.classList.remove('theme-fade'), 600) }
+    if (dark) el.dataset.theme = 'dark'; else delete el.dataset.theme
+  }, [dark])
+
   // Hardware/browser back → pop the current stack
   React.useEffect(() => {
     // Capture phase: runs before a sheet/dialog handles Escape and unmounts, so closing a sheet never also pops the screen.

@@ -332,7 +332,7 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
             {mode !== 'forgot' && (
               <div key={agreeNudge} className={cn('flex items-start gap-2.5', agreeNudge > 0 && !agree && 'animate-[fav-pop_.26s_ease-out]')}>
                 <button type="button" role="checkbox" aria-checked={agree} onClick={() => setAgree((v) => !v)} aria-label={tr("同意用户协议和隐私政策")} className="press -m-2.5 grid h-11 w-11 shrink-0 place-items-center">
-                  <span className={cn('grid h-5 w-5 place-items-center rounded-full border transition-colors', agree ? 'border-ink bg-ink text-white' : 'border-ink-3')}>{agree && <Check className="h-3.5 w-3.5" aria-hidden />}</span>
+                  <span className={cn('grid h-5 w-5 place-items-center rounded-full border transition-colors', agree ? 'border-ink bg-ink text-bg' : 'border-ink-3')}>{agree && <Check className="h-3.5 w-3.5" aria-hidden />}</span>
                 </button>
                 <p className="pt-px text-caption leading-5 text-ink-2">
                   {tr("我已阅读并同意")}<button type="button" onClick={() => setLegal('terms')} className="-my-3 py-3 font-semibold text-ink underline-offset-2 hover:underline">{tr("《用户协议》")}</button>{tr("和")}<button type="button" onClick={() => setLegal('privacy')} className="-my-3 py-3 font-semibold text-ink underline-offset-2 hover:underline">{tr("《隐私政策》")}</button>

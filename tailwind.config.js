@@ -7,7 +7,10 @@ export default {
     extend: {
       colors: {
         bg: 'rgb(var(--c-bg) / <alpha-value>)',
-        card: '#FFFFFF',
+        card: 'rgb(var(--c-card) / <alpha-value>)',
+        // text on the action colour (white in light, dark in dark) and on fixed light surfaces (white chips over photos, yellow buttons)
+        'on-primary': 'rgb(var(--c-on-primary) / <alpha-value>)',
+        onlight: '#1A1714',
         ink: { DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)', 2: 'rgb(var(--c-ink-2) / <alpha-value>)', 3: 'rgb(var(--c-ink-3) / <alpha-value>)' },
         line: 'rgb(var(--c-line) / <alpha-value>)',
         fill: 'rgb(var(--c-fill) / <alpha-value>)',
@@ -17,8 +20,8 @@ export default {
         violet: { DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)', ink: 'rgb(var(--c-accent-ink) / <alpha-value>)', soft: 'rgb(var(--c-soft) / <alpha-value>)', mist: 'rgb(var(--c-mist) / <alpha-value>)' },
         night: { DEFAULT: 'rgb(var(--c-night) / <alpha-value>)', 2: 'rgb(var(--c-night-2) / <alpha-value>)', 3: 'rgb(var(--c-night-3) / <alpha-value>)', deep: 'rgb(var(--c-deep) / <alpha-value>)' },
         sun: { DEFAULT: '#FFC72C', soft: '#FFF3C9', deep: '#E9A800' },
-        ok: { DEFAULT: '#24513B', soft: '#E3F1E8' },
-        bad: { DEFAULT: '#AF3048', soft: '#FBE7EB' },
+        ok: { DEFAULT: 'rgb(var(--c-ok) / <alpha-value>)', soft: 'rgb(var(--c-ok-soft) / <alpha-value>)' },
+        bad: { DEFAULT: 'rgb(var(--c-bad) / <alpha-value>)', soft: 'rgb(var(--c-bad-soft) / <alpha-value>)' },
         spring: '#3E8E5E', summer: '#D9622B', autumn: '#BF7F22', winter: '#4D67C9',
       },
       fontFamily: {

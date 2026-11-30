@@ -59,7 +59,7 @@ export default function M02() {
               return (
                 <button key={t} onClick={() => tog('tastes', t)} aria-pressed={on} className={cn('press relative flex flex-col items-center rounded-inner py-3 transition-all duration-300', on ? 'bg-violet-soft ring-2 ring-primary' : 'bg-fill/60')}>
                   <Art name={a} size={36} /><span className={cn('mt-1 text-footnote', on ? 'font-bold text-primary' : 'text-ink-2')}>{tr(t)}</span>
-                  {on && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-primary"><Check className="h-3 w-3 text-white" strokeWidth={3} /></span>}
+                  {on && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-primary"><Check className="h-3 w-3 text-on-primary" strokeWidth={3} /></span>}
                 </button>
               )
             })}

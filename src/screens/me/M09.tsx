@@ -38,7 +38,7 @@ function FilterSelect({ value, onChange, label, options }: { value: string; onCh
   return (
     <span className="relative shrink-0">
       <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}
-        className={cn('h-9 appearance-none rounded-full border pl-3 pr-7 text-footnote font-semibold outline-none', value !== 'all' ? 'border-ink bg-ink text-white' : 'border-line bg-card text-ink')}>
+        className={cn('h-9 appearance-none rounded-full border pl-3 pr-7 text-footnote font-semibold outline-none', value !== 'all' ? 'border-ink bg-ink text-bg' : 'border-line bg-card text-ink')}>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
       <ChevronDown className={cn('pointer-events-none absolute right-2.5 top-2.5 h-4 w-4', value !== 'all' ? 'text-white' : 'text-ink-3')} aria-hidden />

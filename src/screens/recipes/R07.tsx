@@ -19,7 +19,7 @@ export default function R07({ id, recipeId, step }: { id: string; recipeId?: str
         <div className="mt-4 grid aspect-video grid-cols-3 gap-1.5 overflow-hidden rounded-panel" role="img" aria-label={trf("分步示范：{0}", T.demo.join(isEn() ? '; ' : '；'))}>
           {T.demo.map((d, i) => (
             <div key={i} className="relative flex flex-col items-center justify-center bg-night p-2 text-center">
-              <span className="absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-sun text-caption font-bold text-ink">{i + 1}</span>
+              <span className="absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-sun text-caption font-bold text-onlight">{i + 1}</span>
               <Art name={T.art} size={40 + i * 8} className="drop-shadow-lg"/>
               <Art name={i === 2 ? 'sparkles' : 'fire'} size={18} className="mt-1 opacity-80" />
             </div>

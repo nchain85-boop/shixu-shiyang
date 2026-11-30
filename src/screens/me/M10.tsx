@@ -50,7 +50,7 @@ export default function M10() {
         <div className="flex flex-col items-center pt-4">
           <button onClick={() => fileRef.current?.click()} className="press relative" aria-label={tr("更换头像")}>
             <Avatar size={96} />
-            <span className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full bg-ink text-white ring-4 ring-bg"><Camera className="h-4 w-4" aria-hidden /></span>
+            <span className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full bg-ink text-bg ring-4 ring-bg"><Camera className="h-4 w-4" aria-hidden /></span>
           </button>
           {user.avatarKey && <button onClick={() => { deletePhoto(user.avatarKey!); update({ avatarKey: undefined }) }} className="press-soft mt-1 flex h-11 items-center gap-1 text-footnote text-ink-3"><Trash2 className="h-4 w-4" aria-hidden />{tr("移除头像")}</button>}
         </div>

@@ -80,7 +80,7 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
           const on = f.cat === c.id
           return (
             <button key={c.label} role="tab" aria-selected={on} onClick={() => update({ cat: c.id as any })}
-              className={cn('press flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-1.5 pr-3.5 text-footnote transition-all duration-300', on ? 'bg-primary font-bold text-white shadow-cta' : 'bg-card font-medium text-ink-2 shadow-card')}>
+              className={cn('press flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-1.5 pr-3.5 text-footnote transition-all duration-300', on ? 'bg-primary font-bold text-on-primary shadow-cta' : 'bg-card font-medium text-ink-2 shadow-card')}>
               <span className={cn('grid h-7 w-7 place-items-center rounded-full', on ? 'bg-white/20' : 'bg-violet-mist')}><Art name={c.art} size={20} /></span>{c.label}
             </button>
           )
@@ -107,7 +107,7 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
           {lastCooked && (
             <div className="px-gutter pt-4">
               <button onClick={() => push('R02', { id: lastCooked.recipeId })} className="press flex h-[60px] w-full items-center gap-3 rounded-card bg-sun-soft px-3">
-                <Art name="alarm-clock" size={28} /><span className="flex-1 text-left"><span className="block text-callout font-bold text-ink">{trf("最近做过 · {0}", lastCooked.name)}</span><span className="text-caption text-[#6B4C00]">{lastCooked.minutes ? trf("{0} · {1} 分钟 · 再做一次", mdLong(+lastCooked.date.slice(5, 7), +lastCooked.date.slice(8)), lastCooked.minutes) : trf("{0} · 再做一次", mdLong(+lastCooked.date.slice(5, 7), +lastCooked.date.slice(8)))}</span></span><ChevronRight className="h-4 w-4 text-ink-3" />
+                <Art name="alarm-clock" size={28} /><span className="flex-1 text-left"><span className="block text-callout font-bold text-onlight">{trf("最近做过 · {0}", lastCooked.name)}</span><span className="text-caption text-[#6B4C00]">{lastCooked.minutes ? trf("{0} · {1} 分钟 · 再做一次", mdLong(+lastCooked.date.slice(5, 7), +lastCooked.date.slice(8)), lastCooked.minutes) : trf("{0} · 再做一次", mdLong(+lastCooked.date.slice(5, 7), +lastCooked.date.slice(8)))}</span></span><ChevronRight className="h-4 w-4 text-ink-3" />
               </button>
             </div>
           )}
@@ -151,7 +151,7 @@ function FilterBtn({ n, onClick }: { n: number; onClick: () => void }) {
   return (
     <button onClick={onClick} aria-label={trf("筛选，已应用 {0} 个条件", n)} className="press relative grid h-11 w-11 place-items-center rounded-[16px] bg-card shadow-card">
       <SlidersHorizontal className="h-5 w-5 text-ink" />
-      {n > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-micro font-bold text-white ring-2 ring-bg">{n}</span>}
+      {n > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-micro font-bold text-on-primary ring-2 ring-bg">{n}</span>}
     </button>
   )
 }

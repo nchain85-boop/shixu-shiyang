@@ -78,7 +78,7 @@ export function GlassIconButton({ children, label, onClick, className, badge }: 
   return (
     <button aria-label={label} onClick={onClick} className={cn('press relative grid h-11 w-11 place-items-center rounded-full', className)}>
       <span className={cn('grid h-10 w-10 place-items-center rounded-full', scrolled ? 'bg-card shadow-card' : 'glass-chip')}>{children}</span>
-      {!!badge && <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-sun px-1 text-[10px] font-bold text-ink ring-2 ring-white">{badge}</span>}
+      {!!badge && <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-sun px-1 text-[10px] font-bold text-onlight ring-2 ring-white">{badge}</span>}
     </button>
   )
 }
@@ -181,7 +181,7 @@ export function RecipeCard({ id, badge, width = 160, onAdd, reason }: { id: stri
           </div>
         </div>
       </button>
-      {badge && <span className={cn('pointer-events-none absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide', badge.tone === 'night' ? 'bg-night text-white' : badge.tone === 'sun' ? 'bg-sun text-ink' : 'bg-violet-soft text-violet-ink')}>{badge.text}</span>}
+      {badge && <span className={cn('pointer-events-none absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide', badge.tone === 'night' ? 'bg-night text-white' : badge.tone === 'sun' ? 'bg-sun text-onlight' : 'bg-violet-soft text-violet-ink')}>{badge.text}</span>}
       <FavButton on={fav} label={r.name} size="sm" className="absolute right-0.5 top-0.5" onToggle={() => { toggle(id); showToast({ msg: fav ? trf("已取消收藏「{0}」", r.name) : trf("已收藏「{0}」", r.name), undo: () => toggle(id) }) }} />
       <button aria-label={trf("把{0}的食材加入购物车", r.name)} onClick={onAdd ?? (() => useApp.getState().openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves: useApp.getState().prefs.serves } }))}
         className="press absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-full">

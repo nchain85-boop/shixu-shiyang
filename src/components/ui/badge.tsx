@@ -5,9 +5,9 @@ import { cn } from '@/lib/utils'
 const badgeVariants = cva('inline-flex items-center gap-1 rounded-full font-bold whitespace-nowrap', {
   variants: {
     variant: {
-      default: 'bg-primary text-white',
+      default: 'bg-primary text-on-primary',
       soft: 'bg-violet-soft text-violet-ink',
-      sun: 'bg-sun text-ink',
+      sun: 'bg-sun text-onlight',
       ok: 'bg-ok-soft text-ok',
       bad: 'bg-bad-soft text-bad',
       outline: 'border border-line text-ink-2 bg-card',

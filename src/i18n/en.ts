@@ -320,4 +320,6 @@ Object.assign(EN, {
   '国家或地区区号，当前 {0}': 'Country or region code, currently {0}',
   '下厨日历': 'Cooking calendar', '{0} 天里下厨 {1} 次{2}': '{1} meals cooked in {0} days{2}', '，{0}最多': ', mostly {0}', '本周目标': 'This week’s goal',
   '收起分析': 'Hide analysis', '查看全部分析（{0} 项）': 'See all analysis ({0})',
+  '外观': 'Appearance', '跟随系统': 'System', '浅色': 'Light', '深色': 'Dark', '深色模式下，每个季节保留自己的色调': 'In dark mode each season keeps its own tint',
+  '自动：随当前节气的季节变化 · 春绿、夏红、秋橙、冬蓝（用于标签和点缀）': 'Auto: follows the current season · spring green, summer red, autumn orange, winter blue (used for tags and accents)',
 })

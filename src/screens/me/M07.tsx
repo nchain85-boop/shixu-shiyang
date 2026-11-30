@@ -23,6 +23,11 @@ export default function M07() {
           <Segmented value={settings.lang ?? 'zh'} onChange={(v) => setLang(v)} options={[{ value: 'zh', label: <span lang="zh-CN" data-native>中文</span> }, { value: 'en', label: <span lang="en">English</span> }]} />
           <p className="mt-2 text-caption text-ink-3">{tr("界面和内容的语言，切换后立即生效")}</p>
         </div>
+        <h2 className="px-1 text-footnote font-bold text-ink-3">{tr("外观")}</h2>
+        <div className="rounded-panel bg-card p-4 shadow-card">
+          <Segmented value={settings.appearance ?? 'system'} onChange={(v) => useApp.getState().setAppearance(v)} options={[{ value: 'system', label: tr("跟随系统") }, { value: 'light', label: tr("浅色") }, { value: 'dark', label: tr("深色") }]} />
+          <p className="mt-2 text-caption text-ink-3">{tr("深色模式下，每个季节保留自己的色调")}</p>
+        </div>
         <h2 className="px-1 text-footnote font-bold text-ink-3">{tr("主题色")}</h2>
         <div className="rounded-panel bg-card p-4 shadow-card">
           <div role="radiogroup" aria-label={tr("主题色")} className="grid grid-cols-5 gap-1.5">
@@ -30,13 +35,13 @@ export default function M07() {
               const on = (settings.seasonTheme ?? 'auto') === value
               return (
                 <button key={value} role="radio" aria-checked={on} onClick={() => setSeasonTheme(value)} className={'press flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-inner border-2 transition-colors ' + (on ? 'border-primary bg-fill' : 'border-transparent')}>
-                  <span aria-hidden className="h-6 w-6 rounded-full ring-2 ring-white shadow-card" style={{ background: sw }} />
+                  <span aria-hidden className="h-6 w-6 rounded-full ring-2 ring-card shadow-card" style={{ background: sw }} />
                   <span className={'text-caption font-bold ' + (on ? 'text-primary' : 'text-ink-2')}>{tr(l)}</span>
                 </button>
               )
             })}
           </div>
-          <p className="mt-2 text-caption text-ink-3">{tr("自动：随当前节气的季节变化 · 春绿、夏红、秋橙、冬蓝")}</p>
+          <p className="mt-2 text-caption text-ink-3">{tr("自动：随当前节气的季节变化 · 春绿、夏红、秋橙、冬蓝（用于标签和点缀）")}</p>
         </div>
         <h2 className="px-1 text-footnote font-bold text-ink-3">{tr("显示")}</h2>
         <div className="rounded-panel bg-card px-4 shadow-card">

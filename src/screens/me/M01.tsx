@@ -78,7 +78,7 @@ export default function M01() {
           </div>
           {user
             ? <button onClick={() => push('M10')} className="press flex h-11 shrink-0 items-center gap-0.5 text-footnote font-semibold text-primary">{tr("编辑资料")}<ChevronRight className="h-4 w-4" aria-hidden /></button>
-            : <button onClick={() => useApp.getState().openAuth()} className="press h-10 shrink-0 rounded-full bg-ink px-4 text-footnote font-bold text-white">{tr("登录 / 注册")}</button>}
+            : <button onClick={() => useApp.getState().openAuth()} className="press h-10 shrink-0 rounded-full bg-ink px-4 text-footnote font-bold text-bg">{tr("登录 / 注册")}</button>}
         </div>
         <p className="mt-3 text-footnote text-ink-3">{trf("{0} · 常用 {1} 人 · {2}", tr(prefs.city), prefs.serves, joinT(prefs.tastes))}</p>
       </section>
@@ -208,7 +208,7 @@ export default function M01() {
             <h3 className="flex items-center gap-1.5 text-headline font-bold text-ink"><Flame className="h-5 w-5 text-ink" />{tr("最爱做的菜")}</h3>
             <ol className="mt-2">{top.map(([id, n], i) => (
               <li key={id}><button onClick={() => push('R02', { id })} className="press-soft flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left last:border-0">
-                <span className={cn('grid h-7 w-7 place-items-center rounded-full text-caption font-bold', i === 0 ? 'bg-sun text-ink' : 'bg-violet-soft text-violet-ink')}>{i + 1}</span>
+                <span className={cn('grid h-7 w-7 place-items-center rounded-full text-caption font-bold', i === 0 ? 'bg-sun text-onlight' : 'bg-violet-soft text-violet-ink')}>{i + 1}</span>
                 <Dish art={RECIPE[id].art} bg="soft" className="h-11 w-11" rounded="rounded-thumb" steam={false} /><span className="flex-1 text-callout font-bold text-ink">{RECIPE[id].name}</span><span className="tnum text-footnote font-bold text-ink-2">{trf("{0} 次", n)}</span></button></li>))}
             </ol>
           </section>

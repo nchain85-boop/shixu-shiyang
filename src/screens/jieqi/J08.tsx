@@ -25,7 +25,7 @@ export default function J08() {
         <div className="glass flex h-[60px] items-center justify-between rounded-full px-1.5">
           <button disabled={i === 0} onClick={() => setI(i - 1)} className="press flex h-12 items-center gap-1 rounded-full px-4 text-callout font-bold text-primary disabled:opacity-30"><ChevronLeft className="h-5 w-5" />{tr("上一幕")}</button>
           <span className="tnum text-callout font-bold text-ink" aria-live="polite">{i + 1} / {n}</span>
-          <button disabled={i === n - 1} onClick={() => setI(i + 1)} className="press flex h-12 items-center gap-1 rounded-full bg-primary px-4 text-callout font-bold text-white disabled:opacity-30">{tr("下一幕")}<ChevronRight className="h-5 w-5" /></button>
+          <button disabled={i === n - 1} onClick={() => setI(i + 1)} className="press flex h-12 items-center gap-1 rounded-full bg-primary px-4 text-callout font-bold text-on-primary disabled:opacity-30">{tr("下一幕")}<ChevronRight className="h-5 w-5" /></button>
         </div>
       }>
       <div className="sticky top-0 z-20 flex items-center justify-between bg-[#FBF8F2]/90 px-3 backdrop-blur" style={{ paddingTop: 'var(--safe-top)' }}>

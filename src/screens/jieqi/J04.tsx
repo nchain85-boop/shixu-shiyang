@@ -55,7 +55,7 @@ export default function J04() {
       <div className="px-gutter">
         {rows.map((s) => (
           <section key={s.id} data-season={s.id} className="pb-2">
-            <h2 className="flex items-center gap-2 pb-2 pt-3 text-headline" style={{ color: SEASON_COLOR[s.id] }}>
+            <h2 className="flex items-center gap-2 pb-2 pt-3 text-headline" style={{ color: 'rgb(var(--c-accent-ink))' }}>
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: SEASON_COLOR[s.id] }} />{trf("{0}季 · 6 个节气", s.label)}</h2>
             <ol className="relative">
               <span className="absolute bottom-3 left-[59px] top-3 w-0.5 bg-line" aria-hidden />
@@ -71,7 +71,7 @@ export default function J04() {
                       <span className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-card p-2.5 pr-3', isCur ? 'bg-night text-white shadow-float' : past ? 'bg-card/70 shadow-none ring-1 ring-line' : 'bg-card shadow-card')}>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2"><span className={cn('font-serif text-title-3', isCur ? 'text-sun' : 'text-ink')}>{T.name}</span>
-                            <span className={cn('rounded-full px-1.5 py-px text-micro font-bold', isCur ? 'bg-sun text-ink' : past ? 'bg-fill text-ink-3' : 'bg-violet-soft text-violet-ink')}>{isCur ? tr("当前") : past ? tr("已过") : tr("将至")}</span></span>
+                            <span className={cn('rounded-full px-1.5 py-px text-micro font-bold', isCur ? 'bg-sun text-onlight' : past ? 'bg-fill text-ink-3' : 'bg-violet-soft text-violet-ink')}>{isCur ? tr("当前") : past ? tr("已过") : tr("将至")}</span></span>
                           <span className={cn('block truncate text-caption', isCur ? 'text-white/70' : 'text-ink-3')}>{trf("{0} · {1} 交节", lunar(t.start) ?? '', fmtTime(t.start))}</span>
                         </span>
                         <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-thumb', isCur ? 'bg-white/10' : 'bg-violet-mist')}><Art name={T.icon} size={28} /></span>
