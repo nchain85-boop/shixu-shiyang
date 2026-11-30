@@ -23,7 +23,8 @@ import { appNow, ymd } from '@/lib/clock'
  * Replace `sendCode`, `checkPassword` and `wechat` with real API calls when the backend exists.
  * --------------------------------------------------------------------------------------------- */
 
-const HERO = PHOTOS['r:shiitake-chicken']?.url?.replace(/&w=\d+&h=\d+&fit=crop&crop=entropy/, '&w=900&h=760&fit=crop')
+// Same photograph and framing as the home hero (Huizhou layered hotpot), so sign-in leads straight into the same view.
+const HERO = PHOTOS['r:hui-yipinguo']?.url?.replace(/&w=\d+&h=\d+&fit=crop&crop=entropy/, '&w=1100')
 
 /** Country / region dialling codes with a local-number pattern (digits only, no trunk prefix). */
 export const DIAL_CODES: { code: string; zh: string; en: string; re: RegExp; ph: string }[] = [
@@ -236,7 +237,7 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
       <div className="no-scrollbar h-full overflow-y-auto overscroll-contain pb-[calc(var(--safe-bottom)+16px)]">
         {/* Brand photograph, dissolving into the page */}
         <div className="relative h-[330px]">
-          {HERO && <img src={HERO} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
+          {HERO && <img src={HERO} alt="" className="absolute inset-0 h-full w-full object-cover object-[58%_50%]" draggable={false} />}
           <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/45 to-transparent" />
           <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--c-bg)/0)_45%,rgb(var(--c-bg)/.75)_72%,rgb(var(--c-bg))_96%)]" />
           {dismissible && (
