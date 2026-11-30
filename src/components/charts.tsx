@@ -4,7 +4,7 @@ import { tr, trf, comma, tSoft, isEn } from '@/lib/i18n'
  * calendar heat-map, pictograph, radar). Rules (dataviz skill): one axis, thin marks with 4px
  * rounded data-ends, 2px surface gaps, recessive hairline grid, text in ink tokens, a legend for
  * ≥2 series, selective direct labels, and a table view behind every chart.
- * Categorical order (validated, light surface): per-season --s1…--s4 (see index.css).
+ * Categorical order (light surface): warm brand set, the same in every season: 赭 red-brown, gold, pine green, slate (--s1…--s4 in index.css).
  */
 import * as React from 'react'
 import { Table2 } from 'lucide-react'

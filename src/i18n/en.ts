@@ -316,4 +316,6 @@ Object.assign(EN, {
   // home, lower half (consolidated)
   '{0} 道 · {1}–{2} 分钟': '{0} dishes · {1}–{2} min', '{0}食养 · 宜温补': 'Eating for {0} · warming foods', '为你挑选': 'Picked for you',
   '提前备好 {0} 样': 'Get {0} things ready', '本节气': 'This solar term', '距{0} · {1}': 'Until {0} · {1}', '还有 {0} 天 {1} 小时': '{0} days {1} hours to go',
+  '邮箱登录': 'Sign in with email', 'WhatsApp 验证码登录': 'Sign in with a WhatsApp code',
+  '国家或地区区号，当前 {0}': 'Country or region code, currently {0}',
 })

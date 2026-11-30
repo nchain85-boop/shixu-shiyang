@@ -1,4 +1,4 @@
-import { tr, trf, isEn } from '@/lib/i18n'
+import { tr, trf, isEn, tSoft } from '@/lib/i18n'
 import * as React from 'react'
 import { ChevronLeft, Heart, Plus, Minus, Clock, ChefHat, Users, Check, X, Signal, Wifi, BatteryFull } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -10,7 +10,7 @@ import { INGREDIENTS } from '@/data/ingredients'
 /* ---------- Status bar (device preview only) ---------- */
 export function StatusBar({ light }: { light?: boolean }) {
   return (
-    <div className={cn('status-bar pointer-events-none absolute inset-x-0 top-0 z-[70] flex h-[54px] items-center justify-between px-8 pt-1.5 text-headline font-semibold', light ? 'text-white' : 'text-ink')}>
+    <div className={cn('status-bar pointer-events-none absolute inset-x-0 top-0 z-[70] flex h-[54px] items-center transition-colors duration-200 justify-between px-8 pt-1.5 text-headline font-semibold', light ? 'text-white' : 'text-ink')}>
       <span className="w-[54px] text-center tracking-tight">9:41</span>
       <span className="flex items-center gap-1.5"><Signal className="h-4 w-4" strokeWidth={2.6} /><Wifi className="h-4 w-4" strokeWidth={2.6} /><BatteryFull className="h-[18px] w-6" strokeWidth={2} /></span>
     </div>
@@ -161,7 +161,7 @@ export const Meta = ({ r, className, serves }: { r: Recipe; className?: string; 
   </div>
 )
 
-/** Taco-Bell-style product card: badge, heart, product image on white, name, sub, rating, primary metric + round add. */
+/** Recipe card: badge, heart, photo, name, reason, difficulty, time + round add. (No star ratings: there is no real rating data yet.) */
 export function RecipeCard({ id, badge, width = 160, onAdd, reason }: { id: string; badge?: { text: string; tone: 'night' | 'sun' | 'soft' }; width?: number; onAdd?: () => void; reason?: string }) {
   const r = RECIPE[id]
   const push = useApp((s) => s.push)
@@ -175,7 +175,7 @@ export function RecipeCard({ id, badge, width = 160, onAdd, reason }: { id: stri
         <div className="px-3 pb-3 pt-2.5">
           <div className={cn("font-serif text-headline text-ink", isEn() ? "line-clamp-2 min-h-[44px]" : "truncate")}>{r.name}</div>
           <div className={cn("mt-0.5 text-caption text-ink-3", isEn() ? "line-clamp-2" : "line-clamp-1")}>{reason ?? r.desc}</div>
-          <div className="mt-1.5 flex items-center gap-1 text-caption text-ink-2"><span className="text-sun-deep">★</span>{r.rating} <span className="text-ink-3">{trf("({0}k 人做过)", (r.cooks / 1000).toFixed(1))}</span></div>
+          <div className="mt-1.5 text-caption text-ink-2">{tSoft(DIFF[r.diff])}</div>
           <div className="mt-1 flex items-center justify-between pr-1">
             <span className="tnum text-title-3 text-primary">{totalTime(r)}<span className="ml-0.5 text-caption font-bold">{tr("分钟")}</span></span>
           </div>

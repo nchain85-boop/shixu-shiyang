@@ -30,6 +30,7 @@ export default function App() {
   const lang = settings.lang ?? 'zh'
   const pop = useApp((s) => s.pop)
   const authShown = useApp(authVisible)
+  const heroScrolled = useApp((s) => s.heroScrolled)
   // The sign-in page opens on a photograph (light status bar); the profile step is a plain light page.
   const authHero = useApp((s) => (s.account.status === 'new' || !!s.auth) && !(s.account.status === 'user' && s.account.user && !s.account.user.profileDone))
   const top = stacks[tab][stacks[tab].length - 1]
@@ -61,7 +62,7 @@ export default function App() {
     <div key={lang} className={cn('flex min-h-full items-center justify-center app-backdrop p-0 sm:p-6', settings.reduceMotion && 'reduce-motion', settings.reduceTransparency && 'reduce-transparency')}>
       <div id="device" className="device">
         <div className="island" aria-hidden />
-        <StatusBar light={authHero || (!authShown && meta.lightStatus)} />
+        <StatusBar light={authHero || (!authShown && meta.lightStatus && !(top.name === 'J01' && heroScrolled))} />
         {TABS.filter((t) => visited.includes(t)).map((t) => (
           <div key={t} className={cn('absolute inset-0', t !== tab && 'invisible')} aria-hidden={t !== tab || authShown} {...(t !== tab || authShown ? { inert: '' as any } : {})}>
             {stacks[t].map((r, i) => {

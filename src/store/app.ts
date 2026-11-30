@@ -100,6 +100,10 @@ interface State {
   /** True when signed in; otherwise opens the sign-in page with the reason and returns false. */
   requireAccount: (reason: string) => boolean
 
+  /** Home hero scrolled out of view (status bar switches to dark text over a frosted bar). Not persisted. */
+  heroScrolled: boolean
+  setHeroScrolled: (v: boolean) => void
+
   sheet: Sheet
   openSheet: (s: Sheet) => void
   toast: Toast | null
@@ -244,6 +248,9 @@ export const useApp = create<State>()(
       setLocalPassword: (email, pwHash) => set((s) => ({ localAccounts: s.localAccounts.map((x) => (x.email === email ? { ...x, pwHash } : x)) })),
       requireAccount: (reason) => { if (get().account.status === 'user') return true; set({ auth: { reason } }); return false },
 
+      heroScrolled: false,
+      setHeroScrolled: (v) => { if (get().heroScrolled !== v) set({ heroScrolled: v }) },
+
       sheet: null,
       openSheet: (sheet) => set({ sheet }),
       toast: null,
@@ -265,7 +272,7 @@ export const useApp = create<State>()(
         return merged
       },
       partialize: (s) => {
-        const { toast, sheet, auth, ...rest } = s
+        const { toast, sheet, auth, heroScrolled, ...rest } = s
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== 'function')) as any
       },
     },

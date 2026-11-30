@@ -145,7 +145,7 @@ export default function J01() {
 
   return (
     <>
-    <Page onScroll={setScrollY}>
+    <Page onScroll={(y) => { setScrollY(y); useApp.getState().setHeroScrolled(y > 300) }}>
       {/* Hero — full-bleed photograph that dissolves into the page colour (no card, no rounded corners) */}
       <section className="relative">
         <button onClick={() => push('R02', { id: HERO_ID })} aria-hidden tabIndex={-1} className="absolute inset-x-0 top-0 block h-[492px] w-full">
@@ -426,8 +426,8 @@ export default function J01() {
         </div>
       </section>
     </Page>
-    {/* Night scrim keeps the light status bar legible once the hero scrolls away */}
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[54px] bg-night/90 backdrop-blur-md transition-opacity" style={{ opacity: Math.min(1, Math.max(0, (scrollY - 200) / 80)) }} />
+    {/* Once the hero scrolls away, a frosted page-colour bar sits behind the status bar (status text turns dark; see App) */}
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[54px] bg-bg/85 shadow-[0_0.5px_0_rgb(var(--c-ink)/.1)] backdrop-blur-xl transition-opacity" style={{ opacity: Math.min(1, Math.max(0, (scrollY - 240) / 60)) }} />
     </>
   )
 }

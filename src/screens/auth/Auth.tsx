@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { X, ChevronDown, Camera, Eye, EyeOff, Check, Info } from 'lucide-react'
+import { X, ChevronDown, Camera, Eye, EyeOff, Check, Info, Mail } from 'lucide-react'
 import { tr, trf, isEn } from '@/lib/i18n'
 import { cn, uid } from '@/lib/utils'
 import { useApp, type User, type AuthMethod } from '@/store/app'
@@ -238,8 +238,8 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
     <div role="dialog" aria-modal="true" aria-label={tr("登录或注册")} className="absolute inset-0 z-[65] animate-fade-up bg-bg">
       <div className="no-scrollbar h-full overflow-y-auto overscroll-contain pb-[calc(var(--safe-bottom)+16px)]">
         {/* Brand photograph, dissolving into the page */}
-        <div className="relative h-[440px]">
-          {HERO && <img src={HERO} srcSet={`${HERO_2X} 780w, ${HERO} 1382w`} sizes="(max-width: 500px) 100vw, 390px" alt="" {...{ fetchpriority: "high" }} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_50%]" draggable={false} />}
+        <div className="relative h-[384px]">
+          {HERO && <img src={HERO} srcSet={`${HERO_2X} 780w, ${HERO} 1382w`} sizes="(max-width: 500px) 100vw, 390px" alt="" {...{ fetchpriority: "high" }} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" draggable={false} />}
           <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/45 to-transparent" />
           <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--c-bg)/0)_76%,rgb(var(--c-bg)/.75)_88%,rgb(var(--c-bg))_98%)]" />
           {dismissible && (
@@ -265,24 +265,28 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
               : <button onClick={() => setMode('login')} className="press-soft flex h-11 items-center text-footnote font-semibold text-primary">{tr("返回登录")}</button>}
           </div>
 
-          {mode !== 'forgot' && (
-            <Segmented className="mt-2" value={method === 'email' ? 'email' : 'phone'} onChange={(v) => setMethod(v as Method)}
-              options={[{ value: 'phone', label: method === 'whatsapp' ? 'WhatsApp' : tr("手机号") }, { value: 'email', label: tr("邮箱") }]} />
+          {method !== 'phone' && mode !== 'forgot' && (
+            <p className="mt-1 flex items-center justify-between text-footnote text-ink-2">
+              <span>{method === 'email' ? tr("邮箱登录") : tr("WhatsApp 验证码登录")}</span>
+              <button type="button" onClick={() => setMethod('phone')} className="press-soft flex h-11 items-center font-semibold text-primary">{tr("用手机号登录")}</button>
+            </p>
           )}
 
-          <form className="mt-4 space-y-3.5" onSubmit={(e) => { e.preventDefault(); submit() }} noValidate>
+          <form className="mt-2 space-y-3" onSubmit={(e) => { e.preventDefault(); submit() }} noValidate>
             {method !== 'email' && mode !== 'forgot' ? (<>
-              <Field label={method === 'whatsapp' ? tr("WhatsApp 号码") : tr("手机号")} hint={mode === 'login' ? tr("未注册的号码验证后将自动创建账号") : undefined}>
+              <div>
                 <div className="flex gap-2">
-                  <span className="relative shrink-0">
-                    <select value={dial} onChange={(e) => setDial(e.target.value)} aria-label={tr("国家或地区区号")} className="h-12 appearance-none rounded-input border border-line bg-card pl-3 pr-8 text-callout font-semibold text-ink outline-none focus:border-violet">
+                  {/* Shows just the code; the native list (code + country) opens on tap */}
+                  <span className="relative flex h-12 shrink-0 items-center gap-1 rounded-input border border-line bg-card pl-3 pr-2.5 text-callout font-semibold text-ink focus-within:border-violet">
+                    <span className="tnum">{dial}</span><ChevronDown className="h-4 w-4 text-ink-3" aria-hidden />
+                    <select value={dial} onChange={(e) => setDial(e.target.value)} aria-label={trf("国家或地区区号，当前 {0}", `${dial} ${isEn() ? D.en : D.zh}`)} className="absolute inset-0 cursor-pointer opacity-0">
                       {DIAL_CODES.map((d) => <option key={d.code + d.zh} value={d.code}>{`${d.code} ${isEn() ? d.en : d.zh}`}</option>)}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-2.5 top-4 h-4 w-4 text-ink-3" aria-hidden />
                   </span>
-                  <Input type="tel" inputMode="tel" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d\s-]/g, ''))} placeholder={D.ph} aria-label={tr("手机号")} className="tnum" />
+                  <Input type="tel" inputMode="tel" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d\s-]/g, ''))} placeholder={D.ph} aria-label={method === 'whatsapp' ? tr("WhatsApp 号码") : tr("手机号")} className="tnum" />
                 </div>
-              </Field>
+                {mode === 'login' && <p className="mt-1 text-caption text-ink-3">{tr("未注册的号码验证后将自动创建账号")}</p>}
+              </div>
               <CodeRow value={codeIn} onChange={setCodeIn} onSend={sendCode} left={code.left} sent={!!code.code} />
               {code.code && <DemoNotice code={code.code.value} channel={channel} />}
             </>) : (<>
@@ -332,15 +336,25 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
             <Button type="submit" className="w-full" disabled={busy}>{busy ? tr("请稍候…") : mode === 'forgot' ? tr("重置密码") : mode === 'register' ? tr("注册并登录") : tr("登录")}</Button>
           </form>
 
-          {mode !== 'forgot' && (<>
-            <div className="mt-6 flex items-center gap-3 text-caption text-ink-3"><span className="h-px flex-1 bg-line" />{tr("其他方式")}<span className="h-px flex-1 bg-line" /></div>
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
-              <button onClick={() => setWechat(true)} className="press flex h-12 items-center justify-center gap-2 rounded-input border border-line bg-card text-footnote font-semibold text-ink"><WeChatMark />{tr("微信登录")}</button>
-              <button onClick={() => setMethod(method === 'whatsapp' ? 'phone' : 'whatsapp')} aria-pressed={method === 'whatsapp'} className={cn('press flex h-12 items-center justify-center gap-2 rounded-input border bg-card text-footnote font-semibold text-ink', method === 'whatsapp' ? 'border-ink' : 'border-line')}><WhatsAppMark />{tr("WhatsApp 验证")}</button>
+          {mode !== 'forgot' && (
+            <div className="mt-5">
+              <div className="flex items-center gap-3 text-caption text-ink-3"><span className="h-px flex-1 bg-line" />{tr("其他方式")}<span className="h-px flex-1 bg-line" /></div>
+              <div className="mt-2 flex justify-center gap-7">
+                {([
+                  ['wechat', tr("微信"), <WeChatMark size={26} />, () => setWechat(true)],
+                  ['whatsapp', 'WhatsApp', <WhatsAppMark size={26} />, () => setMethod(method === 'whatsapp' ? 'phone' : 'whatsapp')],
+                  ['email', tr("邮箱"), <Mail className="h-[22px] w-[22px] text-ink" aria-hidden />, () => setMethod(method === 'email' ? 'phone' : 'email')],
+                ] as const).map(([k, label, icon, run]) => (
+                  <button key={k} type="button" onClick={run} aria-pressed={k !== 'wechat' ? method === k : undefined} aria-label={k === 'wechat' ? tr("微信登录") : k === 'whatsapp' ? tr("WhatsApp 验证") : tr("邮箱登录")} className="press flex flex-col items-center gap-1">
+                    <span className={cn('grid h-12 w-12 place-items-center rounded-full border bg-card', method === k ? 'border-ink' : 'border-line')}>{icon}</span>
+                    <span className="text-caption text-ink-2">{label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </>)}
+          )}
 
-          <button onClick={() => st().continueAsGuest()} className="press-soft mx-auto mt-5 flex h-11 items-center px-4 text-footnote font-semibold text-ink-2">{dismissible ? tr("暂不登录") : tr("先逛逛，稍后登录")}</button>
+          <button onClick={() => st().continueAsGuest()} className="press-soft mx-auto mt-3 flex h-11 items-center px-4 text-footnote font-semibold text-ink-2">{dismissible ? tr("暂不登录") : tr("先逛逛，稍后登录")}</button>
           <p className="text-center text-caption text-ink-3">{tr("游客可以浏览全部内容；保存下厨记录、发布分享和同步收藏需要登录。")}</p>
         </div>
       </div>
