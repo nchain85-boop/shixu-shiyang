@@ -227,12 +227,13 @@
   "page": ""
  },
  "ui:login-hero": {
-  "file": "login-hero.jpg",
-  "title": "Home kitchen table (sign-in page)",
-  "author": "应用方提供",
-  "source": "应用方提供",
-  "license": "经应用方授权使用",
-  "licenseUrl": "",
-  "page": ""
+  "url": "https://images.unsplash.com/photo-1514193454109-efeaac04bb23?ixid=M3wxMTQ4MTc2fDB8MXxzZWFyY2h8Mnx8c3RlYW1pbmclMjBjbGF5JTIwcG90fGVufDF8MXx8fDE3OTYwNjE4MTN8MA&ixlib=rb-4.1.0&rect=0,300,4000,4600&w=900&q=78&auto=format",
+  "title": "Lifting the lid on a clay pot (sign-in page)",
+  "author": "bady abbas",
+  "authorUrl": "https://unsplash.com/@bady?utm_source=seasonal_table&utm_medium=referral",
+  "source": "Unsplash",
+  "license": "Unsplash License",
+  "licenseUrl": "https://unsplash.com/license",
+  "page": "https://unsplash.com/photos/man-cooking-dishes-W40k_qWjx4U?utm_source=seasonal_table&utm_medium=referral"
  }
 }
