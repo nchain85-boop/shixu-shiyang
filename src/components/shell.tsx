@@ -10,7 +10,7 @@ import { INGREDIENTS } from '@/data/ingredients'
 /* ---------- Status bar (device preview only) ---------- */
 export function StatusBar({ light }: { light?: boolean }) {
   return (
-    <div className={cn('status-bar pointer-events-none absolute inset-x-0 top-0 z-[70] flex h-[54px] items-center justify-between px-8 pt-1.5 text-[16px] font-semibold', light ? 'text-white' : 'text-ink')}>
+    <div className={cn('status-bar pointer-events-none absolute inset-x-0 top-0 z-[70] flex h-[54px] items-center justify-between px-8 pt-1.5 text-headline font-semibold', light ? 'text-white' : 'text-ink')}>
       <span className="w-[54px] text-center tracking-tight">9:41</span>
       <span className="flex items-center gap-1.5"><Signal className="h-4 w-4" strokeWidth={2.6} /><Wifi className="h-4 w-4" strokeWidth={2.6} /><BatteryFull className="h-[18px] w-6" strokeWidth={2} /></span>
     </div>
@@ -78,7 +78,7 @@ export function GlassIconButton({ children, label, onClick, className, badge }: 
   return (
     <button aria-label={label} onClick={onClick} className={cn('press relative grid h-11 w-11 place-items-center rounded-full', className)}>
       <span className={cn('grid h-10 w-10 place-items-center rounded-full', scrolled ? 'bg-card shadow-card' : 'glass-chip')}>{children}</span>
-      {!!badge && <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-sun px-1 text-[10px] font-black text-ink ring-2 ring-white">{badge}</span>}
+      {!!badge && <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-sun px-1 text-[10px] font-bold text-ink ring-2 ring-white">{badge}</span>}
     </button>
   )
 }
@@ -87,7 +87,7 @@ export function LargeTitle({ title, sub, right }: { title: React.ReactNode; sub?
   return (
     <div className="flex items-end justify-between gap-3 px-gutter pb-3" style={{ paddingTop: 'calc(var(--safe-top) + 6px)' }}>
       <div className="min-w-0">
-        <h1 className="font-display text-large-title text-ink">{title}</h1>
+        <h1 className="font-serif text-large-title text-ink">{title}</h1>
         {sub && <p className="mt-0.5 text-footnote text-ink-3">{sub}</p>}
       </div>
       {right && <div className="flex shrink-0 items-center gap-1">{right}</div>}
@@ -99,7 +99,7 @@ export function SectionHeader({ title, action, onAction, sub, className, id }: {
   return (
     <div id={id} className={cn('flex items-end justify-between gap-3 px-gutter pb-3', className)}>
       <div className="min-w-0">
-        <h2 className="text-title-2 text-ink">{title}</h2>
+        <h2 className="font-serif text-title-2 text-ink">{title}</h2>
         {sub && <p className="mt-0.5 text-footnote text-ink-3">{sub}</p>}
       </div>
       {action && (
@@ -144,7 +144,7 @@ export function Stepper({ value, onChange, min = 1, max = 20, step = 1, format, 
 export function Chip({ active, children, onClick, onRemove, className, icon }: { active?: boolean; children: React.ReactNode; onClick?: () => void; onRemove?: () => void; className?: string; icon?: React.ReactNode }) {
   return (
     <span className={cn('inline-flex h-9 shrink-0 items-center rounded-full border text-footnote transition-all duration-300',
-      active ? 'border-primary bg-violet-soft font-bold text-primary-700' : 'border-line bg-card font-medium text-ink-2', className)}>
+      active ? 'border-primary bg-violet-soft font-bold text-violet-ink' : 'border-line bg-card font-medium text-ink-2', className)}>
       <button onClick={onClick} aria-pressed={active} className={cn('press-soft flex h-full items-center gap-1.5', onRemove ? 'pl-3.5 pr-1' : 'px-3.5')}>
         {icon}{active && !onRemove && !icon && <Check className="h-3.5 w-3.5" strokeWidth={3} />}{children}
       </button>
@@ -173,7 +173,7 @@ export function RecipeCard({ id, badge, width = 160, onAdd, reason }: { id: stri
       <button onClick={() => push('R02', { id })} className="press block w-full text-left" aria-label={trf("{0}，{1} 分钟", r.name, totalTime(r))}>
         <Dish art={r.art} bg="soft" className="h-[176px] w-full" />
         <div className="px-3 pb-3 pt-2.5">
-          <div className={cn("text-headline text-ink", isEn() ? "line-clamp-2 min-h-[44px]" : "truncate")}>{r.name}</div>
+          <div className={cn("font-serif text-headline text-ink", isEn() ? "line-clamp-2 min-h-[44px]" : "truncate")}>{r.name}</div>
           <div className={cn("mt-0.5 text-caption text-ink-3", isEn() ? "line-clamp-2" : "line-clamp-1")}>{reason ?? r.desc}</div>
           <div className="mt-1.5 flex items-center gap-1 text-caption text-ink-2"><span className="text-sun-deep">★</span>{r.rating} <span className="text-ink-3">{trf("({0}k 人做过)", (r.cooks / 1000).toFixed(1))}</span></div>
           <div className="mt-1 flex items-center justify-between pr-1">
@@ -181,7 +181,7 @@ export function RecipeCard({ id, badge, width = 160, onAdd, reason }: { id: stri
           </div>
         </div>
       </button>
-      {badge && <span className={cn('pointer-events-none absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[10px] font-black tracking-wide', badge.tone === 'night' ? 'bg-night text-white' : badge.tone === 'sun' ? 'bg-sun text-ink' : 'bg-violet-soft text-primary-700')}>{badge.text}</span>}
+      {badge && <span className={cn('pointer-events-none absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide', badge.tone === 'night' ? 'bg-night text-white' : badge.tone === 'sun' ? 'bg-sun text-ink' : 'bg-violet-soft text-violet-ink')}>{badge.text}</span>}
       <FavButton on={fav} label={r.name} size="sm" className="absolute right-0.5 top-0.5" onToggle={() => { toggle(id); showToast({ msg: fav ? trf("已取消收藏「{0}」", r.name) : trf("已收藏「{0}」", r.name), undo: () => toggle(id) }) }} />
       <button aria-label={trf("把{0}的食材加入购物车", r.name)} onClick={onAdd ?? (() => useApp.getState().openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves: useApp.getState().prefs.serves } }))}
         className="press absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-full">
@@ -203,7 +203,7 @@ export function RecipeRow({ id, sub, trailing, onClick, highlight }: { id: strin
       <button onClick={onClick ?? (() => push('R02', { id }))} className="press flex min-w-0 flex-1 items-center gap-3 text-left">
         <Dish art={r.art} bg="soft" className="h-[84px] w-[108px] shrink-0" rounded="rounded-thumb" steam={false} />
         <div className="min-w-0 flex-1">
-          <div className={cn("text-headline text-ink", isEn() ? "line-clamp-2" : "truncate")}>{r.name}</div>
+          <div className={cn("font-serif text-headline text-ink", isEn() ? "line-clamp-2" : "truncate")}>{r.name}</div>
           <div className="mt-0.5 text-caption text-ink-3">{trf("{0} 分钟 · {1} 人 · {2}", totalTime(r), r.serves, tr(r.tools[0]))}</div>
           {highlight && <div className="mt-1 text-caption">{highlight}</div>}
           {sub && <div className="mt-1 line-clamp-1 text-caption text-ink-2">{sub}</div>}

@@ -79,7 +79,7 @@ export default function R02({ id }: { id: string }) {
           <div className="absolute left-3 top-3 flex gap-1.5"><Badge variant="sun">{CUISINE_LABEL[r.cuisine]}</Badge><Badge variant="glass">{CAT_LABEL[r.cat]}</Badge></div>
           <span className="glass-dark absolute bottom-3 right-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-bold text-white"><Star className="h-3.5 w-3.5 fill-sun text-sun" />{trf("{0} · {1}k 人做过", r.rating, (r.cooks / 1000).toFixed(1))}</span>
         </div>
-        <h1 className="mt-4 font-display text-[26px] font-black leading-8 text-ink">{r.name}</h1>
+        <h1 className="mt-4 font-display text-[26px] font-bold leading-8 text-ink">{r.name}</h1>
         <p className="mt-1 text-subhead text-ink-2">{r.desc}</p>
         <div className="mt-3 grid grid-cols-4 gap-2">
           {[[Clock, `${r.prep}+${r.cook}`, tr('准备+烹饪 分')], [Flame, DIFF[r.diff], tr('难度')], [Wallet, yuan(Math.round(budget)), tr('食材预算')], [Art, tr(r.tools[0]), tr('厨具')]].map(([I, v, l], k) => (
@@ -135,7 +135,7 @@ export default function R02({ id }: { id: string }) {
                   <ol className="space-y-3">
                     {stepsOf(ph).map(({ s, i }) => (
                       <li key={i} className="flex gap-3">
-                        <span className="tnum mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-soft text-caption font-bold text-primary-700">{i + 1}</span>
+                        <span className="tnum mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet-soft text-caption font-bold text-violet-ink">{i + 1}</span>
                         <div className="flex-1"><div className="text-callout font-bold text-ink">{s.t}<span className="ml-2 text-caption font-normal text-ink-3">{trf("{0} 分钟", s.min)}</span></div>
                           <p className="text-subhead text-ink-2">{s.d}</p>
                           {s.tech && <button onClick={() => push('R07', { id: s.tech, recipeId: id })} className="press-soft mt-1 flex items-center gap-1 text-footnote font-bold text-primary"><Lightbulb className="h-3.5 w-3.5" />{trf("技巧：{0}", TECHNIQUES[s.tech].name)}</button>}

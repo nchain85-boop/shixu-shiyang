@@ -374,7 +374,7 @@ function ProfileStep() {
       <h1 className="mt-4 text-title-1 text-ink">{tr("完善资料")}</h1>
       <p className="mt-1 text-callout text-ink-2">{tr("头像和昵称会显示在「我的」和你发布的分享上。")}</p>
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) shrinkImage(f, 480).then(setPhoto).catch(() => setErr(tr("这张照片无法读取，换一张试试"))) }} />
-      <button onClick={() => fileRef.current?.click()} className="press relative mx-auto mt-8 grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-[rgb(var(--c-soft))] text-primary-700" aria-label={tr("上传头像")}>
+      <button onClick={() => fileRef.current?.click()} className="press relative mx-auto mt-8 grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-[rgb(var(--c-soft))] text-violet-ink" aria-label={tr("上传头像")}>
         {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : <Camera className="h-8 w-8" aria-hidden />}
       </button>
       <p className="mt-2 text-center text-caption text-ink-3">{photo ? tr("点击更换") : tr("上传头像（选填）")}</p>

@@ -14,7 +14,7 @@ export default {
         muted: 'rgb(var(--c-muted) / <alpha-value>)',
         primary: { DEFAULT: 'rgb(var(--c-primary) / <alpha-value>)', 600: 'rgb(var(--c-primary-600) / <alpha-value>)', 700: 'rgb(var(--c-primary-700) / <alpha-value>)', fg: '#FFFFFF' },
         // "violet" keeps its name from the first build; it is the seasonal accent now
-        violet: { DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)', soft: 'rgb(var(--c-soft) / <alpha-value>)', mist: 'rgb(var(--c-mist) / <alpha-value>)' },
+        violet: { DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)', ink: 'rgb(var(--c-accent-ink) / <alpha-value>)', soft: 'rgb(var(--c-soft) / <alpha-value>)', mist: 'rgb(var(--c-mist) / <alpha-value>)' },
         night: { DEFAULT: 'rgb(var(--c-night) / <alpha-value>)', 2: 'rgb(var(--c-night-2) / <alpha-value>)', 3: 'rgb(var(--c-night-3) / <alpha-value>)', deep: 'rgb(var(--c-deep) / <alpha-value>)' },
         sun: { DEFAULT: '#FFC72C', soft: '#FFF3C9', deep: '#E9A800' },
         ok: { DEFAULT: '#24513B', soft: '#E3F1E8' },
@@ -29,9 +29,10 @@ export default {
         callig: ['"Ma Shan Zheng"', '"STKaiti"', '"Kaiti SC"', '"KaiTi"', 'serif'],
       },
       fontSize: {
-        // iOS-derived scale (px / line-height)
-        'large-title': ['30px', { lineHeight: '36px', fontWeight: '800', letterSpacing: '-0.01em' }],
-        'title-1': ['24px', { lineHeight: '30px', fontWeight: '800' }],
+        // The type scale (px / line-height). Use these steps only; one-off pixel sizes were folded in.
+        // Headings (titles, section titles, dish names) use font-serif; body and UI text use the sans.
+        'large-title': ['30px', { lineHeight: '38px', fontWeight: '700', letterSpacing: '-0.01em' }],
+        'title-1': ['24px', { lineHeight: '32px', fontWeight: '700' }],
         'title-2': ['20px', { lineHeight: '26px', fontWeight: '700' }],
         'title-3': ['18px', { lineHeight: '24px', fontWeight: '700' }],
         headline: ['16px', { lineHeight: '22px', fontWeight: '700' }],

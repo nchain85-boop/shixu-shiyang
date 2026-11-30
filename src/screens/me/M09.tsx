@@ -27,7 +27,7 @@ function Thumb({ r }: { r: CookRecord }) {
   return (
     <span className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-thumb bg-fill">
       {src && <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />}
-      {!own && <span className="absolute bottom-1 left-1 rounded-[4px] bg-black/45 px-1 text-[9px] font-semibold text-white">{tr("示意")}</span>}
+      {!own && <span className="absolute bottom-1 left-1 rounded-[4px] bg-black/45 px-1 text-[10px] font-semibold text-white">{tr("示意")}</span>}
     </span>
   )
 }
@@ -95,7 +95,7 @@ export default function M09({ view: v0 }: { view?: 'all' | 'shared' }) {
                   <span className="block truncate text-callout font-bold text-ink">{r.name}</span>
                   <span className="block text-caption text-ink-3">{[mdCN(r.date), r.term ? tr(r.term) : null, tr(r.cat)].filter(Boolean).join(' · ')}</span>
                   {r.note && <span className="mt-0.5 block truncate text-footnote text-ink-2">{r.note}</span>}
-                  <span className="mt-1 flex gap-1.5 text-[11px] font-semibold">
+                  <span className="mt-1 flex gap-1.5 text-micro font-semibold">
                     <span className="inline-flex items-center gap-0.5 text-ink-3">{r.visibility === 'public' ? <Globe2 className="h-3 w-3" aria-hidden /> : <Lock className="h-3 w-3" aria-hidden />}{r.visibility === 'public' ? tr("公开") : tr("私密")}</span>
                     {r.sharedAt && <span className="inline-flex items-center gap-0.5 text-primary"><Share2 className="h-3 w-3" aria-hidden />{tr("已分享")}</span>}
                     {!r.photo && <span className="inline-flex items-center gap-0.5 text-ink-3"><Camera className="h-3 w-3" aria-hidden />{tr("可补传照片")}</span>}

@@ -25,7 +25,7 @@ export function ChartCard({ title, sub, children, foot, table, className, action
     <section className={cn('rounded-panel bg-card p-4 shadow-card', className)}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          {React.createElement(level === 2 ? 'h2' : 'h3', { className: 'text-[17px] font-black leading-6 text-ink' }, title)}
+          {React.createElement(level === 2 ? 'h2' : 'h3', { className: 'text-headline font-bold leading-6 text-ink' }, title)}
           {sub && <p className="mt-0.5 text-footnote text-ink-3">{sub}</p>}
         </div>
         {action}
@@ -142,7 +142,7 @@ export function BulletBars({ data, bands, target, max, unit = '' , fmt = (v: num
               <div className="absolute inset-y-0 rounded-[4px] bg-fill/60" style={{ left: pct(bands[0]), width: `calc(${pct(bands[1])} - ${pct(bands[0])})` }} />
               <div className="absolute inset-y-0 right-0 rounded-r-[4px] bg-line" style={{ left: pct(bands[1]) }} />
               <div className={cn('absolute left-0 top-1.5 h-4 rounded-r-[4px] transition-all duration-500', hover === i && 'brightness-110')} style={{ width: pct(Math.min(d.value, max)), background: d.value >= target ? SERIES[0] : 'rgb(var(--c-primary) / .55)' }} />
-              <span className="tnum absolute top-1.5 -translate-x-full pr-1.5 text-[11px] font-bold leading-4 text-white" style={{ left: pct(Math.min(d.value, max)) }}>{fmt(d.value)}</span>
+              <span className="tnum absolute top-1.5 -translate-x-full pr-1.5 text-micro font-bold leading-4 text-white" style={{ left: pct(Math.min(d.value, max)) }}>{fmt(d.value)}</span>
               <div className="absolute -bottom-0.5 -top-0.5 w-0.5 bg-ink" style={{ left: pct(target) }} />
             </div>
           </div>
@@ -178,7 +178,7 @@ export function CalendarHeat({ days, selected, onSelect, today }: {
                 aria-label={trf("{0} 月 {1} 日 · {2}", +d.date.slice(5, 7), +d.date.slice(8), d.inRange ? trf("{0} 次", d.count) : tr("不在范围内"))}
                 className={cn('relative aspect-square rounded-[6px] transition-transform', d.inRange ? 'press' : 'opacity-40', selected === d.date && 'ring-2 ring-ink ring-offset-1', today === d.date && selected !== d.date && 'ring-2 ring-sun-deep ring-offset-1')}
                 style={{ background: d.inRange ? color(d.count) : 'transparent', border: d.inRange ? 'none' : '1px dashed rgb(var(--c-line))' }}>
-                {d.count > 1 && <span className="absolute inset-0 grid place-items-center text-[10px] font-black text-white">{d.count}</span>}
+                {d.count > 1 && <span className="absolute inset-0 grid place-items-center text-[10px] font-bold text-white">{d.count}</span>}
               </button>
             ))}
           </div>
@@ -200,7 +200,7 @@ export function MatrixHeat({ rows, cols, highlightCol }: { rows: { label: string
   return (
     <div className="relative">
       <div className="grid gap-[3px]" style={{ gridTemplateColumns: `56px repeat(${cols.length}, 1fr)` }}>
-        <span />{cols.map((c, i) => <span key={c} className={cn('text-center text-[10px]', i === highlightCol ? 'font-black text-ink' : 'text-ink-3')}>{c}</span>)}
+        <span />{cols.map((c, i) => <span key={c} className={cn('text-center text-[10px]', i === highlightCol ? 'font-bold text-ink' : 'text-ink-3')}>{c}</span>)}
         {rows.map((r, ri) => (
           <React.Fragment key={r.label}>
             <span className="self-center truncate text-right text-caption text-ink-2 pr-1">{tSoft(r.label)}</span>
@@ -230,7 +230,7 @@ export function Pictograph({ rows, unit, unitLabel, highlight }: { rows: { label
           return (
             <li key={r.label} className="flex min-h-[30px] items-center gap-2">
               <span className="w-12 shrink-0 text-right text-footnote text-ink-2">{r.label}</span>
-              <span className="tnum w-7 shrink-0 text-footnote font-black text-ink">{r.value}</span>
+              <span className="tnum w-7 shrink-0 text-footnote font-bold text-ink">{r.value}</span>
               <span className="flex flex-1 flex-wrap gap-0.5">
                 {Array.from({ length: Math.min(n, 14) }, (_, k) => <Art key={k} name={r.art} size={18} className={cn(!on && 'opacity-35 grayscale')} />)}
                 {n > 14 && <span className="text-caption text-ink-3">+{n - 14}</span>}
@@ -261,8 +261,8 @@ export function Radar({ axes, values, size = 240 }: { axes: string[]; values: nu
           <g key={a} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onClick={() => setHover(hover === i ? null : i)} className="cursor-pointer">
             <circle cx={x} cy={y} r={hover === i ? 6 : 4} fill={SERIES[0]} stroke="#fff" strokeWidth="2" />
             <circle cx={x} cy={y} r={14} fill="transparent" />
-            <text x={lx} y={ly - 5} textAnchor="middle" className="fill-ink text-[11px] font-bold">{tr(a)}</text>
-            <text x={lx} y={ly + 9} textAnchor="middle" className="fill-ink-3 text-[11px] tnum">{values[i]}%</text>
+            <text x={lx} y={ly - 5} textAnchor="middle" className="fill-ink text-micro font-bold">{tr(a)}</text>
+            <text x={lx} y={ly + 9} textAnchor="middle" className="fill-ink-3 text-micro tnum">{values[i]}%</text>
           </g>
         )
       })}
@@ -333,7 +333,7 @@ export function Ring({ value, total, size = 72, label }: { value: number; total:
     <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`${label} ${value}/${total}`}>
       <svg viewBox={`0 0 ${size} ${size}`} className="-rotate-90"><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(var(--c-fill))" strokeWidth="8" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={SERIES[0]} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(value / total) * c} ${c}`} /></svg>
-      <span className="tnum absolute inset-0 grid place-items-center text-footnote font-black text-ink">{value}/{total}</span>
+      <span className="tnum absolute inset-0 grid place-items-center text-footnote font-bold text-ink">{value}/{total}</span>
     </div>
   )
 }

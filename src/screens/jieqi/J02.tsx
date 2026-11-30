@@ -106,7 +106,7 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
 
       {q && count[kind] === 0 && (
         <Empty art="magnifying-glass-tilted-left" title={trf("没有找到「{0}」", q)} text={tr("试试更短的关键词，或换成食材名称")}>
-          <button className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700" onClick={() => { setText(''); setQ(''); inputRef.current?.focus() }}>{tr("修改关键词")}</button>
+          <button className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink" onClick={() => { setText(''); setQ(''); inputRef.current?.focus() }}>{tr("修改关键词")}</button>
           {kind !== 'all' && <button className="press h-10 rounded-full border border-line bg-card px-4 text-footnote font-bold text-ink-2" onClick={() => setKind('all')}>{tr("清除筛选")}</button>}
         </Empty>
       )}

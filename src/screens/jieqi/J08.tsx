@@ -35,7 +35,7 @@ export default function J08() {
       </div>
       <article className="px-gutter">
         <p className="text-micro font-bold tracking-[0.16em] text-primary">{STORY.category}</p>
-        <h1 className="mt-1 font-serif text-[30px] font-black leading-9 text-ink">{STORY.title}</h1>
+        <h1 className="mt-1 font-serif text-[30px] font-bold leading-9 text-ink">{STORY.title}</h1>
         <div className="mt-2 flex gap-1.5">{STORY.scenes.map((_, k) => <span key={k} className={cn('h-1 flex-1 rounded-full', k <= i ? 'bg-primary' : 'bg-line')} />)}</div>
         <figure key={i} className="mt-4 animate-fade-up">
           <div className="relative aspect-[4/3] overflow-hidden rounded-panel bg-night shadow-float" role="img" aria-label={s.alt}>
@@ -45,7 +45,7 @@ export default function J08() {
           <figcaption className="mt-1.5 text-caption text-ink-3">{s.alt}</figcaption>
         </figure>
         <blockquote className="mt-5 border-l-4 border-sun pl-3 font-serif text-title-3 text-ink">{s.quote}</blockquote>
-        <p className="mt-3 text-[17px] leading-[1.85] text-ink-2">{s.text}</p>
+        <p className="mt-3 text-headline leading-[1.85] text-ink-2">{s.text}</p>
         {i === n - 1 && (
           <div className="mt-6 animate-fade-up">
             <h2 className="text-headline text-ink">{tr("故事里的食材和菜")}</h2>

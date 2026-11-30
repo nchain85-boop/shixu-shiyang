@@ -313,4 +313,7 @@ Object.assign(EN, {
   '公开这条记录': 'Make this record public', '分享后其他人可以看到照片和心得': 'When shared, others can see the photo and notes', '仅自己可见': 'Only you can see it',
   '公开你的餐食记录': 'make your meal records public', '发布餐食分享': 'share your meals', '分享这顿饭': 'Share this meal', '再次分享': 'Share again',
   '已于 {0} 分享': 'Shared on {0}', '生成海报，或发送到微信等应用': 'Make a poster, or send it to WeChat and other apps',
+  // home, lower half (consolidated)
+  '{0} 道 · {1}–{2} 分钟': '{0} dishes · {1}–{2} min', '{0}食养 · 宜温补': 'Eating for {0} · warming foods', '为你挑选': 'Picked for you',
+  '提前备好 {0} 样': 'Get {0} things ready', '本节气': 'This solar term', '距{0} · {1}': 'Until {0} · {1}', '还有 {0} 天 {1} 小时': '{0} days {1} hours to go',
 })

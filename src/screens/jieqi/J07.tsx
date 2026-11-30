@@ -33,7 +33,7 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
     <div className="relative mx-gutter overflow-hidden rounded-panel bg-gradient-to-br from-violet-soft to-[#FFF3D1] p-5 shadow-card">
       <div className="relative z-10 w-[58%]">
         <div className="flex flex-wrap items-center gap-1.5"><SupplyBadge s={i.supply} /><span className="text-caption text-ink-3">{GROUP_LABEL[i.group]}</span></div>
-        <h1 className="mt-2 font-display text-[32px] font-black leading-9 text-ink">{i.name}</h1>
+        <h1 className="mt-2 font-display text-[32px] font-bold leading-9 text-ink">{i.name}</h1>
         {i.alias && <p className="text-footnote text-ink-2">{trf("又名 {0}", i.alias)}</p>}
         <p className="mt-2 text-footnote text-ink-3">{trf("产地 · {0}", i.origin ?? tr("暂无法判断"))}</p>
       </div>

@@ -49,7 +49,7 @@ export default function M08({ tab: t0 = 'activity', period: p0 = 30, date: d0, c
             {period === 90 ? (
               <Pictograph rows={Array.from({ length: 13 }, (_, k) => { const w = days.filter((d) => d.inRange).slice(k * 7, k * 7 + 7); return { label: w[0] ? `${+w[0].date.slice(5, 7)}/${+w[0].date.slice(8)}` : '', value: w.reduce((a, b) => a + b.count, 0), art: 'cooking' } }).filter((x) => x.label)} unit={1} unitLabel={tr("1 次保存")} highlight={12} />
             ) : <CalendarHeat days={days} selected={date} today={TODAY} onSelect={setDate} />}
-            {date && period !== 90 && <p className="mt-3 rounded-thumb bg-violet-mist px-3 py-2 text-footnote font-bold text-primary-700">{trf("{0} · {1} 次{2}", mdCN(date), days.find((d) => d.date === date)?.count ?? 0, !days.find((d) => d.date === date)?.count && tr(" · 当天无记录"))}</p>}
+            {date && period !== 90 && <p className="mt-3 rounded-thumb bg-violet-mist px-3 py-2 text-footnote font-bold text-violet-ink">{trf("{0} · {1} 次{2}", mdCN(date), days.find((d) => d.date === date)?.count ?? 0, !days.find((d) => d.date === date)?.count && tr(" · 当天无记录"))}</p>}
           </ChartCard>
         )}
         {tab === 'duration' && (

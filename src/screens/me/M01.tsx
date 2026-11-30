@@ -91,7 +91,7 @@ export default function M01() {
           </span>
           <span className="mt-3 grid grid-cols-4 gap-2">
             {[[rs.meals, tr("已完成餐食")], [rs.recipes, tr("尝试过的食谱")], [rs.shares, tr("已发布分享")], [rs.streak, tr("连续记录天数")]].map(([v, l]) => (
-              <span key={l as string} className="min-w-0"><span className="tnum block text-[22px] font-bold leading-7 text-ink">{v}</span><span className="block text-[11px] leading-[14px] text-ink-3">{l}</span></span>
+              <span key={l as string} className="min-w-0"><span className="tnum block text-[22px] font-bold leading-7 text-ink">{v}</span><span className="block text-micro leading-[14px] text-ink-3">{l}</span></span>
             ))}
           </span>
         </button>
@@ -106,19 +106,19 @@ export default function M01() {
 
       {s.count === 0 ? (
         <div className="mx-gutter mt-3 rounded-panel bg-card p-6 text-center shadow-card"><Art name="cooking" size={48} className="mx-auto" /><p className="mt-2 text-callout text-ink-2">{tr("这段时间还没有做过记录")}</p>
-          <button onClick={() => push('M04')} className="press mt-3 h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("查看全部记录")}</button></div>
+          <button onClick={() => push('M04')} className="press mt-3 h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink">{tr("查看全部记录")}</button></div>
       ) : (
         <div className="space-y-3 px-gutter pt-3">
           {/* Hero stats */}
           <div className="grid grid-cols-2 overflow-hidden rounded-panel bg-night text-white shadow-float">
             <button onClick={() => goToM08('duration')} className="press-soft p-4 text-left">
               <div className="text-caption text-white/60">{tr("平均每次")}</div>
-              <div className="tnum font-display text-[34px] font-black leading-10 text-sun">{s.avg ?? '—'}<span className="ml-1 text-callout font-bold text-white">{tr("分钟")}</span></div>
+              <div className="tnum font-display text-[34px] font-bold leading-10 text-sun">{s.avg ?? '—'}<span className="ml-1 text-callout font-bold text-white">{tr("分钟")}</span></div>
               <div className="text-caption text-white/60">{trf("{0} 次有效耗时{1}", s.timed, s.timed < 2 && tr(" · 有效时长不足"))}</div>
             </button>
             <button onClick={() => goToM08('activity')} className="press-soft border-l border-white/10 p-4 text-left">
               <div className="text-caption text-white/60">{tr("已保存")}</div>
-              <div className="tnum font-display text-[34px] font-black leading-10">{s.count}<span className="ml-1 text-callout font-bold">{tr("次")}</span></div>
+              <div className="tnum font-display text-[34px] font-bold leading-10">{s.count}<span className="ml-1 text-callout font-bold">{tr("次")}</span></div>
               <div className="text-caption text-white/60">{trf("本周 {0} 次 · 目标每周 3 次", thisWeek)}</div>
             </button>
           </div>
@@ -188,7 +188,7 @@ export default function M01() {
           </ChartCard>
 
           <section className="rounded-panel bg-card p-4 shadow-card">
-            <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Target className="h-5 w-5 text-ink" />{tr("饮食目标")}</h3>
+            <h3 className="flex items-center gap-1.5 text-headline font-bold text-ink"><Target className="h-5 w-5 text-ink" />{tr("饮食目标")}</h3>
             <div className="mt-3 space-y-3.5">
               {[{ g: tr("每周下厨 3 次"), v: thisWeek, t: 3, u: tr("次"), note: trf("本周已 {0} 次", thisWeek) }, { g: tr("多吃蔬菜"), v: s.groups[0].value, t: s.classified, u: tr("次"), note: trf("{0}/{1} 次有蔬菜", s.groups[0].value, s.classified) }, { g: tr("控制油盐"), v: s.rs.filter((r) => r.taste !== '偏咸').length, t: s.count, u: '', note: trf("{0} 次口味偏咸", s.rs.filter((r) => r.taste === '偏咸').length) }].map((x) => (
                 <div key={x.g}>
@@ -200,10 +200,10 @@ export default function M01() {
           </section>
 
           <section className="rounded-panel bg-card p-4 shadow-card">
-            <h3 className="flex items-center gap-1.5 text-[17px] font-black text-ink"><Flame className="h-5 w-5 text-ink" />{tr("最爱做的菜")}</h3>
+            <h3 className="flex items-center gap-1.5 text-headline font-bold text-ink"><Flame className="h-5 w-5 text-ink" />{tr("最爱做的菜")}</h3>
             <ol className="mt-2">{top.map(([id, n], i) => (
               <li key={id}><button onClick={() => push('R02', { id })} className="press-soft flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left last:border-0">
-                <span className={cn('grid h-7 w-7 place-items-center rounded-full text-caption font-black', i === 0 ? 'bg-sun text-ink' : 'bg-violet-soft text-primary-700')}>{i + 1}</span>
+                <span className={cn('grid h-7 w-7 place-items-center rounded-full text-caption font-bold', i === 0 ? 'bg-sun text-ink' : 'bg-violet-soft text-violet-ink')}>{i + 1}</span>
                 <Dish art={RECIPE[id].art} bg="soft" className="h-11 w-11" rounded="rounded-thumb" steam={false} /><span className="flex-1 text-callout font-bold text-ink">{RECIPE[id].name}</span><span className="tnum text-footnote font-bold text-ink-2">{trf("{0} 次", n)}</span></button></li>))}
             </ol>
           </section>
@@ -220,7 +220,7 @@ export default function M01() {
                 <Dish art={RECIPE[r.recipeId].art} bg="night" className="h-14 w-14 shrink-0" rounded="rounded-thumb" steam={false} />
                 <span><span className="block text-callout font-bold text-ink">{r.name}</span><span className="text-caption text-ink-3">{trf("{0} · {1} · {2} 人", mdCN(r.date), r.minutes ? trf("{0} 分钟", r.minutes) : tr("未记录耗时"), r.serves)}</span></span>
               </button>
-              <button onClick={() => push('R03', { id: r.recipeId, serves: r.serves })} className="press flex h-9 items-center gap-1 rounded-full bg-violet-soft px-3 text-footnote font-bold text-primary-700"><RotateCw className="h-3.5 w-3.5" />{tr("再做")}</button>
+              <button onClick={() => push('R03', { id: r.recipeId, serves: r.serves })} className="press flex h-9 items-center gap-1 rounded-full bg-violet-soft px-3 text-footnote font-bold text-violet-ink"><RotateCw className="h-3.5 w-3.5" />{tr("再做")}</button>
             </div>
           ))}
         </div>

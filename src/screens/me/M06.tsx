@@ -39,7 +39,7 @@ export default function M06({ open: openId }: { open?: string }) {
               </article>
             ))}
           </div>
-        ) : <Empty art="spiral-calendar" title={tr("还没有观察")}><button onClick={() => push('J05', { id: 'xiaoxue' })} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("去看节气")}</button></Empty>}
+        ) : <Empty art="spiral-calendar" title={tr("还没有观察")}><button onClick={() => push('J05', { id: 'xiaoxue' })} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink">{tr("去看节气")}</button></Empty>}
       </div>
       <ObservationSheet open={adding} onOpenChange={setAdding} term="xiaoxue" />
       <ObservationSheet open={!!editing} onOpenChange={(o) => !o && setEditing(null)} term={(editing?.term ?? 'xiaoxue') as TermId} existing={editing ?? undefined} />

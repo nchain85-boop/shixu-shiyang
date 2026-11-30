@@ -136,7 +136,7 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
             </div>
           ) : (
             <Empty art="cooking" title={tr("当前没有符合条件的菜")} text={prefs.allergyMode === 'list' && prefs.allergies.length ? trf("已持续排除含 {0} 的菜", joinT(prefs.allergies)) : tr("试试放宽耗时或去掉一个条件")}>
-              <button onClick={() => update({ ...EMPTY, q: f.q })} className="press flex h-10 items-center gap-1 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700"><RotateCcw className="h-4 w-4" />{tr("清除一般条件")}</button>
+              <button onClick={() => update({ ...EMPTY, q: f.q })} className="press flex h-10 items-center gap-1 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink"><RotateCcw className="h-4 w-4" />{tr("清除一般条件")}</button>
               {f.q && <button onClick={() => push('J02', { from: 'recipes', q: f.q })} className="press h-10 rounded-full border border-line bg-card px-4 text-footnote font-bold text-ink-2">{tr("修改关键词")}</button>}
             </Empty>
           )}
@@ -151,7 +151,7 @@ function FilterBtn({ n, onClick }: { n: number; onClick: () => void }) {
   return (
     <button onClick={onClick} aria-label={trf("筛选，已应用 {0} 个条件", n)} className="press relative grid h-11 w-11 place-items-center rounded-[16px] bg-card shadow-card">
       <SlidersHorizontal className="h-5 w-5 text-ink" />
-      {n > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-micro font-black text-white ring-2 ring-bg">{n}</span>}
+      {n > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-micro font-bold text-white ring-2 ring-bg">{n}</span>}
     </button>
   )
 }

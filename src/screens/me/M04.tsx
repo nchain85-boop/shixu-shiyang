@@ -39,7 +39,7 @@ export default function M04({ date, cat }: { date?: string; cat?: string }) {
               ))}
             </div>
           </section>
-        )) : <Empty art="spiral-calendar" title={records.length ? tr("没有符合条件的记录") : tr("还没有做过记录")}>{records.length ? <button onClick={() => { setD(undefined); setC(undefined); setQ(''); setMonth('all') }} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("清除条件")}</button> : <button onClick={() => useApp.getState().switchTab('recipes')} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("去做一道菜")}</button>}</Empty>}
+        )) : <Empty art="spiral-calendar" title={records.length ? tr("没有符合条件的记录") : tr("还没有做过记录")}>{records.length ? <button onClick={() => { setD(undefined); setC(undefined); setQ(''); setMonth('all') }} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink">{tr("清除条件")}</button> : <button onClick={() => useApp.getState().switchTab('recipes')} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink">{tr("去做一道菜")}</button>}</Empty>}
       </div>
     </Page>
   )

@@ -51,7 +51,7 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
           <div className="absolute inset-0 bg-gradient-to-t from-night-deep via-night-deep/40 to-transparent" />
           <div className="absolute bottom-5 left-5 right-5">
             <span className="inline-flex h-6 items-center rounded-full px-2.5 text-micro font-bold text-white" style={{ background: SEASON_COLOR[T.season] }}>{trf("{0}季 · 第 {1} 个节气", SEASON_LABEL[T.season], idx + 1 > 2 ? idx - 1 : idx + 23)}</span>
-            <h1 className="mt-2 font-serif text-[48px] font-black leading-[52px] text-sun">{T.name}</h1>
+            <h1 className="mt-2 font-serif text-[48px] font-bold leading-[52px] text-sun">{T.name}</h1>
             <p className="text-callout text-white/80">{T.pinyin} · {T.hint}</p>
           </div>
         </div>
@@ -108,7 +108,7 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
               <article key={c.title} className="rounded-card bg-card p-4 shadow-card">
                 <h3 className="text-headline text-ink">{c.title}</h3>
                 <p className="mt-1 text-subhead text-ink-2">{c.text}</p>
-                <p className="mt-2 rounded-thumb bg-violet-mist px-3 py-2 text-footnote text-primary-700"><b>{tr("现代做法")}</b> · {c.modern}</p>
+                <p className="mt-2 rounded-thumb bg-violet-mist px-3 py-2 text-footnote text-violet-ink"><b>{tr("现代做法")}</b> · {c.modern}</p>
                 <p className="mt-2 text-caption text-ink-3">{trf("来源：{0}", c.source)}</p>
               </article>
             ))}

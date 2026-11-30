@@ -28,9 +28,9 @@ export default function M03() {
         <div className="relative mt-3"><Search className="absolute left-3.5 top-3.5 h-5 w-5 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={trf("在收藏的{0}中搜索", tab === 'r' ? tr("食谱") : tr("食材"))} aria-label={tr("搜索收藏")} className="h-12 w-full rounded-input bg-card pl-11 pr-3 text-callout shadow-card outline-none" /></div>
         {tab === 'r' ? (rs.length ? (
           <div className="mt-3 divide-y divide-line rounded-card bg-card px-3 shadow-card">{rs.map((id) => <RecipeRow key={id} id={id} trailing={<FavButton on label={RECIPE[id].name} size="sm" onToggle={() => unfav(id)} />} />)}</div>
-        ) : <Empty art="red-heart" title={q ? trf("没有找到「{0}」", q) : tr("还没有收藏的食谱")}>{q ? <button onClick={() => setQ('')} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("清除关键词")}</button> : <button onClick={() => useApp.getState().switchTab('recipes')} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("去找食谱")}</button>}</Empty>)
+        ) : <Empty art="red-heart" title={q ? trf("没有找到「{0}」", q) : tr("还没有收藏的食谱")}>{q ? <button onClick={() => setQ('')} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink">{tr("清除关键词")}</button> : <button onClick={() => useApp.getState().switchTab('recipes')} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink">{tr("去找食谱")}</button>}</Empty>)
           : (is.length ? <div className="mt-3 grid grid-cols-2 gap-3">{is.map((id) => <IngredientTile key={id} id={id} />)}</div>
-            : <Empty art="leafy-green" title={tr("还没有收藏的食材")}><button onClick={() => push('J06', {})} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("看当季食材")}</button></Empty>)}
+            : <Empty art="leafy-green" title={tr("还没有收藏的食材")}><button onClick={() => push('J06', {})} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink">{tr("看当季食材")}</button></Empty>)}
       </div>
     </Page>
   )

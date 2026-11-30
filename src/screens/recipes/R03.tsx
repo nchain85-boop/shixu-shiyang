@@ -113,7 +113,7 @@ export default function R03({ id, serves: s0, missing = [] }: { id: string; serv
           <Accordion type="single" collapsible>
             {r.steps.map((s, i) => (
               <AccordionItem key={i} value={'s' + i}>
-                <AccordionTrigger><span className="flex items-center gap-2"><span className="tnum grid h-6 w-6 place-items-center rounded-full bg-violet-soft text-caption text-primary-700">{i + 1}</span>{s.t}<span className="text-caption font-normal text-ink-3">{trf("{0} 分钟", s.min)}</span></span></AccordionTrigger>
+                <AccordionTrigger><span className="flex items-center gap-2"><span className="tnum grid h-6 w-6 place-items-center rounded-full bg-violet-soft text-caption text-violet-ink">{i + 1}</span>{s.t}<span className="text-caption font-normal text-ink-3">{trf("{0} 分钟", s.min)}</span></span></AccordionTrigger>
                 <AccordionContent>{s.d}{s.cue && <span className="mt-1 block text-ok">{trf("完成参照：{0}", s.cue)}</span>}{s.safety && <span className="mt-1 block text-bad">{trf("安全：{0}", s.safety)}</span>}</AccordionContent>
               </AccordionItem>
             ))}

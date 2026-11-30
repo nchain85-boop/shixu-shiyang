@@ -45,14 +45,14 @@ export default function C03({ lineKey }: { lineKey: string }) {
         </div>
         <div className="mt-3 rounded-panel bg-night p-4 text-white shadow-float">
           <div className="flex items-start justify-between">
-            <div><div className="text-caption text-white/60">{tr("计划采购")}</div><div className="tnum font-display text-[30px] font-black leading-9 text-sun">{fmtQty(plan, line.unit)}</div>
+            <div><div className="text-caption text-white/60">{tr("计划采购")}</div><div className="tnum font-display text-[30px] font-bold leading-9 text-sun">{fmtQty(plan, line.unit)}</div>
               <div className="text-footnote text-white/70">{trf("需求 {0}{1}", fmtQty(need, line.unit), plan !== need && trf(" · 手动调整 {0}{1}", plan > need ? '+' : '', fmtQty(plan - need, line.unit)))}</div></div>
             <Button size="sm" variant="sun" onClick={() => openSheet({ name: 'c02', params: { mode: 'edit', lineKey: line.key } })}><Pencil className="h-3.5 w-3.5" />{tr("调整")}</Button>
           </div>
           <div className="mt-3 flex justify-between border-t border-white/10 pt-2 text-footnote text-white/70"><span>{tr("参考花费")}</span><span className="tnum font-bold text-white">{yuan(Math.round(linePrice(line.ing, plan, line.unit) * 10) / 10)}</span></div>
         </div>
         {ing.pick && <div className="mt-3 rounded-card bg-sun-soft p-3.5 text-footnote text-[#5C4200]"><b>{tr("挑选提示")}</b> · {ing.pick[0]}</div>}
-        {note && <p className="mt-3 flex items-start gap-2 rounded-input bg-violet-mist p-3 text-footnote text-primary-700"><Info className="mt-px h-4 w-4 shrink-0" />{note}</p>}
+        {note && <p className="mt-3 flex items-start gap-2 rounded-input bg-violet-mist p-3 text-footnote text-violet-ink"><Info className="mt-px h-4 w-4 shrink-0" />{note}</p>}
         <h2 className="mt-5 text-headline text-ink">{trf("来源 · {0}", line.sources.length)}</h2>
         <div className="mt-2 rounded-card bg-card px-3 shadow-card">
           {line.sources.map((s) => (

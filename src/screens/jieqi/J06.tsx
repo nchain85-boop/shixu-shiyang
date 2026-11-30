@@ -48,7 +48,7 @@ export default function J06({ kind = 'veg', term = 'xiaoxue' }: { kind?: 'veg' |
           </div>
         ) : (
           <Empty art="leafy-green" title={tr("没有符合条件的食材")} text={trf("仍在查看{0} · {1} · {2}", TERMS[term].name, tr(city), tab === 'veg' ? tr("蔬菜") : tr("水果"))}>
-            {supply !== 'all' && <button onClick={() => setSupply('all')} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-primary-700">{tr("清除供应筛选")}</button>}
+            {supply !== 'all' && <button onClick={() => setSupply('all')} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink">{tr("清除供应筛选")}</button>}
             {q && <button onClick={() => setQ('')} className="press h-10 rounded-full border border-line bg-card px-4 text-footnote font-bold text-ink-2">{tr("清除关键词")}</button>}
           </Empty>
         )}

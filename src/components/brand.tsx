@@ -66,7 +66,7 @@ export function Avatar({ size = 32, className, ring }: { size?: number; classNam
   const src = useRecordPhoto(user?.avatarKey, signedIn && !!user?.avatarKey)
   const initial = signedIn && user?.nickname ? [...user.nickname.trim()][0] : ''
   return (
-    <span className={cn('relative grid shrink-0 place-items-center overflow-hidden rounded-full', src ? 'bg-fill' : 'bg-[rgb(var(--c-soft))] text-primary-700', ring && 'ring-2 ring-white/80', className)} style={{ width: size, height: size }}>
+    <span className={cn('relative grid shrink-0 place-items-center overflow-hidden rounded-full', src ? 'bg-fill' : 'bg-[rgb(var(--c-soft))] text-violet-ink', ring && 'ring-2 ring-white/80', className)} style={{ width: size, height: size }}>
       {src ? <img src={src} alt="" className="h-full w-full object-cover" draggable={false} />
         : initial ? <span className="font-display font-bold leading-none" style={{ fontSize: size * 0.42 }}>{initial.toUpperCase()}</span>
         : <User style={{ width: size * 0.52, height: size * 0.52 }} aria-label={tr("默认头像")} />}
