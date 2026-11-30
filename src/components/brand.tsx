@@ -44,6 +44,21 @@ export function BrandTile({ size = 29, className }: { size?: number; className?:
   )
 }
 
+/**
+ * Logo lockup: the bowl with the 时序食养 wordmark in brush calligraphy beside it, centred on the bowl's middle.
+ * The wordmark stays in Chinese in every language (it is the brand name); screen readers get the translated name.
+ * `size` is the bowl height; the wordmark is set at ~0.52 of it so the mark leads.
+ */
+export function BrandLockup({ size = 27, className, tone = 'light', hideNameBelow }: { size?: number; className?: string; tone?: 'light' | 'dark'; hideNameBelow?: string }) {
+  return (
+    <span className={cn('inline-flex items-center', className)} style={{ gap: Math.round(size * 0.26) }} role="img" aria-label={tr("时序食养")}>
+      <BrandMark size={size} className={cn('shrink-0', tone === 'light' && 'drop-shadow-[0_1px_4px_rgba(0,0,0,.35)]')} />
+      <span aria-hidden className={cn('whitespace-nowrap font-callig leading-none', tone === 'light' ? 'text-white [text-shadow:0_1px_6px_rgba(0,0,0,.4)]' : 'text-ink', hideNameBelow)}
+        style={{ fontSize: Math.round(size * 0.52), paddingTop: Math.round(size * 0.12) /* brush glyphs sit high; nudge to the bowl's optical centre */ }}>时序食养</span>
+    </span>
+  )
+}
+
 /** Round user avatar: the uploaded photo when signed in, otherwise the brand-style default. */
 export function Avatar({ size = 32, className, ring }: { size?: number; className?: string; ring?: boolean }) {
   const user = useApp((s) => s.account.user)

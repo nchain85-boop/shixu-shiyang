@@ -3,7 +3,7 @@ import { X, ChevronDown, Camera, Eye, EyeOff, Check, Info } from 'lucide-react'
 import { tr, trf, isEn } from '@/lib/i18n'
 import { cn, uid } from '@/lib/utils'
 import { useApp, type User, type AuthMethod } from '@/store/app'
-import { BrandMark } from '@/components/brand'
+import { BrandMark, BrandLockup } from '@/components/brand'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
@@ -245,9 +245,8 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
             </button>
           )}
           <div className="absolute inset-x-0 bottom-0 px-gutter">
-            <BrandMark size={58} simple={false} />
-            <p className="mt-3 font-display text-[28px] font-black leading-9 tracking-tight text-ink">{tr("时序食养")}</p>
-            <p className="text-callout text-ink-2">{tr("顺时而食，好好生活。")}</p>
+            <BrandLockup size={48} tone="dark" />
+            <p className="mt-2 text-callout text-ink-2">{tr("顺时而食，好好生活。")}</p>
           </div>
         </div>
 

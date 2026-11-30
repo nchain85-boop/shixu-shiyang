@@ -38,6 +38,10 @@
   --c-ink: 42 27 14; --c-ink-2: 94 74 56; --c-ink-3: 122 103 85; --c-shadow: 110 60 10;
   --s1: #B45309; --s2: #3B6FD6; --s3: #1F9A8A; --s4: #7657F4;
 }
+/* Wordmark font: Ma Shan Zheng (SIL Open Font License), subset to the four glyphs 时序食养 (~4 KB) and bundled,
+   so the logo needs no third-party font service (Google Fonts is unreachable in mainland China). */
+@font-face { font-family: 'Ma Shan Zheng'; font-style: normal; font-weight: 400; font-display: block; src: url('/fonts/ma-shan-zheng-wordmark.ttf') format('truetype'); }
+
 :root {
   --bg: rgb(var(--c-bg));
   --card: #FFFFFF;

@@ -25,6 +25,8 @@ export default {
         sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Noto Sans SC"', '"PingFang SC"', 'system-ui', 'sans-serif'],
         display: ['"Noto Sans SC"', '-apple-system', '"PingFang SC"', 'sans-serif'],
         serif: ['"Noto Serif SC"', '"Songti SC"', 'serif'],
+        // Wordmark only (brush calligraphy); falls back to the system Kai faces
+        callig: ['"Ma Shan Zheng"', '"STKaiti"', '"Kaiti SC"', '"KaiTi"', 'serif'],
       },
       fontSize: {
         // iOS-derived scale (px / line-height)
