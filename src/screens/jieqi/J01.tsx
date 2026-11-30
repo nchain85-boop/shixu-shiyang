@@ -38,6 +38,21 @@ function useCountdown(target: Date) {
   return { h: Math.floor(left / 3600000), m: Math.floor(left / 60000) % 60, s: Math.floor(left / 1000) % 60 }
 }
 
+/** The season's signature over the hero: snow in winter, petals in spring, light motes in summer, leaves in autumn. */
+function SeasonMotif({ season }: { season: string }) {
+  const n = season === 'summer' ? 12 : 14
+  if (season === 'winter') return (
+    <div className="snowfield pointer-events-none absolute inset-x-0 top-0 h-[300px]" aria-hidden>
+      {Array.from({ length: n }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDuration: `${6 + (i % 5)}s`, animationDelay: `${-i * 0.7}s`, opacity: 0.3 + (i % 3) * 0.18, width: 2 + (i % 3), height: 2 + (i % 3) }} />)}
+    </div>
+  )
+  return (
+    <div className={`motif motif-${season} pointer-events-none absolute inset-x-0 top-0 h-[330px] overflow-hidden`} aria-hidden>
+      {Array.from({ length: n }, (_, i) => <span key={i} style={{ left: `${(i * 37 + 5) % 96}%`, animationDuration: `${(season === 'summer' ? 7 : 9) + (i % 5) * 1.3}s`, animationDelay: `${-i * 1.1}s`, opacity: 0.55 + (i % 3) * 0.15, transform: `scale(${0.8 + (i % 3) * 0.2})` }} />)}
+    </div>
+  )
+}
+
 /** Photo with a same-size shimmer placeholder, so the layout never jumps when it arrives. */
 function Photo({ src, className, imgClassName, alt = '', priority }: { src?: string; className?: string; imgClassName?: string; alt?: string; priority?: boolean }) {
   const [loaded, setLoaded] = React.useState(false)
@@ -95,6 +110,8 @@ export default function J01() {
   const toggleFav = useApp((s) => s.toggleFavRecipe)
   const signedIn = useApp((s) => s.account.status === 'user')
   const reduceMotion = useApp((s) => s.settings.reduceMotion)
+  const themeSetting = useApp((s) => s.settings.seasonTheme)
+  const motifSeason = !themeSetting || themeSetting === 'auto' ? term.season : themeSetting
   const [limit, setLimit] = React.useState<'all' | '10' | '20' | '30'>('all')
   const [produce, setProduce] = React.useState<'veg' | 'fruit'>('veg')
   const [scrollY, setScrollY] = React.useState(0)
@@ -146,8 +163,9 @@ export default function J01() {
   return (
     <>
     <Page onScroll={(y) => { setScrollY(y); useApp.getState().setHeroScrolled(y > 300) }}>
-      {/* Hero — full-bleed photograph that dissolves into the page colour (no card, no rounded corners) */}
-      <section className="relative">
+      {/* Hero — full-bleed photograph that dissolves into the page colour (no card, no rounded corners).
+          The photo runs under the status bar; padding (not margin, which would collapse) clears it. */}
+      <section className="relative" style={{ paddingTop: 'calc(var(--safe-top) - 2px)' }}>
         <button onClick={() => push('R02', { id: HERO_ID })} aria-hidden tabIndex={-1} className="absolute inset-x-0 top-0 block h-[492px] w-full">
           {HERO_SRC ? <Photo src={HERO_SRC} priority className="h-full w-full" imgClassName="object-[58%_50%]" />
             : <Dish art={RECIPE[HERO_ID].art} bg="night" className="absolute inset-0" />}
@@ -155,14 +173,10 @@ export default function J01() {
         {/* Top scrim for the status bar and top bar; bottom fade starts at ~58% and ends exactly on the page colour */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/55 via-black/20 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[492px] bg-[linear-gradient(180deg,rgb(var(--c-bg)/0)_0%,rgb(var(--c-bg)/0)_55%,rgb(var(--c-bg)/.62)_64%,rgb(var(--c-bg)/.93)_74%,rgb(var(--c-bg))_86%)]" />
-        {!reduceMotion && (
-          <div className="snowfield pointer-events-none absolute inset-x-0 top-0 h-[300px]" aria-hidden>
-            {Array.from({ length: 14 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDuration: `${6 + (i % 5)}s`, animationDelay: `${-i * 0.7}s`, opacity: 0.3 + (i % 3) * 0.18, width: 2 + (i % 3), height: 2 + (i % 3) }} />)}
-          </div>
-        )}
+        {!reduceMotion && <SeasonMotif season={motifSeason} />}
 
         {/* Top bar — compact: mark, name, region, search, avatar on one centre line */}
-        <header className="relative flex h-11 items-center gap-1.5 px-gutter text-white" style={{ marginTop: 'calc(var(--safe-top) - 2px)' }}>
+        <header className="relative flex h-11 items-center gap-1.5 px-gutter text-white">
           <BrandLockup size={27} hideNameBelow="max-[340px]:hidden" />
           <button onClick={() => useApp.getState().openSheet({ name: 'j03', params: { from: 'J01' } })} aria-label={trf("当前地区 {0}，更换地区", tr(prefs.city))}
             className="press ml-1 flex h-11 min-w-0 items-center">

@@ -180,6 +180,22 @@ svg.lucide.icon-strong { stroke-width: 2; }
 /* Snow drift on the 小雪 hero */
 .snowfield span { position: absolute; top: -8px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.8); animation: snow linear infinite; }
 
+/* ---------- Seasonal hero motifs (one per season; off with reduce motion) ---------- */
+.motif span { position: absolute; top: -12px; pointer-events: none; will-change: transform; }
+/* spring: pale petals drifting and turning */
+.motif-spring span { width: 9px; height: 11px; border-radius: 70% 0 70% 0; background: rgba(255,226,232,.85); animation: petal linear infinite; }
+@keyframes petal { 0% { transform: translate(0,-10%) rotate(0deg); } 50% { transform: translate(24px,150px) rotate(160deg); } 100% { transform: translate(-6px,310px) rotate(340deg); opacity: 0; } }
+/* summer: warm light motes rising slowly, like heat over the table */
+.motif-summer span { top: auto; bottom: 40px; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,214,140,.9); box-shadow: 0 0 6px rgba(255,200,110,.8); animation: mote ease-in-out infinite; }
+@keyframes mote { 0% { transform: translate(0,0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translate(12px,-230px); opacity: 0; } }
+/* autumn: small amber leaves falling with a sway */
+.motif-autumn span { width: 11px; height: 11px; border-radius: 0 80% 0 80%; background: rgba(226,150,60,.85); animation: leaf linear infinite; }
+@keyframes leaf { 0% { transform: translate(0,-10%) rotate(-20deg); } 25% { transform: translate(18px,80px) rotate(40deg); } 50% { transform: translate(-10px,160px) rotate(-30deg); } 75% { transform: translate(14px,240px) rotate(50deg); } 100% { transform: translate(0,310px) rotate(0deg); opacity: 0; } }
+
+/* ---------- Steam rising off the sign-in photo ---------- */
+.steam span { position: absolute; bottom: 0; width: 90px; height: 120px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.55), rgba(255,255,255,0)); filter: blur(8px); animation: steam-rise ease-out infinite; opacity: 0; }
+@keyframes steam-rise { 0% { transform: translateY(20px) scale(.7); opacity: 0; } 25% { opacity: .55; } 100% { transform: translateY(-150px) scale(1.5); opacity: 0; } }
+
 /* Theme switches fade instead of snapping (skipped with reduce motion) */
 html.theme-fade, html.theme-fade * { transition: background-color .4s ease, border-color .4s ease, color .4s ease, fill .4s ease !important; }
 .app-backdrop { background: radial-gradient(ellipse at top, rgb(var(--c-night-3)) 0%, rgb(var(--c-night)) 55%, rgb(var(--c-deep)) 100%); }

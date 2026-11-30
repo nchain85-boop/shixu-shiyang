@@ -154,6 +154,7 @@ export function AuthGate() {
 
 function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean }) {
   const st = useApp.getState
+  const reduceMotion = useApp((s) => s.settings.reduceMotion)
   const known = useApp((s) => s.account.known)
   const [mode, setMode] = React.useState<Mode>('login')
   const [method, setMethod] = React.useState<Method>('phone')
@@ -240,6 +241,12 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
         {/* Brand photograph, dissolving into the page */}
         <div className="relative h-[384px]">
           {HERO && <img src={HERO} srcSet={`${HERO_2X} 780w, ${HERO} 1382w`} sizes="(max-width: 500px) 100vw, 390px" alt="" {...{ fetchpriority: "high" }} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" draggable={false} />}
+          {/* Soft steam rising from the pot (hidden with reduce motion) */}
+          {!reduceMotion && (
+            <div aria-hidden className="steam pointer-events-none absolute inset-x-0 top-[22%] h-[42%]">
+              {[[30, 0, 7], [46, 2.3, 8], [58, 4.6, 7.5], [40, 5.8, 9]].map(([x, d, t], i) => <span key={i} style={{ left: `${x}%`, animationDelay: `${d}s`, animationDuration: `${t}s` }} />)}
+            </div>
+          )}
           <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/45 to-transparent" />
           <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--c-bg)/0)_76%,rgb(var(--c-bg)/.75)_88%,rgb(var(--c-bg))_98%)]" />
           {dismissible && (
