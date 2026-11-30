@@ -22,7 +22,7 @@ export function ChartCard({ title, sub, children, foot, table, className, action
 }) {
   const [showTable, setShowTable] = React.useState(false)
   return (
-    <section className={cn('rounded-panel bg-card p-4 shadow-card', className)}>
+    <section className={cn('rounded-panel bg-card p-4', className)}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           {React.createElement(level === 2 ? 'h2' : 'h3', { className: 'text-headline font-bold leading-6 text-ink' }, title)}

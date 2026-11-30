@@ -318,4 +318,6 @@ Object.assign(EN, {
   '提前备好 {0} 样': 'Get {0} things ready', '本节气': 'This solar term', '距{0} · {1}': 'Until {0} · {1}', '还有 {0} 天 {1} 小时': '{0} days {1} hours to go',
   '邮箱登录': 'Sign in with email', 'WhatsApp 验证码登录': 'Sign in with a WhatsApp code',
   '国家或地区区号，当前 {0}': 'Country or region code, currently {0}',
+  '下厨日历': 'Cooking calendar', '{0} 天里下厨 {1} 次{2}': '{1} meals cooked in {0} days{2}', '，{0}最多': ', mostly {0}', '本周目标': 'This week’s goal',
+  '收起分析': 'Hide analysis', '查看全部分析（{0} 项）': 'See all analysis ({0})',
 })
