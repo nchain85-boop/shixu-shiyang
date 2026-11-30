@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { ConfirmDialog } from '@/components/ui/dialog'
-import { PHOTOS } from '@/data/photos'
+import { photoFor } from '@/data/photos'
 import { shrinkImage, savePhoto } from '@/lib/photos'
 import { appNow, ymd } from '@/lib/clock'
 
@@ -23,8 +23,8 @@ import { appNow, ymd } from '@/lib/clock'
  * Replace `sendCode`, `checkPassword` and `wechat` with real API calls when the backend exists.
  * --------------------------------------------------------------------------------------------- */
 
-// Same photograph and framing as the home hero (Huizhou layered hotpot), so sign-in leads straight into the same view.
-const HERO = PHOTOS['r:hui-yipinguo']?.url?.replace(/&w=\d+&h=\d+&fit=crop&crop=entropy/, '&w=1100')
+// Owner-supplied overhead shot of a shared table (bundled in public/photos), framed on the centre bowl.
+const HERO = photoFor('ui:login-hero')
 
 /** Country / region dialling codes with a local-number pattern (digits only, no trunk prefix). */
 export const DIAL_CODES: { code: string; zh: string; en: string; re: RegExp; ph: string }[] = [
@@ -236,10 +236,10 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
     <div role="dialog" aria-modal="true" aria-label={tr("登录或注册")} className="absolute inset-0 z-[65] animate-fade-up bg-bg">
       <div className="no-scrollbar h-full overflow-y-auto overscroll-contain pb-[calc(var(--safe-bottom)+16px)]">
         {/* Brand photograph, dissolving into the page */}
-        <div className="relative h-[330px]">
-          {HERO && <img src={HERO} alt="" className="absolute inset-0 h-full w-full object-cover object-[58%_50%]" draggable={false} />}
+        <div className="relative h-[430px]">
+          {HERO && <img src={HERO} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_50%]" draggable={false} />}
           <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/45 to-transparent" />
-          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--c-bg)/0)_45%,rgb(var(--c-bg)/.75)_72%,rgb(var(--c-bg))_96%)]" />
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--c-bg)/0)_62%,rgb(var(--c-bg)/.72)_80%,rgb(var(--c-bg))_95%)]" />
           {dismissible && (
             <button onClick={() => st().closeAuth()} aria-label={tr("关闭")} className="press absolute right-3 grid h-11 w-11 place-items-center" style={{ top: 'calc(var(--safe-top) - 4px)' }}>
               <span className="grid h-8 w-8 place-items-center rounded-full bg-black/30 text-white backdrop-blur-md"><X className="h-4 w-4" aria-hidden /></span>
