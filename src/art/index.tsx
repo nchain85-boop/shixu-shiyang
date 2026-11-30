@@ -28,6 +28,7 @@ export interface DishArt {
   liquid?: string          // soup / sauce colour
   accent?: string          // plate/bowl glaze accent
   photo?: string           // real photo; replaces the illustration when present
+  photoTall?: string       // optional portrait (4:5) photo for tall card slots, where a landscape shot would clip the plate
 }
 
 /* Item layouts inside the vessel (x, y, size) in a 160×120 scene, hero item first. */
@@ -45,14 +46,14 @@ const PILES: [number, number, number][][] = [
  * art, rim highlights and steam. Stands in for food photography (no photo hosting available).
  */
 export function Dish({
-  art, bg = 'none', className, steam = true, rounded,
-}: { art: DishArt; bg?: 'none' | 'night' | 'soft' | 'warm'; className?: string; steam?: boolean; rounded?: string }) {
+  art, bg = 'none', className, steam = true, rounded, tall,
+}: { art: DishArt; bg?: 'none' | 'night' | 'soft' | 'warm'; className?: string; steam?: boolean; rounded?: string; tall?: boolean }) {
   const uid = useId().replace(/:/g, '')
   const [failed, setFailed] = useState(false)
   if (art.photo && !failed) {
     return (
       <div className={cn('relative overflow-hidden bg-night-2', rounded, className)}>
-        <img src={art.photo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className="food-grade absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <img src={(tall && art.photoTall) || art.photo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className="food-grade absolute inset-0 h-full w-full object-cover" draggable={false} />
         {bg === 'night' && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night-deep/35 to-transparent" />}
       </div>
     )

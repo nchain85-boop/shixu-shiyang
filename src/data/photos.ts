@@ -11,6 +11,6 @@ export interface PhotoCredit { url?: string; file?: string; title: string; autho
 export const PHOTOS = { ...(manifest as Record<string, PhotoCredit>), ...(local as Record<string, PhotoCredit>) }
 const src = (p: PhotoCredit) => p.url ?? import.meta.env.BASE_URL + 'photos/' + p.file
 
-for (const r of RECIPES) { const p = PHOTOS['r:' + r.id]; if (p) r.art.photo = src(p) }
+for (const r of RECIPES) { const p = PHOTOS['r:' + r.id]; if (p) r.art.photo = src(p); const t = PHOTOS['rt:' + r.id]; if (t) r.art.photoTall = src(t) }
 for (const [id, i] of Object.entries(INGREDIENTS)) { const p = PHOTOS['i:' + id]; if (p) i.photo = src(p) }
 export const photoFor = (key: string) => (PHOTOS[key] ? src(PHOTOS[key]) : undefined)

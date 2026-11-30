@@ -307,7 +307,7 @@ export default function J01() {
             {seasonal.slice(0, 8).map((r) => (
               <button key={r.id} onClick={() => push('R02', { id: r.id })} className="press-card w-[156px] shrink-0 snap-start text-left" aria-label={trf("{0}，{1} 分钟", r.name, totalTime(r))}>
                 <span className="relative block h-[196px] overflow-hidden rounded-card bg-fill">
-                  <Photo src={r.art.photo} className="h-full w-full" />
+                  <Photo src={r.art.photoTall ?? r.art.photo} className="h-full w-full" />
                   {badges[r.id] && <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-micro font-semibold text-onlight">{badges[r.id].text}</span>}
                 </span>
                 <span className={cn('mt-2 block font-serif text-headline text-ink', isEn() ? 'line-clamp-2' : 'truncate')}>{r.name}</span>

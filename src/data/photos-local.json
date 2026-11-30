@@ -207,15 +207,13 @@
   "page": "https://unsplash.com/photos/cooked-food-on-white-ceramic-bowl-8qFMa9-ljD8"
  },
  "cut:daikon-chicken": {
-  "title": "Chicken and daikon soup (cut-out)",
-  "author": "Louis Hansel",
-  "authorUrl": "https://unsplash.com/@louishansel?utm_source=seasonal_table&utm_medium=referral",
-  "source": "Unsplash",
-  "page": "https://unsplash.com/photos/soup-with-sliced-lemon-in-white-ceramic-bowl-HzuMCJnT70g?utm_source=seasonal_table&utm_medium=referral",
-  "license": "Unsplash License",
-  "licenseUrl": "https://unsplash.com/license",
-  "id": "HzuMCJnT70g",
-  "file": "cutouts/daikon-chicken.png"
+  "file": "cutouts/daikon-chicken.png",
+  "title": "Daikon and chicken stew (cut-out)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  },
  "cut:set-meal": {
   "file": "cutouts/set-meal.png",
@@ -229,6 +227,24 @@
  "ui:login-hero": {
   "file": "login-hero.jpg",
   "title": "Lifting the lid on garlic prawns with glass noodles (sign-in page)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:daikon-chicken": {
+  "file": "dishes/daikon-chicken-45.jpg",
+  "title": "Daikon and chicken stew, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:daikon-chicken": {
+  "file": "dishes/daikon-chicken-tall.jpg",
+  "title": "Daikon and chicken stew, overhead (tall cards)",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
