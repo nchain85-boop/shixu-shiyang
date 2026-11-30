@@ -8,7 +8,7 @@ import { useApp } from '@/store/app'
 import { useNowTerm } from '@/lib/term'
 import { RECIPES, RECIPE, CUISINES, totalTime, DIFF } from '@/data/recipes'
 import { SET_MEAL, NEW_IN, TODAY_PICK_ORDER, mealFacts, cutout, type MealFacts } from '@/data/meal-info'
-import { BrandTile, Avatar } from '@/components/brand'
+import { BrandMark, Avatar } from '@/components/brand'
 import { PHOTOS } from '@/data/photos'
 import { INGREDIENTS } from '@/data/ingredients'
 import { LOCAL_DATA, STORY, DEMO_NOW } from '@/data/misc'
@@ -158,7 +158,7 @@ export default function J01() {
 
         {/* Top bar — compact: mark, name, region, search, avatar on one centre line */}
         <header className="relative flex h-11 items-center gap-1.5 px-gutter text-white" style={{ marginTop: 'calc(var(--safe-top) - 2px)' }}>
-          <BrandTile size={29} />
+          <BrandMark size={27} className="shrink-0 drop-shadow-[0_1px_4px_rgba(0,0,0,.35)]" />
           <span className={cn('whitespace-nowrap font-display font-bold tracking-tight [text-shadow:0_1px_6px_rgba(0,0,0,.35)]', isEn() ? 'text-[14px] max-[400px]:hidden' : 'text-[16px] max-[340px]:hidden')}>{tr("时序食养")}</span>
           <button onClick={() => useApp.getState().openSheet({ name: 'j03', params: { from: 'J01' } })} aria-label={trf("当前地区 {0}，更换地区", tr(prefs.city))}
             className="press ml-1 flex h-11 min-w-0 items-center">

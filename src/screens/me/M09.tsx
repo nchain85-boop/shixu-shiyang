@@ -65,7 +65,7 @@ export default function M09({ view: v0 }: { view?: 'all' | 'shared' }) {
     <Page>
       <NavBar title={tr("餐食记录与分享")} />
       <div className="flex flex-col items-center px-gutter pt-10 text-center">
-        <span className="grid h-20 w-20 place-items-center rounded-full bg-sun text-night"><BrandMark size={46} /></span>
+        <span className="grid h-20 w-20 place-items-center rounded-full bg-[#FFF7E3]"><BrandMark size={40} /></span>
         <h2 className="mt-5 text-title-2 text-ink">{tr("登录后查看你的餐食记录")}</h2>
         <p className="mt-1.5 max-w-[300px] text-callout text-ink-2">{tr("记录每一顿节气饭的照片和心得，选择私密保存或分享出去。")}</p>
         <Button className="mt-6" onClick={() => useApp.getState().openAuth(tr("查看和保存餐食记录"))}>{tr("登录 / 注册")}</Button>
@@ -107,7 +107,7 @@ export default function M09({ view: v0 }: { view?: 'all' | 'shared' }) {
         </ul>
       ) : (
         <div className="flex flex-col items-center px-gutter pt-12 text-center">
-          <span className="grid h-20 w-20 place-items-center rounded-full bg-[rgb(var(--c-soft))] text-primary-700"><BrandMark size={44} /></span>
+          <span className="grid h-20 w-20 place-items-center rounded-full bg-[#FFF7E3]"><BrandMark size={40} /></span>
           <h2 className="mt-5 text-title-3 text-ink">{filtered ? tr("没有符合条件的记录") : view === 'shared' ? tr("还没有发布过分享") : tr("还没有餐食记录")}</h2>
           <p className="mt-1.5 max-w-[290px] text-callout text-ink-2">{filtered ? tr("换个日期、节气或类型试试。") : view === 'shared' ? tr("打开一条记录，点「分享」即可发布。") : tr("跟着节气做一道菜，完成后保存，第一条记录就会出现在这里。")}</p>
           {filtered

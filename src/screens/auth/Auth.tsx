@@ -3,7 +3,7 @@ import { X, ChevronDown, Camera, Eye, EyeOff, Check, Info } from 'lucide-react'
 import { tr, trf, isEn } from '@/lib/i18n'
 import { cn, uid } from '@/lib/utils'
 import { useApp, type User, type AuthMethod } from '@/store/app'
-import { BrandTile } from '@/components/brand'
+import { BrandMark } from '@/components/brand'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
@@ -245,7 +245,7 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
             </button>
           )}
           <div className="absolute inset-x-0 bottom-0 px-gutter">
-            <BrandTile size={52} className="shadow-[0_8px_24px_rgba(233,168,0,.35)]" />
+            <BrandMark size={58} simple={false} />
             <p className="mt-3 font-display text-[28px] font-black leading-9 tracking-tight text-ink">{tr("时序食养")}</p>
             <p className="text-callout text-ink-2">{tr("顺时而食，好好生活。")}</p>
           </div>
@@ -365,7 +365,7 @@ function ProfileStep() {
   }
   return (
     <div role="dialog" aria-modal="true" aria-label={tr("完善资料")} className="absolute inset-0 z-[65] animate-fade-up overflow-y-auto bg-bg px-gutter" style={{ paddingTop: 'calc(var(--safe-top) + 24px)' }}>
-      <BrandTile size={40} />
+      <BrandMark size={44} />
       <h1 className="mt-4 text-title-1 text-ink">{tr("完善资料")}</h1>
       <p className="mt-1 text-callout text-ink-2">{tr("头像和昵称会显示在「我的」和你发布的分享上。")}</p>
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) shrinkImage(f, 480).then(setPhoto).catch(() => setErr(tr("这张照片无法读取，换一张试试"))) }} />
