@@ -181,12 +181,12 @@
  },
  "cut:bokchoy-shiitake": {
   "file": "cutouts/bokchoy-shiitake.png",
-  "title": "Stir-fried greens (cut-out)",
-  "author": "You Le",
-  "source": "Unsplash",
-  "license": "Unsplash License",
-  "licenseUrl": "https://unsplash.com/license",
-  "page": "https://unsplash.com/photos/a-plate-of-cooked-green-chinese-broccoli-7mlApdLeHF0"
+  "title": "Bok choy with shiitake (cut-out)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  },
  "cut:yam-date-congee": {
   "file": "cutouts/yam-date-congee.png",
@@ -199,12 +199,12 @@
  },
  "cut:bamboo-chicken": {
   "file": "cutouts/bamboo-chicken.png",
-  "title": "Diced chicken (cut-out)",
-  "author": "Karolina Kołodziejczak",
-  "source": "Unsplash",
-  "license": "Unsplash License",
-  "licenseUrl": "https://unsplash.com/license",
-  "page": "https://unsplash.com/photos/cooked-food-on-white-ceramic-bowl-8qFMa9-ljD8"
+  "title": "Winter bamboo shoots with diced chicken (cut-out)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  },
  "cut:daikon-chicken": {
   "file": "cutouts/daikon-chicken.png",
@@ -245,6 +245,42 @@
  "rt:daikon-chicken": {
   "file": "dishes/daikon-chicken-tall.jpg",
   "title": "Daikon and chicken stew, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:bamboo-chicken": {
+  "file": "dishes/bamboo-chicken-45.jpg",
+  "title": "Winter bamboo shoots with diced chicken, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:bamboo-chicken": {
+  "file": "dishes/bamboo-chicken-tall.jpg",
+  "title": "Winter bamboo shoots with diced chicken, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:bokchoy-shiitake": {
+  "file": "dishes/bokchoy-shiitake-45.jpg",
+  "title": "Bok choy with shiitake, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:bokchoy-shiitake": {
+  "file": "dishes/bokchoy-shiitake-tall.jpg",
+  "title": "Bok choy with shiitake, overhead (tall cards)",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
