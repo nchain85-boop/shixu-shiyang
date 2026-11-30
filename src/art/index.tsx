@@ -52,7 +52,7 @@ export function Dish({
   if (art.photo && !failed) {
     return (
       <div className={cn('relative overflow-hidden bg-night-2', rounded, className)}>
-        <img src={art.photo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <img src={art.photo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className="food-grade absolute inset-0 h-full w-full object-cover" draggable={false} />
         {bg === 'night' && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night-deep/35 to-transparent" />}
       </div>
     )
@@ -177,7 +177,7 @@ export function IngImg({ ing, size, className, fill, decorative }: { ing: { art:
   const [failed, setFailed] = useState(false)
   if (ing.photo && !failed) {
     return <img src={ing.photo} alt={decorative ? '' : ing.name} loading="lazy" decoding="async" onError={() => setFailed(true)} draggable={false}
-      className={cn('select-none object-cover', fill ? 'absolute inset-0 h-full w-full' : 'rounded-[10px]', className)} style={fill ? undefined : { width: size, height: size }} />
+      className={cn('food-grade select-none object-cover', fill ? 'absolute inset-0 h-full w-full' : 'rounded-[10px]', className)} style={fill ? undefined : { width: size, height: size }} />
   }
   return <Art name={ing.art} size={size} alt={decorative ? '' : ing.name} className={className} />
 }

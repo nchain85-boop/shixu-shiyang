@@ -89,6 +89,11 @@ button { -webkit-user-select: none; user-select: none; }
 svg.lucide { stroke-width: 1.75; }
 svg.lucide.icon-strong { stroke-width: 2; }
 
+/* ---------- Food photo grade (stopgap until a single photo shoot) ----------
+   A light, shared grade pulls photos from different sources toward one warm, slightly muted look:
+   a touch less saturation, a little warmth, slightly lifted contrast. Applied to dish and ingredient photos only. */
+.food-grade { filter: saturate(.92) sepia(.07) contrast(1.04) brightness(1.01); }
+
 /* ---------- Image placeholders: same box as the image, so nothing jumps when it loads ---------- */
 .img-skel { background: linear-gradient(100deg, rgb(var(--c-fill)) 30%, rgb(var(--c-line)) 50%, rgb(var(--c-fill)) 70%); background-size: 300% 100%; animation: skel 1.4s ease-in-out infinite; }
 @keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }

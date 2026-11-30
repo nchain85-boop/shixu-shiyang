@@ -58,7 +58,7 @@ function Photo({ src, className, imgClassName, alt = '', priority }: { src?: str
   const [loaded, setLoaded] = React.useState(false)
   return (
     <span className={cn('block overflow-hidden', !loaded && 'img-skel', className)}>
-      {src && <img src={src} alt={alt} decoding="async" draggable={false} {...(priority ? { fetchpriority: 'high' } : { loading: 'lazy' as const })} onLoad={() => setLoaded(true)} data-loaded={loaded || undefined} className={cn('fade-img h-full w-full object-cover', imgClassName)} />}
+      {src && <img src={src} alt={alt} decoding="async" draggable={false} {...(priority ? { fetchpriority: 'high' } : { loading: 'lazy' as const })} onLoad={() => setLoaded(true)} data-loaded={loaded || undefined} className={cn('fade-img food-grade h-full w-full object-cover', imgClassName)} />}
     </span>
   )
 }
