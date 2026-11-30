@@ -245,9 +245,12 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
               <span className="grid h-8 w-8 place-items-center rounded-full bg-black/30 text-white backdrop-blur-md"><X className="h-4 w-4" aria-hidden /></span>
             </button>
           )}
+          {/* Same lockup, size and position as the home top bar */}
+          <div className="absolute inset-x-0 flex h-11 items-center px-gutter" style={{ top: 'calc(var(--safe-top) - 2px)' }}>
+            <BrandLockup size={27} hideNameBelow="max-[340px]:hidden" />
+          </div>
           <div className="absolute inset-x-0 bottom-0 px-gutter">
-            <BrandLockup size={48} tone="dark" />
-            <p className="mt-2 text-callout text-ink-2">{tr("顺时而食，好好生活。")}</p>
+            <p className="text-callout text-ink-2">{tr("顺时而食，好好生活。")}</p>
           </div>
         </div>
 
