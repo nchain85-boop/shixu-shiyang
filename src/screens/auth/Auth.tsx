@@ -25,6 +25,8 @@ import { appNow, ymd } from '@/lib/clock'
 
 // Owner-supplied: a hand lifting the lid off a clay pot of garlic prawns. Pre-cropped to lid + pot (public/photos).
 const HERO = photoFor('ui:login-hero')
+/** 780px copy for 2× screens; the full 1382px file is picked by 3× screens. */
+const HERO_2X = import.meta.env.BASE_URL + 'photos/login-hero-780.jpg'
 
 /** Country / region dialling codes with a local-number pattern (digits only, no trunk prefix). */
 export const DIAL_CODES: { code: string; zh: string; en: string; re: RegExp; ph: string }[] = [
@@ -237,7 +239,7 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
       <div className="no-scrollbar h-full overflow-y-auto overscroll-contain pb-[calc(var(--safe-bottom)+16px)]">
         {/* Brand photograph, dissolving into the page */}
         <div className="relative h-[440px]">
-          {HERO && <img src={HERO} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_50%]" draggable={false} />}
+          {HERO && <img src={HERO} srcSet={`${HERO_2X} 780w, ${HERO} 1382w`} sizes="(max-width: 500px) 100vw, 390px" alt="" {...{ fetchpriority: "high" }} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_50%]" draggable={false} />}
           <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/45 to-transparent" />
           <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--c-bg)/0)_76%,rgb(var(--c-bg)/.75)_88%,rgb(var(--c-bg))_98%)]" />
           {dismissible && (
