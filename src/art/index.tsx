@@ -1,3 +1,4 @@
+import { Illo, ILLO_FOR } from './illo'
 import { useId, useState } from 'react'
 import { CUSTOM } from './custom'
 import { cn } from '@/lib/utils'
@@ -15,6 +16,8 @@ export function artUrl(key: string): string {
 }
 
 export function Art({ name, size = 28, className, alt = '' }: { name: string; size?: number; className?: string; alt?: string }) {
+  // Decorative emoji art (empty states, success, prompts) is drawn as brand illustrations instead
+  if (ILLO_FOR[name]) return <Illo name={ILLO_FOR[name]} size={size} className={className} alt={alt} />
   return <img src={artUrl(name)} width={size} height={size} alt={alt} draggable={false} className={cn('select-none', className)} style={{ width: size, height: size }} />
 }
 
