@@ -190,12 +190,12 @@
  },
  "cut:yam-date-congee": {
   "file": "cutouts/yam-date-congee.png",
-  "title": "Congee (cut-out)",
-  "author": "Charles Chen",
-  "source": "Unsplash",
-  "license": "Unsplash License",
-  "licenseUrl": "https://unsplash.com/license",
-  "page": "https://unsplash.com/photos/white-round-plastic-container-on-brown-textile-GKVtl_Q7ZmA"
+  "title": "Yam and red-date congee (cut-out)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  },
  "cut:bamboo-chicken": {
   "file": "cutouts/bamboo-chicken.png",
@@ -281,6 +281,24 @@
  "rt:bokchoy-shiitake": {
   "file": "dishes/bokchoy-shiitake-tall.jpg",
   "title": "Bok choy with shiitake, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:yam-date-congee": {
+  "file": "dishes/yam-date-congee-45.jpg",
+  "title": "Yam and red-date congee, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:yam-date-congee": {
+  "file": "dishes/yam-date-congee-tall.jpg",
+  "title": "Yam and red-date congee, overhead (tall cards)",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
