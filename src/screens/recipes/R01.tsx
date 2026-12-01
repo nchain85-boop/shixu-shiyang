@@ -131,7 +131,7 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
             <div className="mt-3 divide-y divide-line rounded-card bg-card px-3 shadow-card">
               {list.map((r) => {
                 const rec = records.find((x) => x.recipeId === r.id)
-                return <RecipeRow key={r.id} id={r.id} highlight={rec ? <span className="font-bold text-primary">{trf("做过 · {0} 月 {1} 日 · 再做一次", +rec.date.slice(5, 7), +rec.date.slice(8))}</span> : r.reason ? <span className="font-bold text-ok">{r.reason}</span> : <span className="text-ink-3">{CUISINE_LABEL[r.cuisine]} · {CAT_LABEL[r.cat]} · ★ {r.rating}</span>} />
+                return <RecipeRow key={r.id} id={r.id} highlight={rec ? <span className="font-bold text-primary">{trf("做过 · {0} 月 {1} 日 · 再做一次", +rec.date.slice(5, 7), +rec.date.slice(8))}</span> : r.reason ? <span className="font-bold text-ok">{r.reason}</span> : <span className="text-ink-3">{CUISINE_LABEL[r.cuisine]} · {CAT_LABEL[r.cat]}</span>} />
               })}
             </div>
           ) : (
