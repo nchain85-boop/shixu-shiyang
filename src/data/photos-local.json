@@ -718,5 +718,59 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:jiuniang-ball": {
+  "file": "dishes/jiuniang-ball-45.jpg",
+  "title": "Fermented rice wine with glutinous balls, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:jiuniang-ball": {
+  "file": "dishes/jiuniang-ball-tall.jpg",
+  "title": "Fermented rice wine with glutinous balls, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:huimian": {
+  "file": "dishes/huimian-45.jpg",
+  "title": "Lamb and wide noodle soup, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:huimian": {
+  "file": "dishes/huimian-tall.jpg",
+  "title": "Lamb and wide noodle soup, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:claypot-rice": {
+  "file": "dishes/claypot-rice-45.jpg",
+  "title": "Claypot rice with cured meats, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:claypot-rice": {
+  "file": "dishes/claypot-rice-tall.jpg",
+  "title": "Claypot rice with cured meats, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
