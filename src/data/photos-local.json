@@ -502,5 +502,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:rock-sugar-pear": {
+  "file": "dishes/rock-sugar-pear-45.jpg",
+  "title": "Pear simmered with rock sugar, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:rock-sugar-pear": {
+  "file": "dishes/rock-sugar-pear-tall.jpg",
+  "title": "Pear simmered with rock sugar, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:tomato-egg": {
+  "file": "dishes/tomato-egg-45.jpg",
+  "title": "Tomato and egg stir-fry, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:tomato-egg": {
+  "file": "dishes/tomato-egg-tall.jpg",
+  "title": "Tomato and egg stir-fry, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:pianerchuan": {
+  "file": "dishes/pianerchuan-45.jpg",
+  "title": "Pianerchuan noodles, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:pianerchuan": {
+  "file": "dishes/pianerchuan-tall.jpg",
+  "title": "Pianerchuan noodles, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:pickled-bamboo": {
+  "file": "dishes/pickled-bamboo-45.jpg",
+  "title": "Snow vegetable with winter bamboo, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:pickled-bamboo": {
+  "file": "dishes/pickled-bamboo-tall.jpg",
+  "title": "Snow vegetable with winter bamboo, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
