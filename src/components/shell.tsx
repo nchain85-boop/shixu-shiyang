@@ -112,8 +112,10 @@ export function SectionHeader({ title, action, onAction, sub, className, id }: {
 }
 
 /* ---------- Atoms ---------- */
-export function FavButton({ on, onToggle, className, size = 'md', label }: { on: boolean; onToggle: () => void; className?: string; size?: 'sm' | 'md'; label?: string }) {
+export function FavButton({ on, onToggle, className, size = 'md', label, glass }: { on: boolean; onToggle: () => void; className?: string; size?: 'sm' | 'md'; label?: string; glass?: boolean }) {
   const [pop, setPop] = React.useState(0)
+  const { scrolled } = React.useContext(PageCtx)
+  const chip = glass ? (scrolled ? 'h-10 w-10 bg-card shadow-card' : 'glass-chip h-10 w-10') : cn('bg-card/90 shadow-[0_2px_8px_rgb(var(--c-shadow)/.12)]', size === 'sm' ? 'h-8 w-8' : 'h-9 w-9')
   return (
     <button
       aria-label={on ? trf("取消收藏{0}", label ?? '') : trf("收藏{0}", label ?? '')}
@@ -121,8 +123,8 @@ export function FavButton({ on, onToggle, className, size = 'md', label }: { on:
       onClick={(e) => { e.stopPropagation(); setPop((x) => x + 1); onToggle() }}
       className={cn('press grid h-11 w-11 shrink-0 place-items-center rounded-full', className)}
     >
-      <span key={pop} className={cn('grid place-items-center rounded-full bg-card/90 shadow-[0_2px_8px_rgb(var(--c-shadow)/.12)]', size === 'sm' ? 'h-8 w-8' : 'h-9 w-9', pop && 'animate-pop')}>
-        <Heart className={cn(size === 'sm' ? 'h-4 w-4' : 'h-[18px] w-[18px]', on ? 'fill-bad text-bad' : 'text-ink-3')} strokeWidth={2.4} />
+      <span key={pop} className={cn('grid place-items-center rounded-full', chip, pop && 'animate-pop')}>
+        <Heart className={cn(size === 'sm' ? 'h-4 w-4' : 'h-[18px] w-[18px]', on ? 'fill-bad text-bad' : glass ? 'text-ink' : 'text-ink-3')} strokeWidth={2.4} />
       </span>
     </button>
   )

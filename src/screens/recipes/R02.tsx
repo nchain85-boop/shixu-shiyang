@@ -1,7 +1,7 @@
 import { tr, trf, unitLabel, joinT } from '@/lib/i18n'
 import * as React from 'react'
-import { AlertTriangle, Info, ChevronRight, Clock, Flame, Wallet, Star, Play, ShoppingBasket, ClipboardCheck, ArrowRightLeft, Lightbulb } from 'lucide-react'
-import { Page, NavBar, FavButton, Stepper, RecipeCard, SectionHeader } from '@/components/shell'
+import { AlertTriangle, Info, ChevronRight, Clock, Flame, Wallet, Star, Play, ShoppingBasket, ClipboardCheck, ArrowRightLeft, Lightbulb, Share2 } from 'lucide-react'
+import { Page, NavBar, FavButton, GlassIconButton, Stepper, RecipeCard, SectionHeader } from '@/components/shell'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
@@ -63,6 +63,14 @@ export default function R02({ id }: { id: string }) {
     )
   }
 
+  // The hero sits under a light status bar; hand the previous screen's status state back when leaving.
+  React.useEffect(() => { const st = useApp.getState(); const prev = st.heroScrolled; st.setHeroScrolled(false); return () => useApp.getState().setHeroScrolled(prev) }, [])
+  const share = () => {
+    const text = trf("{0} · 时序食养", r.name)
+    if (navigator.share) navigator.share({ title: r.name, text }).catch(() => {})
+    else navigator.clipboard?.writeText(text).then(() => useApp.getState().showToast({ msg: tr("已复制菜名，可粘贴分享") }), () => {})
+  }
+
   const footer = session
     ? <Button className="w-full" onClick={() => push('R05', { sessionId: session.id })}><Play className="h-4 w-4 fill-white" />{trf("继续跟做 · 第 {0}/{1} 步", session.step + 1, r.steps.length)}</Button>
     : missing.length
@@ -71,14 +79,17 @@ export default function R02({ id }: { id: string }) {
       : <Button className="w-full" onClick={() => push('R03', { id, serves })}><Play className="h-4 w-4 fill-white" />{tr("开始跟做")}</Button>
 
   return (
-    <Page tabBar={false} bottom={<div className="glass rounded-[30px] p-1.5">{footer}</div>}>
-      <NavBar title={r.name} subtitle={trf("{0} 分钟 · {1} 人", totalTime(r), serves)} right={<FavButton on={fav} label={r.name} onToggle={() => toggleFav(id)} />} />
-      <div className="px-gutter">
-        <div className="relative overflow-hidden rounded-panel shadow-float">
-          <Dish art={r.art} bg="night" className="h-[264px] w-full" />
-          <div className="absolute left-3 top-3 flex gap-1.5"><Badge variant="sun">{CUISINE_LABEL[r.cuisine]}</Badge><Badge variant="glass">{CAT_LABEL[r.cat]}</Badge></div>
-        </div>
-        <h1 className="mt-4 font-serif text-[26px] font-bold leading-9 text-ink">{r.name}</h1>
+    <Page tabBar={false} bottom={<div className="glass rounded-[30px] p-1.5">{footer}</div>} onScroll={(y) => useApp.getState().setHeroScrolled(y > 250)}>
+      <NavBar overlay title={r.name} subtitle={trf("{0} 分钟 · {1} 人", totalTime(r), serves)}
+        right={<><GlassIconButton label={trf("分享{0}", r.name)} onClick={share}><Share2 className="h-[18px] w-[18px] text-ink" strokeWidth={2.4} /></GlassIconButton><FavButton glass on={fav} label={r.name} onToggle={() => toggleFav(id)} /></>} />
+      {/* full-bleed hero: runs under the status bar and the floating nav buttons */}
+      <div className="relative -mt-[calc(var(--safe-top)+52px)]">
+        <Dish art={r.art} bg="night" steam={false} className="h-[calc(var(--safe-top)+300px)] w-full" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
+        <div className="absolute bottom-10 left-gutter flex gap-1.5"><Badge variant="sun">{CUISINE_LABEL[r.cuisine]}</Badge><Badge variant="glass">{CAT_LABEL[r.cat]}</Badge></div>
+      </div>
+      <div className="relative -mt-6 rounded-t-[28px] bg-bg px-gutter pt-1">
+        <h1 className="pt-4 font-serif text-[26px] font-bold leading-9 text-ink">{r.name}</h1>
         <p className="mt-1 text-subhead text-ink-2">{r.desc}</p>
         <div className="mt-3 grid grid-cols-4 gap-2">
           {[[Clock, `${r.prep}+${r.cook}`, tr('准备+烹饪 分')], [Flame, DIFF[r.diff], tr('难度')], [Wallet, yuan(Math.round(budget)), tr('食材预算')], [Art, tr(r.tools[0]), tr('厨具')]].map(([I, v, l], k) => (

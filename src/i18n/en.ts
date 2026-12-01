@@ -322,4 +322,5 @@ Object.assign(EN, {
   '收起分析': 'Hide analysis', '查看全部分析（{0} 项）': 'See all analysis ({0})',
   '外观': 'Appearance', '跟随系统': 'System', '浅色': 'Light', '深色': 'Dark', '深色模式下，每个季节保留自己的色调': 'In dark mode each season keeps its own tint',
   '自动：随当前节气的季节变化 · 春绿、夏红、秋橙、冬蓝（用于标签和点缀）': 'Auto: follows the current season · spring green, summer red, autumn orange, winter blue (used for tags and accents)',
+  '分享{0}': 'Share {0}', '{0} · 时序食养': '{0} · Seasonal Table', '已复制菜名，可粘贴分享': 'Dish name copied, paste it to share',
 })
