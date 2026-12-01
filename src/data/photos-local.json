@@ -646,5 +646,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:egg-custard": {
+  "file": "dishes/egg-custard-45.jpg",
+  "title": "Steamed egg custard, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:egg-custard": {
+  "file": "dishes/egg-custard-tall.jpg",
+  "title": "Steamed egg custard, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:basi-digua": {
+  "file": "dishes/basi-digua-45.jpg",
+  "title": "Candied sweet potato, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:basi-digua": {
+  "file": "dishes/basi-digua-tall.jpg",
+  "title": "Candied sweet potato, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:longjing-shrimp": {
+  "file": "dishes/longjing-shrimp-45.jpg",
+  "title": "Longjing tea shrimp, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:longjing-shrimp": {
+  "file": "dishes/longjing-shrimp-tall.jpg",
+  "title": "Longjing tea shrimp, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:oat-milk-bowl": {
+  "file": "dishes/oat-milk-bowl-45.jpg",
+  "title": "Oat and milk bowl, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:oat-milk-bowl": {
+  "file": "dishes/oat-milk-bowl-tall.jpg",
+  "title": "Oat and milk bowl, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
