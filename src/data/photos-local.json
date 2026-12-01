@@ -574,5 +574,32 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:steamed-bass": {
+  "file": "dishes/steamed-bass-45.jpg",
+  "title": "Steamed sea bass, overhead",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:kungpao": {
+  "file": "dishes/kungpao-45.jpg",
+  "title": "Kung pao chicken, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:kungpao": {
+  "file": "dishes/kungpao-tall.jpg",
+  "title": "Kung pao chicken, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
