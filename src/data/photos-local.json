@@ -376,5 +376,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:shiitake-chicken": {
+  "file": "dishes/shiitake-chicken-45.jpg",
+  "title": "Braised chicken with shiitake, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:shiitake-chicken": {
+  "file": "dishes/shiitake-chicken-tall.jpg",
+  "title": "Braised chicken with shiitake, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:napa-tofu-soup": {
+  "file": "dishes/napa-tofu-soup-45.jpg",
+  "title": "Napa cabbage and tofu soup, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:napa-tofu-soup": {
+  "file": "dishes/napa-tofu-soup-tall.jpg",
+  "title": "Napa cabbage and tofu soup, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:mushroom-cream": {
+  "file": "dishes/mushroom-cream-45.jpg",
+  "title": "Cream of mushroom soup, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:mushroom-cream": {
+  "file": "dishes/mushroom-cream-tall.jpg",
+  "title": "Cream of mushroom soup, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:hulatang": {
+  "file": "dishes/hulatang-45.jpg",
+  "title": "Hulatang (peppery soup), 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:hulatang": {
+  "file": "dishes/hulatang-tall.jpg",
+  "title": "Hulatang (peppery soup), overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
