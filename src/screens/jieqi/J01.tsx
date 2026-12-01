@@ -26,7 +26,8 @@ const SHORTCUTS = [
 
 /** Hero: the season's showcase dish, shown as a full-bleed photograph that fades into the page. */
 const HERO_ID = 'hui-yipinguo'
-const HERO_SRC = PHOTOS['r:' + HERO_ID]?.url?.replace(/&w=\d+&h=\d+&fit=crop&crop=entropy/, '&w=1100')
+// Owner photo (bundled, full 2400px so 3x screens stay sharp)
+const HERO_SRC = import.meta.env.BASE_URL + 'photos/dishes/hui-yipinguo-hero.jpg'
 const STORY_SRC = PHOTOS['r:shiitake-chicken']?.url?.replace(/&w=\d+&h=\d+/, '&w=700&h=392')
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -167,7 +168,7 @@ export default function J01() {
           The photo runs under the status bar; padding (not margin, which would collapse) clears it. */}
       <section className="relative" style={{ paddingTop: 'calc(var(--safe-top) - 2px)' }}>
         <button onClick={() => push('R02', { id: HERO_ID })} aria-hidden tabIndex={-1} className="absolute inset-x-0 top-0 block h-[492px] w-full">
-          {HERO_SRC ? <Photo src={HERO_SRC} priority className="h-full w-full" imgClassName="object-[58%_50%]" />
+          {HERO_SRC ? <Photo src={HERO_SRC} priority className="h-full w-full" imgClassName="object-[50%_50%]" />
             : <Dish art={RECIPE[HERO_ID].art} bg="night" className="absolute inset-0" />}
         </button>
         {/* Top scrim for the status bar and top bar; bottom fade starts at ~58% and ends exactly on the page colour */}

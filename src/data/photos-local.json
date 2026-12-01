@@ -448,5 +448,59 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:dongpo": {
+  "file": "dishes/dongpo-45.jpg",
+  "title": "Dongpo pork, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:dongpo": {
+  "file": "dishes/dongpo-tall.jpg",
+  "title": "Dongpo pork, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:mapo": {
+  "file": "dishes/mapo-45.jpg",
+  "title": "Mapo tofu, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:mapo": {
+  "file": "dishes/mapo-tall.jpg",
+  "title": "Mapo tofu, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:hui-yipinguo": {
+  "file": "dishes/hui-yipinguo-45.jpg",
+  "title": "Huizhou layered hotpot, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:hui-yipinguo": {
+  "file": "dishes/hui-yipinguo-tall.jpg",
+  "title": "Huizhou layered hotpot, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
