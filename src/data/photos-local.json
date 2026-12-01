@@ -772,5 +772,59 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:steamed-yam-pumpkin": {
+  "file": "dishes/steamed-yam-pumpkin-45.jpg",
+  "title": "Steamed yam and pumpkin, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:steamed-yam-pumpkin": {
+  "file": "dishes/steamed-yam-pumpkin-tall.jpg",
+  "title": "Steamed yam and pumpkin, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:sixi-meatball": {
+  "file": "dishes/sixi-meatball-45.jpg",
+  "title": "Four-joy braised meatballs, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:sixi-meatball": {
+  "file": "dishes/sixi-meatball-tall.jpg",
+  "title": "Four-joy braised meatballs, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:ham-rice": {
+  "file": "dishes/ham-rice-45.jpg",
+  "title": "Rice with salt pork and greens, overhead in pot",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:ham-rice": {
+  "file": "dishes/ham-rice-tall.jpg",
+  "title": "Rice with salt pork and greens, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
