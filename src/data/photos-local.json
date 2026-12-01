@@ -304,5 +304,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:winter-melon-soup": {
+  "file": "dishes/winter-melon-soup-45.jpg",
+  "title": "Winter melon soup, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:winter-melon-soup": {
+  "file": "dishes/winter-melon-soup-tall.jpg",
+  "title": "Winter melon soup, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:lotus-rib-soup": {
+  "file": "dishes/lotus-rib-soup-45.jpg",
+  "title": "Lotus root and rib soup, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:lotus-rib-soup": {
+  "file": "dishes/lotus-rib-soup-tall.jpg",
+  "title": "Lotus root and rib soup, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:yanduxian": {
+  "file": "dishes/yanduxian-45.jpg",
+  "title": "Yanduxian (pork and bamboo soup), 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:yanduxian": {
+  "file": "dishes/yanduxian-tall.jpg",
+  "title": "Yanduxian (pork and bamboo soup), overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:tomato-tofu-soup": {
+  "file": "dishes/tomato-tofu-soup-45.jpg",
+  "title": "Tomato and tofu soup, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:tomato-tofu-soup": {
+  "file": "dishes/tomato-tofu-soup-tall.jpg",
+  "title": "Tomato and tofu soup, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
