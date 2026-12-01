@@ -577,7 +577,7 @@
  },
  "r:steamed-bass": {
   "file": "dishes/steamed-bass-45.jpg",
-  "title": "Steamed sea bass, overhead",
+  "title": "Steamed sea bass, 45°",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -596,6 +596,51 @@
  "rt:kungpao": {
   "file": "dishes/kungpao-tall.jpg",
   "title": "Kung pao chicken, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:steamed-bass": {
+  "file": "dishes/steamed-bass-tall.jpg",
+  "title": "Steamed sea bass, 45° crop (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:egg-greens-noodle": {
+  "file": "dishes/egg-greens-noodle-45.jpg",
+  "title": "Egg and greens noodle soup, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:egg-greens-noodle": {
+  "file": "dishes/egg-greens-noodle-tall.jpg",
+  "title": "Egg and greens noodle soup, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:millet-pumpkin": {
+  "file": "dishes/millet-pumpkin-45.jpg",
+  "title": "Pumpkin and millet congee, overhead",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:millet-pumpkin": {
+  "file": "dishes/millet-pumpkin-tall.jpg",
+  "title": "Pumpkin and millet congee, overhead (tall cards)",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
