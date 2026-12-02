@@ -17,18 +17,18 @@ export const DATA_STATUS = { time: 'recipe', serves: 'recipe', cost: 'estimate',
 
 /** Transparent, background-removed dish images (same square canvas, same subject size). */
 export const CUTOUTS: Record<string, string> = {
-  'daikon-chicken': 'photos/cutouts/daikon-chicken.png',
-  'bokchoy-shiitake': 'photos/cutouts/bokchoy-shiitake.png',
-  'yam-date-congee': 'photos/cutouts/yam-date-congee.png',
-  'bamboo-chicken': 'photos/cutouts/bamboo-chicken.png',
+  'shiitake-chicken': 'photos/cutouts/shiitake-chicken.png',
+  'oyster-lettuce': 'photos/cutouts/oyster-lettuce.png',
+  'millet-pumpkin': 'photos/cutouts/millet-pumpkin.png',
+  'pickled-bamboo': 'photos/cutouts/pickled-bamboo.png',
   'set:winter-warm': 'photos/cutouts/set-meal.png',
 }
 export const cutout = (key: string) => (CUTOUTS[key] ? import.meta.env.BASE_URL + CUTOUTS[key] : undefined)
 
 /** The seasonal set meal: one soup, one vegetable, one congee. */
-export const SET_MEAL = { key: 'set:winter-warm', recipes: ['daikon-chicken', 'bokchoy-shiitake', 'yam-date-congee'] }
+export const SET_MEAL = { key: 'set:winter-warm', recipes: ['shiitake-chicken', 'oyster-lettuce', 'millet-pumpkin'] }
 /** Newest seasonal recipe on the shelf. */
-export const NEW_IN = 'bamboo-chicken'
+export const NEW_IN = 'pickled-bamboo'
 /** Candidates for 今日主推菜品, in order; the first one in season and not already shown above is used. */
 export const TODAY_PICK_ORDER = ['yanduxian', 'shiitake-chicken', 'lotus-rib-soup', 'daikon-chicken', 'tomato-egg']
 

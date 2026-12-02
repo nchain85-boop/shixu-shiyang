@@ -179,51 +179,6 @@
   "licenseUrl": "",
   "page": ""
  },
- "cut:bokchoy-shiitake": {
-  "file": "cutouts/bokchoy-shiitake.png",
-  "title": "Bok choy with shiitake (cut-out)",
-  "author": "应用方提供",
-  "source": "应用方提供",
-  "license": "经应用方授权使用",
-  "licenseUrl": "",
-  "page": ""
- },
- "cut:yam-date-congee": {
-  "file": "cutouts/yam-date-congee.png",
-  "title": "Yam and red-date congee (cut-out)",
-  "author": "应用方提供",
-  "source": "应用方提供",
-  "license": "经应用方授权使用",
-  "licenseUrl": "",
-  "page": ""
- },
- "cut:bamboo-chicken": {
-  "file": "cutouts/bamboo-chicken.png",
-  "title": "Winter bamboo shoots with diced chicken (cut-out)",
-  "author": "应用方提供",
-  "source": "应用方提供",
-  "license": "经应用方授权使用",
-  "licenseUrl": "",
-  "page": ""
- },
- "cut:daikon-chicken": {
-  "file": "cutouts/daikon-chicken.png",
-  "title": "Daikon and chicken stew (cut-out)",
-  "author": "应用方提供",
-  "source": "应用方提供",
-  "license": "经应用方授权使用",
-  "licenseUrl": "",
-  "page": ""
- },
- "cut:set-meal": {
-  "file": "cutouts/set-meal.png",
-  "title": "Set meal (composite of the three cut-outs above)",
-  "author": "时序食养",
-  "source": "应用方提供（合成）",
-  "license": "经应用方授权使用",
-  "licenseUrl": "",
-  "page": ""
- },
  "ui:login-hero": {
   "file": "login-hero.jpg",
   "title": "Lifting the lid on garlic prawns with glass noodles (sign-in page)",
@@ -1847,6 +1802,51 @@
  "i:corn": {
   "file": "ing-corn.jpg",
   "title": "Corn",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "cut:shiitake-chicken": {
+  "file": "cutouts/shiitake-chicken.png",
+  "title": "Shiitake chicken stew (cut-out)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "cut:oyster-lettuce": {
+  "file": "cutouts/oyster-lettuce.png",
+  "title": "Lettuce with oyster sauce (cut-out)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "cut:millet-pumpkin": {
+  "file": "cutouts/millet-pumpkin.png",
+  "title": "Pumpkin and millet congee (cut-out)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "cut:pickled-bamboo": {
+  "file": "cutouts/pickled-bamboo.png",
+  "title": "Snow vegetable with winter bamboo (cut-out)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "cut:set-meal": {
+  "file": "cutouts/set-meal.png",
+  "title": "Set meal (composite of the three cut-outs above)",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
