@@ -970,5 +970,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:tiramisu": {
+  "file": "dishes/tiramisu-45.jpg",
+  "title": "Tiramisu, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:tiramisu": {
+  "file": "dishes/tiramisu-tall.jpg",
+  "title": "Tiramisu, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:napa-apple-salad": {
+  "file": "dishes/napa-apple-salad-45.jpg",
+  "title": "Napa cabbage and apple salad, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:napa-apple-salad": {
+  "file": "dishes/napa-apple-salad-tall.jpg",
+  "title": "Napa cabbage and apple salad, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:daikon-shred": {
+  "file": "dishes/daikon-shred-45.jpg",
+  "title": "Shredded radish salad, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:daikon-shred": {
+  "file": "dishes/daikon-shred-tall.jpg",
+  "title": "Shredded radish salad, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:spinach-peanut": {
+  "file": "dishes/spinach-peanut-45.jpg",
+  "title": "Spinach and peanuts in aged vinegar, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:spinach-peanut": {
+  "file": "dishes/spinach-peanut-tall.jpg",
+  "title": "Spinach and peanuts in aged vinegar, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
