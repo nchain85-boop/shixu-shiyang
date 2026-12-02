@@ -1312,5 +1312,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "i:soy-sauce": {
+  "file": "ing-soy-sauce.jpg",
+  "title": "Soy sauce",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:starch": {
+  "file": "ing-starch.jpg",
+  "title": "Starch",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:sugar": {
+  "file": "ing-sugar.jpg",
+  "title": "White sugar",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:oil": {
+  "file": "ing-oil.jpg",
+  "title": "Cooking oil",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:salt": {
+  "file": "ing-salt.jpg",
+  "title": "Salt",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:beef": {
+  "file": "ing-beef.jpg",
+  "title": "Beef",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:goji": {
+  "file": "ing-goji.jpg",
+  "title": "Goji berries",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:red-date": {
+  "file": "ing-red-date.jpg",
+  "title": "Red dates",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
