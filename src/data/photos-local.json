@@ -826,5 +826,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:napa-plain": {
+  "file": "dishes/napa-plain-45.jpg",
+  "title": "Stir-fried napa cabbage, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:napa-plain": {
+  "file": "dishes/napa-plain-tall.jpg",
+  "title": "Stir-fried napa cabbage, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:tremella-lotus": {
+  "file": "dishes/tremella-lotus-45.jpg",
+  "title": "White fungus and lotus seed soup, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:tremella-lotus": {
+  "file": "dishes/tremella-lotus-tall.jpg",
+  "title": "White fungus and lotus seed soup, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:dandan": {
+  "file": "dishes/dandan-45.jpg",
+  "title": "Dan dan noodles, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:dandan": {
+  "file": "dishes/dandan-tall.jpg",
+  "title": "Dan dan noodles, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:garlic-shrimp": {
+  "file": "dishes/garlic-shrimp-45.jpg",
+  "title": "Steamed prawns with garlic and glass noodles, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:garlic-shrimp": {
+  "file": "dishes/garlic-shrimp-tall.jpg",
+  "title": "Steamed prawns with garlic and glass noodles, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
