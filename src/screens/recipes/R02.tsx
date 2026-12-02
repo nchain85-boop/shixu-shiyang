@@ -50,8 +50,7 @@ export default function R02({ id }: { id: string }) {
     const q = scaleQty(x.q, r.serves, serves, x.u)
     const on = missing.includes(x.id)
     return (
-      <div className="flex min-h-[88px] items-center gap-1 border-b border-line py-2 last:border-0">
-        <Checkbox checked={on} onCheckedChange={(v) => setMissing((m) => (v ? [...m, x.id] : m.filter((k) => k !== x.id)))} aria-label={trf("{0}家里没有", ing.name)} className="-ml-2" />
+      <div className="flex min-h-[88px] items-center gap-2 border-b border-line py-2 last:border-0">
         <button onClick={() => push('J07', { id: x.id })} className="press-soft flex min-w-0 flex-1 items-center gap-3 text-left">
           <span className="relative grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-[10px] bg-violet-mist"><IngImg ing={ing} size={58} fill decorative /></span>
           <span className="min-w-0"><span className={cn('line-clamp-2 text-callout font-medium leading-5', on ? 'text-primary' : 'text-ink')}>{ing.name}</span>
@@ -59,6 +58,7 @@ export default function R02({ id }: { id: string }) {
         </button>
         {SUBS[x.id] && <button onClick={() => setSub(x.id)} className="press-soft flex h-11 items-center gap-1 px-2 text-caption font-bold text-primary"><ArrowRightLeft className="h-3.5 w-3.5" />{tr("替代")}</button>}
         <span className="tnum w-[72px] shrink-0 text-right text-callout font-bold text-ink">{q === null ? <span className="text-ink-3">{unitLabel(x.u)}</span> : `${q} ${unitLabel(x.u)}`}</span>
+        <Checkbox checked={on} onCheckedChange={(v) => setMissing((m) => (v ? [...m, x.id] : m.filter((k) => k !== x.id)))} aria-label={trf("{0}家里没有", ing.name)} className="-mr-2" />
       </div>
     )
   }
