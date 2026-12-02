@@ -1600,5 +1600,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "i:pear": {
+  "file": "ing-pear.jpg",
+  "title": "Snow pears",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:longjing": {
+  "file": "ing-longjing.jpg",
+  "title": "Longjing tea",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:dark-soy": {
+  "file": "ing-dark-soy.jpg",
+  "title": "Dark soy sauce",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:doubanjiang": {
+  "file": "ing-doubanjiang.jpg",
+  "title": "Chilli bean paste",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:black-bean": {
+  "file": "ing-black-bean.jpg",
+  "title": "Fermented black beans",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:sausage": {
+  "file": "ing-sausage.jpg",
+  "title": "Chinese sausage",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:grass-carp": {
+  "file": "ing-grass-carp.jpg",
+  "title": "Grass carp",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:fish": {
+  "file": "ing-fish.jpg",
+  "title": "Sea bass",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
