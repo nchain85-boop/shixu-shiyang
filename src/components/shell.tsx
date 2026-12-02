@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { useApp } from '@/store/app'
 import { Dish, Art, IngImg } from '@/art'
 import { RECIPE, totalTime, DIFF, type Recipe } from '@/data/recipes'
+import { morphTo } from '@/lib/morph'
 import { INGREDIENTS } from '@/data/ingredients'
 
 /* ---------- Status bar (device preview only) ---------- */
@@ -172,15 +173,13 @@ export function RecipeCard({ id, badge, width = 160, onAdd, reason }: { id: stri
   const showToast = useApp((s) => s.showToast)
   return (
     <div className="relative shrink-0 snap-start overflow-hidden rounded-card bg-card shadow-card" style={{ width }}>
-      <button onClick={() => push('R02', { id })} className="press block w-full text-left" aria-label={trf("{0}，{1} 分钟", r.name, totalTime(r))}>
+      <button onClick={(e) => morphTo(e.currentTarget.querySelector('img'), () => push('R02', { id }))} className="press block w-full text-left" aria-label={trf("{0}，{1} 分钟", r.name, totalTime(r))}>
         <Dish art={r.art} bg="soft" tall className="h-[176px] w-full" />
         <div className="px-3 pb-3 pt-2.5">
           <div className={cn("font-serif text-headline text-ink", isEn() ? "line-clamp-2 min-h-[44px]" : "truncate")}>{r.name}</div>
           <div className={cn("mt-0.5 text-caption text-ink-3", isEn() ? "line-clamp-2" : "line-clamp-1")}>{reason ?? r.desc}</div>
-          <div className="mt-1.5 text-caption text-ink-2">{tSoft(DIFF[r.diff])}</div>
-          <div className="mt-1 flex items-center justify-between pr-1">
-            <span className="tnum text-title-3 text-primary">{totalTime(r)}<span className="ml-0.5 text-caption font-bold">{tr("分钟")}</span></span>
-          </div>
+          {/* Two key facts only; cost, servings and the rest live on the recipe page */}
+          <div className="tnum mt-2 pr-10 text-caption font-semibold text-ink-2">{trf("{0} 分钟", totalTime(r))} · {tSoft(DIFF[r.diff])}</div>
         </div>
       </button>
       {badge && <span className={cn('pointer-events-none absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide', badge.tone === 'night' ? 'bg-night text-white' : badge.tone === 'sun' ? 'bg-sun text-onlight' : 'bg-violet-soft text-violet-ink')}>{badge.text}</span>}
@@ -202,7 +201,7 @@ export function RecipeRow({ id, sub, trailing, onClick, highlight }: { id: strin
   const showToast = useApp((s) => s.showToast)
   return (
     <div className="flex items-center gap-3 py-2.5">
-      <button onClick={onClick ?? (() => push('R02', { id }))} className="press flex min-w-0 flex-1 items-center gap-3 text-left">
+      <button onClick={onClick ?? ((e) => morphTo(e.currentTarget.querySelector('img'), () => push('R02', { id })))} className="press flex min-w-0 flex-1 items-center gap-3 text-left">
         <Dish art={r.art} bg="soft" className="h-[84px] w-[108px] shrink-0" rounded="rounded-thumb" steam={false} />
         <div className="min-w-0 flex-1">
           <div className={cn("font-serif text-headline text-ink", isEn() ? "line-clamp-2" : "truncate")}>{r.name}</div>

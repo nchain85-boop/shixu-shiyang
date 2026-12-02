@@ -42,12 +42,31 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
         : <Art name={i.art} size={150} className="absolute -right-4 top-1/2 -translate-y-1/2 drop-shadow-[0_18px_20px_rgb(var(--c-shadow)/.25)]" alt={i.name} />}
     </div>
   )
+  // Explore mode: full-bleed photo under the status bar and floating buttons, content sheet overlapping it (as on the recipe page)
+  const PhotoHero = (
+    <>
+      <div className="relative -mt-[calc(var(--safe-top)+52px)]">
+        {i.photo
+          ? <div className="relative h-[calc(var(--safe-top)+280px)] w-full" style={{ backgroundColor: i.tint }}><IngImg ing={i} size={300} fill decorative /></div>
+          : <div className="grid h-[calc(var(--safe-top)+280px)] w-full place-items-center bg-gradient-to-br from-violet-soft to-[#FFF3D1] pt-[var(--safe-top)]"><Art name={i.art} size={150} alt={i.name} /></div>}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
+      </div>
+      <div className="relative -mt-6 rounded-t-[28px] bg-bg px-gutter pt-5">
+        <div className="flex flex-wrap items-center gap-1.5"><SupplyBadge s={i.supply} /><span className="text-caption text-ink-3">{GROUP_LABEL[i.group]}</span></div>
+        <h1 className="mt-2 font-serif text-[30px] font-bold leading-9 text-ink">{i.name}</h1>
+        {i.alias && <p className="text-footnote text-ink-2">{trf("又名 {0}", i.alias)}</p>}
+        <p className="mt-1 text-footnote text-ink-3">{trf("产地 · {0}", i.origin ?? tr("暂无法判断"))}</p>
+      </div>
+    </>
+  )
+  React.useEffect(() => { const st = useApp.getState(); const prev = st.heroScrolled; st.setHeroScrolled(cart); return () => useApp.getState().setHeroScrolled(prev) }, [cart])
   return (
-    <Page tabBar={false}
+    <Page tabBar={false} onScroll={cart ? undefined : (y) => useApp.getState().setHeroScrolled(y > 230)}
       bottom={cart
         ? <Button variant="dark" className="w-full shadow-float" onClick={pop}><ChevronLeft className="h-4 w-4" />{tr("返回采购明细")}</Button>
         : <Button className="w-full" onClick={() => openSheet({ name: 'c02', params: { mode: 'ingredient', ing: id } })}><ShoppingBasket className="h-5 w-5" />{trf("加入购物车{0}", i.price && <span className="font-medium opacity-80">{trf("· {0} 元/{1}", i.price.v, unitLabel(i.price.per))}</span>)}</Button>}>
-      <NavBar title={i.name} right={<FavButton on={fav} label={i.name} onToggle={() => toggle(id)} />} />
+      {cart ? <NavBar title={i.name} right={<FavButton on={fav} label={i.name} onToggle={() => toggle(id)} />} />
+        : <NavBar overlay title={i.name} right={<FavButton glass on={fav} label={i.name} onToggle={() => toggle(id)} />} />}
       {cart && line && (
         <div className="mx-gutter mb-3 rounded-card bg-night p-4 text-white shadow-float">
           <div className="text-caption text-white/70">{tr("本次采购")}</div>
@@ -55,7 +74,7 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
           <div className="text-caption text-white/70">{trf("来自 {0} 个来源 · 计量单位 {1}", line.sources.length, line.unit)}</div>
         </div>
       )}
-      {cart ? <div className="px-gutter">{Pick}</div> : Hero}
+      {cart ? <div className="px-gutter">{Pick}</div> : PhotoHero}
       <div className="space-y-3 px-gutter pt-3">
         {cart && Hero}
         {!cart && Pick}

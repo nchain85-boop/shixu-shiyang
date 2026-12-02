@@ -22,6 +22,7 @@ export interface Ingredient {
   price?: { v: number; per: string } // ¥ per unit label
   unit: string // default shopping unit
   photo?: string // set from the photo manifest
+  tint?: string // average colour of the photo, shown while it loads
 }
 
 const I = (x: Ingredient) => x

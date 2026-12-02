@@ -324,4 +324,8 @@ Object.assign(EN, {
   '自动：随当前节气的季节变化 · 春绿、夏红、秋橙、冬蓝（用于标签和点缀）': 'Auto: follows the current season · spring green, summer red, autumn orange, winter blue (used for tags and accents)',
   '分享{0}': 'Share {0}', '{0} · 时序食养': '{0} · Seasonal Table', '已复制菜名，可粘贴分享': 'Dish name copied, paste it to share',
   '常吃': 'Favourite',
+  '{0}餐桌': 'The {0} table', '节气套餐与本周新上架': 'Seasonal set meal and new this week',
+  '这次跟做已经结束': 'This cooking session has ended', '完成的菜会保存在「我的 · 餐食记录」里，随时可以补上照片和心得。': 'Finished dishes are saved in Me · Meal records. You can add a photo and notes any time.', '查看餐食记录': 'View meal records',
+  '登录后开始记录每一顿节气饭': 'Sign in to record every seasonal meal', '你的下厨记录、口味变化和营养回顾会显示在这里。': 'Your cooking records, taste trends and nutrition review will appear here.', '保存餐食照片与心得，私密或公开分享': 'Save meal photos and notes, private or shared', '下厨日历、常做菜和营养轮廓': 'Cooking calendar, favourite dishes and nutrition profile', '收藏与偏好在设备间同步': 'Favourites and preferences sync across devices', '开始记录': 'start recording',
+  '今日交节': 'A new solar term begins today', '{0}到了': '{0} is here', '北京时间 {0} 交节 · {1}': 'Began at {0} Beijing time · {1}',
 })

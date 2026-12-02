@@ -18,7 +18,7 @@ export const SCREENS: Record<string, { C: React.ComponentType<any>; meta?: Meta;
   J04: { C: lazy(() => import('@/screens/jieqi/J04')) },
   J05: { C: lazy(() => import('@/screens/jieqi/J05')), meta: { lightStatus: true }, valid: (p) => !!(TERMS as any)[p.id] },
   J06: { C: lazy(() => import('@/screens/jieqi/J06')), valid: (p) => !p.term || !!(TERMS as any)[p.term] },
-  J07: { C: lazy(() => import('@/screens/jieqi/J07')), meta: { hideTabBar: true }, valid: (p) => !!INGREDIENTS[p.id] },
+  J07: { C: lazy(() => import('@/screens/jieqi/J07')), meta: { hideTabBar: true, lightStatus: true }, valid: (p) => !!INGREDIENTS[p.id] },
   J08: { C: lazy(() => import('@/screens/jieqi/J08')), meta: { hideTabBar: true } },
   R01: { C: lazy(() => import('@/screens/recipes/R01')) },
   R02: { C: lazy(() => import('@/screens/recipes/R02')), meta: { hideTabBar: true, lightStatus: true }, valid: recipe },

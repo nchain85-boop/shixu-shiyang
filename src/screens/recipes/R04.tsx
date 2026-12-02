@@ -10,6 +10,7 @@ import { Dish } from '@/art'
 import { useApp, type Session } from '@/store/app'
 import { RECIPE, TECHNIQUES } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
+import { Illo } from '@/art/illo'
 import { cn } from '@/lib/utils'
 
 const mmss = (s: number) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`
@@ -39,7 +40,19 @@ export default function R04({ sessionId }: { sessionId: string }) {
       if (!firedRef.current) { firedRef.current = true; beep() }
     }
   })
-  if (!session) return <Page tabBar={false}><div className="p-10 pt-24 text-center">{tr("本次跟做已结束")}<Button className="mt-4" onClick={pop}>{tr("返回")}</Button></div></Page>
+  if (!session) return (
+    <Page tabBar={false} bg="bg-night">
+      <div className="flex min-h-full flex-col items-center px-gutter pt-[calc(var(--safe-top)+88px)] text-center text-white">
+        <span className="grid h-28 w-28 place-items-center rounded-full bg-white/[.07]"><Illo name="party" size={72} /></span>
+        <h1 className="mt-6 font-serif text-[26px] font-bold leading-8">{tr("这次跟做已经结束")}</h1>
+        <p className="mt-2 max-w-[290px] text-callout text-white/70">{tr("完成的菜会保存在「我的 · 餐食记录」里，随时可以补上照片和心得。")}</p>
+        <div className="mt-8 flex w-full max-w-[320px] flex-col gap-2.5">
+          <Button variant="sun" className="w-full" onClick={() => { const st = useApp.getState(); st.pop(); st.switchTab('me'); st.push('M09') }}>{tr("查看餐食记录")}</Button>
+          <Button variant="outline" className="w-full border-white/20 bg-white/10 text-white hover:bg-white/20" onClick={pop}>{tr("返回")}</Button>
+        </div>
+      </div>
+    </Page>
+  )
 
   const r = RECIPE[session.recipeId]
   const idx = viewStep ?? session.step
@@ -82,11 +95,14 @@ export default function R04({ sessionId }: { sessionId: string }) {
 
       <div className="px-gutter text-white">
         <div className="relative overflow-hidden rounded-panel">
-          <Dish art={r.art} bg="night" className="h-[188px] w-full" />
+          <Dish art={r.art} bg="night" steam={false} className="h-[188px] w-full" />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-transparent" />
           <span className="glass-dark absolute left-3 top-3 rounded-full px-2.5 py-1 text-caption font-bold">{trf("{0} · {1} 分钟", step.phase ?? tr("步骤"), step.min)}</span>
+          {/* Large step number, readable from arm's length */}
+          <span aria-hidden className="tnum absolute bottom-1 left-4 font-serif text-[64px] font-bold leading-none text-sun">{String(idx + 1).padStart(2, '0')}<span className="ml-1 text-[22px] text-white/60">/{r.steps.length}</span></span>
         </div>
-        <h1 className="mt-4 font-display text-[26px] font-bold leading-8">{step.t}</h1>
-        <p className={cn('mt-1.5 text-white/80', focus ? 'text-callout' : 'text-headline leading-7')}>{focus ? step.d.split('，')[0] + tr("。") : step.d}</p>
+        <h1 className="mt-4 font-serif text-[30px] font-bold leading-9">{step.t}</h1>
+        <p className={cn('mt-2 text-white/85', focus ? 'text-headline leading-7' : 'text-[19px] leading-[30px]')}>{focus ? step.d.split('，')[0] + tr("。") : step.d}</p>
 
         {step.timer && !readOnly && (
           <div className={cn('mt-4 rounded-panel p-4', finished ? 'bg-sun text-onlight' : 'bg-white/[.07]')} aria-live="off">

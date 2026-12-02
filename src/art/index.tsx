@@ -28,6 +28,7 @@ export interface DishArt {
   liquid?: string          // soup / sauce colour
   accent?: string          // plate/bowl glaze accent
   photo?: string           // real photo; replaces the illustration when present
+  tint?: string            // average photo colour: the placeholder while the photo loads
   photoTall?: string       // optional portrait (4:5) photo for tall card slots, where a landscape shot would clip the plate
 }
 
@@ -46,14 +47,17 @@ const PILES: [number, number, number][][] = [
  * art, rim highlights and steam. Stands in for food photography (no photo hosting available).
  */
 export function Dish({
-  art, bg = 'none', className, steam = true, rounded, tall,
-}: { art: DishArt; bg?: 'none' | 'night' | 'soft' | 'warm'; className?: string; steam?: boolean; rounded?: string; tall?: boolean }) {
+  art, bg = 'none', className, steam = true, rounded, tall, style, 'data-morph': morph,
+}: { art: DishArt; bg?: 'none' | 'night' | 'soft' | 'warm'; className?: string; steam?: boolean; rounded?: string; tall?: boolean; style?: React.CSSProperties; 'data-morph'?: boolean }) {
   const uid = useId().replace(/:/g, '')
   const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   if (art.photo && !failed) {
     return (
-      <div className={cn('relative overflow-hidden bg-night-2', rounded, className)}>
-        <img src={(tall && art.photoTall) || art.photo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} className="food-grade absolute inset-0 h-full w-full object-cover" draggable={false} />
+      <div data-morph-target={morph || undefined} className={cn('relative overflow-hidden', !art.tint && 'bg-night-2', rounded, className)} style={{ ...style, backgroundColor: art.tint }}>
+        <img src={(tall && art.photoTall) || art.photo} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} onLoad={() => setLoaded(true)}
+          ref={(el) => { if (el?.complete && el.naturalWidth && !loaded) setLoaded(true) }}
+          className={cn('food-grade absolute inset-0 h-full w-full object-cover transition-opacity duration-300', loaded ? 'opacity-100' : 'opacity-0')} draggable={false} />
         {bg === 'night' && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night-deep/35 to-transparent" />}
       </div>
     )
@@ -174,11 +178,11 @@ export function Dish({
 
 /** Ingredient image: the photo when there is one (cropped to fill), otherwise the 3D illustration. */
 /** `decorative`: the name is already shown as text next to the image, so screen readers skip the image. */
-export function IngImg({ ing, size, className, fill, decorative }: { ing: { art: string; photo?: string; name: string }; size: number; className?: string; fill?: boolean; decorative?: boolean }) {
+export function IngImg({ ing, size, className, fill, decorative }: { ing: { art: string; photo?: string; name: string; tint?: string }; size: number; className?: string; fill?: boolean; decorative?: boolean }) {
   const [failed, setFailed] = useState(false)
   if (ing.photo && !failed) {
     return <img src={ing.photo} alt={decorative ? '' : ing.name} loading="lazy" decoding="async" onError={() => setFailed(true)} draggable={false}
-      className={cn('food-grade select-none object-cover', fill ? 'absolute inset-0 h-full w-full' : 'rounded-[10px]', className)} style={fill ? undefined : { width: size, height: size }} />
+      className={cn('food-grade select-none object-cover', fill ? 'absolute inset-0 h-full w-full' : 'rounded-[10px]', className)} style={{ backgroundColor: ing.tint, ...(fill ? {} : { width: size, height: size }) }} />
   }
   return <Art name={ing.art} size={size} alt={decorative ? '' : ing.name} className={className} />
 }

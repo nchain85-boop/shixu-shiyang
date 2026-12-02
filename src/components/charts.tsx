@@ -163,7 +163,8 @@ export function CalendarHeat({ days, selected, onSelect, today }: {
 }) {
   const weeks: typeof days[] = []
   for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7))
-  const color = (n: number) => (n === 0 ? 'rgb(var(--c-fill))' : n === 1 ? 'rgb(var(--c-primary) / .4)' : 'rgb(var(--c-primary))')
+  // Warm ochre scale in the brand's colours: pale yellow → brand yellow → ochre (赭)
+  const color = (n: number) => (n === 0 ? 'rgb(var(--c-fill))' : n === 1 ? '#F7D878' : n === 2 ? '#E9A800' : 'rgb(var(--c-primary))')
   return (
     <div>
       <div className="grid grid-cols-[34px_repeat(7,1fr)] gap-1 text-center text-micro text-ink-3">
@@ -178,14 +179,14 @@ export function CalendarHeat({ days, selected, onSelect, today }: {
                 aria-label={trf("{0} 月 {1} 日 · {2}", +d.date.slice(5, 7), +d.date.slice(8), d.inRange ? trf("{0} 次", d.count) : tr("不在范围内"))}
                 className={cn('relative aspect-square rounded-[6px] transition-transform', d.inRange ? 'press' : 'opacity-40', selected === d.date && 'ring-2 ring-ink ring-offset-1', today === d.date && selected !== d.date && 'ring-2 ring-sun-deep ring-offset-1')}
                 style={{ background: d.inRange ? color(d.count) : 'transparent', border: d.inRange ? 'none' : '1px dashed rgb(var(--c-line))' }}>
-                {d.count > 1 && <span className="absolute inset-0 grid place-items-center text-[10px] font-bold text-white">{d.count}</span>}
+                {d.count > 1 && <span className={cn('absolute inset-0 grid place-items-center text-[10px] font-bold', d.count >= 3 ? 'text-white' : 'text-[#3A2A00]')}>{d.count}</span>}
               </button>
             ))}
           </div>
         ))}
       </div>
       <div className="mt-2 flex items-center gap-3 text-micro text-ink-3">
-        {[['0', 0], [trf('{0} 次', 1), 1], [trf('{0} 次', '2+'), 2]].map(([l, n]) => <span key={l} className="flex items-center gap-1"><span className="h-3 w-3 rounded-[3px]" style={{ background: color(n as number) }} />{l}</span>)}
+        {[['0', 0], [trf('{0} 次', 1), 1], [trf('{0} 次', 2), 2], [trf('{0} 次', '3+'), 3]].map(([l, n]) => <span key={l} className="flex items-center gap-1"><span className="h-3 w-3 rounded-[3px]" style={{ background: color(n as number) }} />{l}</span>)}
         {today && <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-[3px] ring-2 ring-sun-deep" />{tr("今天")}</span>}
       </div>
     </div>

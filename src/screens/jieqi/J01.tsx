@@ -1,6 +1,6 @@
 import { tr, trf, tSoft, unitLabel, isEn, sep } from '@/lib/i18n'
 import * as React from 'react'
-import { MapPin, ChevronDown, Search, ArrowRight, Play, ChevronRight, CalendarDays, Plus, ShieldCheck, Star, Timer, Carrot, Soup, CakeSlice, BookOpen, Clock, Flame, Users, Wallet, Heart, ChefHat, ClipboardList, CookingPot } from 'lucide-react'
+import { MapPin, ChevronDown, Search, ArrowRight, Play, ChevronRight, CalendarDays, Plus, ShieldCheck, Star, Timer, Carrot, Soup, CakeSlice, BookOpen, Clock, Flame, Users, Wallet, Heart, ChefHat, ClipboardList, CookingPot  , X } from 'lucide-react'
 import { Page, SectionHeader, RecipeCard, IngredientTile, RecipeRow } from '@/components/shell'
 import { Segmented } from '@/components/ui/segmented'
 import { Art, Dish } from '@/art'
@@ -13,7 +13,9 @@ import { PHOTOS } from '@/data/photos'
 import { INGREDIENTS } from '@/data/ingredients'
 import { LOCAL_DATA, STORY, DEMO_NOW } from '@/data/misc'
 import { cn } from '@/lib/utils'
-import { fmtMD } from '@/lib/solar'
+import { morphTo } from '@/lib/morph'
+import { fmtMD, fmtTime } from '@/lib/solar'
+import { TermSeal } from '@/components/term-seal'
 
 const SHORTCUTS = [
   { label: tr("时令食材"), Icon: Carrot, go: ['J06', {}] },
@@ -70,15 +72,12 @@ function Fact({ Icon, children }: { Icon: typeof Clock; children: React.ReactNod
 }
 
 /** Dish card for the 节气套餐 / 新上架 row: transparent dish on the page colour, then facts in four levels. */
-function MealCard({ eyebrow, title, lines, facts, tag, img, onOpen, onAll, extra }: {
-  eyebrow: string; title: string; lines: string; facts: MealFacts; tag?: string; img?: string; onOpen: () => void; onAll: () => void; extra?: React.ReactNode
+function MealCard({ eyebrow, title, lines, facts, tag, img, onOpen, extra }: {
+  eyebrow: string; title: string; lines: string; facts: MealFacts; tag?: string; img?: string; onOpen: () => void; extra?: React.ReactNode
 }) {
   return (
     <article className="relative flex min-w-0 flex-col">
-      <div className="flex items-center justify-between">
-        <h2 className="text-micro font-bold tracking-[0.14em] text-ink-3">{eyebrow}</h2>
-        <button onClick={onAll} className="press-soft -mr-2 flex h-11 items-center px-2 text-caption font-semibold text-primary">{tr("看全部")}</button>
-      </div>
+      <h3 className="text-micro font-bold tracking-[0.14em] text-ink-3">{eyebrow}</h3>
       <button onClick={onOpen} className="press-card flex flex-1 flex-col text-left" aria-label={`${title}：${lines}`}>
         <span className="relative block aspect-square w-full">
           <span aria-hidden className="absolute inset-x-[8%] bottom-[6%] h-[14%] rounded-[50%] bg-[rgb(var(--c-shadow)/.10)] blur-[10px]" />
@@ -103,7 +102,9 @@ function MealCard({ eyebrow, title, lines, facts, tag, img, onOpen, onAll, extra
 }
 
 export default function J01() {
-  const { term, nextTerm, next, dayOf, today } = useNowTerm()
+  const { term, nextTerm, next, dayOf, today, start } = useNowTerm()
+  const jjKey = term.id + start.getFullYear()
+  const showJiaojie = useApp((s) => dayOf === 1 && !s.seenJiaojie.includes(jjKey))
   const push = useApp((s) => s.push)
   const prefs = useApp((s) => s.prefs)
   const sessions = useApp((s) => s.sessions)
@@ -167,7 +168,7 @@ export default function J01() {
       {/* Hero — full-bleed photograph that dissolves into the page colour (no card, no rounded corners).
           The photo runs under the status bar; padding (not margin, which would collapse) clears it. */}
       <section className="relative" style={{ paddingTop: 'calc(var(--safe-top) - 2px)' }}>
-        <button onClick={() => push('R02', { id: HERO_ID })} aria-hidden tabIndex={-1} className="absolute inset-x-0 top-0 block h-[492px] w-full">
+        <button onClick={(e) => morphTo(e.currentTarget.querySelector('img'), () => push('R02', { id: HERO_ID }))} aria-hidden tabIndex={-1} className="absolute inset-x-0 top-0 block h-[492px] w-full">
           {HERO_SRC ? <Photo src={HERO_SRC} priority className="h-full w-full" imgClassName="object-[50%_50%]" />
             : <Dish art={RECIPE[HERO_ID].art} bg="night" className="absolute inset-0" />}
         </button>
@@ -211,6 +212,21 @@ export default function J01() {
         </div>
       </section>
 
+      {/* 今日交节 — shown once, on the first day of a new solar term */}
+      {showJiaojie && (
+        <div className="px-gutter pt-4">
+          <div className="relative flex animate-fade-up items-center gap-3.5 overflow-hidden rounded-panel bg-night p-4 pr-12 text-white shadow-float">
+            <TermSeal id={term.id} size={52} onDark />
+            <button onClick={() => push('J05', { id: term.id })} className="press-soft min-w-0 flex-1 text-left">
+              <span className="block text-micro font-bold tracking-[0.14em] text-sun">{tr("今日交节")}</span>
+              <span className="block font-serif text-title-3">{trf("{0}到了", term.name)}</span>
+              <span className="block text-caption text-white/70">{trf("北京时间 {0} 交节 · {1}", fmtTime(start), term.hint)}</span>
+            </button>
+            <button onClick={() => useApp.getState().markJiaojie(jjKey)} aria-label={tr("关闭")} className="press absolute right-1 top-1 grid h-11 w-11 place-items-center"><X className="h-4 w-4 text-white/70" aria-hidden /></button>
+          </div>
+        </div>
+      )}
+
       {/* Shortcuts — line icons, no container card */}
       <nav aria-label={tr("快捷入口")} className="pt-4">
         <div className="no-scrollbar flex justify-between gap-1 overflow-x-auto px-gutter max-[370px]:justify-start">
@@ -230,14 +246,15 @@ export default function J01() {
         </div>
       )}
 
-      {/* 节气套餐 · 新上架 — transparent dishes on the page colour */}
-      <div className="grid grid-cols-2 gap-4 px-gutter pt-6">
+      {/* 节气套餐 · 新上架 — one section heading, two cards with small eyebrows */}
+      <SectionHeader className="pt-7" title={trf("{0}餐桌", term.name)} sub={tr("节气套餐与本周新上架")} action={tr("看全部")} onAction={() => push('R01', { term: term.id, title: trf("{0}推荐", term.name) })} />
+      <div className="grid grid-cols-2 gap-4 px-gutter">
         <MealCard eyebrow={tr("节气套餐")} title={trf("{0}暖胃{1}人套餐", term.name, prefs.serves)} lines={combo.map((r) => r.name).join(' · ')} facts={comboFacts} tag={trf("{0}宜温补", term.name)}
-          img={cutout(SET_MEAL.key)} onOpen={() => push('R02', { id: combo[0].id })} onAll={() => push('R01', { term: term.id, title: trf("{0}推荐", term.name) })} />
+          img={cutout(SET_MEAL.key)} onOpen={() => push('R02', { id: combo[0].id })} />
         <MealCard eyebrow={tr("新上架")} title={fresh.name} lines={fresh.reason ?? fresh.desc} facts={freshFacts} tag={tr("当季冬笋")}
-          img={cutout(NEW_IN)} onOpen={() => push('R02', { id: fresh.id })} onAll={() => push('R01', { term: term.id, title: trf("{0}推荐", term.name) })}
+          img={cutout(NEW_IN)} onOpen={() => push('R02', { id: fresh.id })}
           extra={<button onClick={() => useApp.getState().openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: fresh.id, serves: prefs.serves } })} aria-label={trf("把{0}的食材加入购物车", fresh.name)}
-            className="press absolute right-[-6px] top-[44px] grid h-11 w-11 place-items-center"><span className="grid h-8 w-8 place-items-center rounded-full bg-card text-ink shadow-card"><Plus className="h-4 w-4" aria-hidden /></span></button>} />
+            className="press absolute right-[-6px] top-[20px] grid h-11 w-11 place-items-center"><span className="grid h-8 w-8 place-items-center rounded-full bg-card text-ink shadow-card"><Plus className="h-4 w-4" aria-hidden /></span></button>} />
       </div>
       <p className="px-gutter pt-3 text-micro leading-4 text-ink-3">{tr("成本按价格表估算 · 推荐指数由节气、时长、难度与你的偏好计算，不是用户评分")}</p>
 
@@ -245,7 +262,7 @@ export default function J01() {
       <section className="pt-8" aria-labelledby="todays-pick">
         <h2 id="todays-pick" className="px-gutter pb-3 font-serif text-title-2 text-ink">{tr("今日主推菜品")}</h2>
         <div className="relative h-[440px] overflow-hidden">
-          <button onClick={() => push('R02', { id: pick.id })} aria-hidden tabIndex={-1} className="absolute inset-0 block"><Photo src={pick.art.photoTall ?? pick.art.photo} className="h-full w-full" /></button>
+          <button onClick={(e) => morphTo(e.currentTarget.querySelector('img'), () => push('R02', { id: pick.id }))} aria-hidden tabIndex={-1} className="absolute inset-0 block"><Photo src={pick.art.photoTall ?? pick.art.photo} className="h-full w-full" /></button>
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.32)_0%,rgba(0,0,0,0)_26%,rgba(0,0,0,0)_42%,rgba(0,0,0,.62)_72%,rgba(0,0,0,.82)_100%)]" />
           <span className="absolute left-gutter top-5 rounded-full bg-white/90 px-2.5 py-1 text-micro font-bold tracking-[0.08em] text-onlight">{trf("今日主推 · {0}", term.name)}</span>
           <button onClick={() => { toggleFav(pick.id); setFavBump((n) => n + 1) }} aria-pressed={pickFav} aria-label={pickFav ? trf("取消收藏{0}", pick.name) : trf("收藏{0}", pick.name)}
@@ -306,7 +323,7 @@ export default function J01() {
         {seasonal.length ? (
           <div className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-gutter pb-1 scroll-px-gutter">
             {seasonal.slice(0, 8).map((r) => (
-              <button key={r.id} onClick={() => push('R02', { id: r.id })} className="press-card w-[156px] shrink-0 snap-start text-left" aria-label={trf("{0}，{1} 分钟", r.name, totalTime(r))}>
+              <button key={r.id} onClick={(e) => morphTo(e.currentTarget.querySelector('img'), () => push('R02', { id: r.id }))} className="press-card w-[156px] shrink-0 snap-start text-left" aria-label={trf("{0}，{1} 分钟", r.name, totalTime(r))}>
                 <span className="relative block h-[196px] overflow-hidden rounded-card bg-fill">
                   <Photo src={r.art.photoTall ?? r.art.photo} className="h-full w-full" />
                   {badges[r.id] && <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-micro font-semibold text-onlight">{badges[r.id].text}</span>}
@@ -372,7 +389,7 @@ export default function J01() {
               const r = RECIPE[id]
               return (
                 <li key={id} className="border-b border-line last:border-0">
-                  <button onClick={() => push('R02', { id })} className="press-soft flex w-full items-center gap-3.5 py-3 text-left">
+                  <button onClick={(e) => morphTo(e.currentTarget.querySelector('img'), () => push('R02', { id }))} className="press-soft flex w-full items-center gap-3.5 py-3 text-left">
                     {picksTab === 'city' && <span className="w-4 shrink-0 text-center font-serif text-title-3 text-ink-3">{i + 1}</span>}
                     <Photo src={r.art.photo} className="h-[72px] w-[92px] shrink-0 rounded-thumb" />
                     <span className="min-w-0 flex-1">

@@ -65,6 +65,9 @@ export default function R02({ id }: { id: string }) {
 
   // The hero sits under a light status bar; hand the previous screen's status state back when leaving.
   React.useEffect(() => { const st = useApp.getState(); const prev = st.heroScrolled; st.setHeroScrolled(false); return () => useApp.getState().setHeroScrolled(prev) }, [])
+  // Shared-photo target for the card → hero transition, only right after opening (names must be unique on screen)
+  const [morphing, setMorphing] = React.useState(true)
+  React.useEffect(() => { const t = window.setTimeout(() => setMorphing(false), 700); return () => window.clearTimeout(t) }, [])
   const share = () => {
     const text = trf("{0} · 时序食养", r.name)
     if (navigator.share) navigator.share({ title: r.name, text }).catch(() => {})
@@ -84,7 +87,7 @@ export default function R02({ id }: { id: string }) {
         right={<><GlassIconButton label={trf("分享{0}", r.name)} onClick={share}><Share2 className="h-[18px] w-[18px] text-ink" strokeWidth={2.4} /></GlassIconButton><FavButton glass on={fav} label={r.name} onToggle={() => toggleFav(id)} /></>} />
       {/* full-bleed hero: runs under the status bar and the floating nav buttons */}
       <div className="relative -mt-[calc(var(--safe-top)+52px)]">
-        <Dish art={r.art} bg="night" steam={false} className="h-[calc(var(--safe-top)+300px)] w-full" />
+        <Dish art={r.art} bg="night" steam={false} className="h-[calc(var(--safe-top)+300px)] w-full" style={morphing ? { viewTransitionName: 'dish-hero' } : undefined} data-morph={morphing || undefined} />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
         <div className="absolute bottom-10 left-gutter flex gap-1.5"><Badge variant="sun">{CUISINE_LABEL[r.cuisine]}</Badge><Badge variant="glass">{CAT_LABEL[r.cat]}</Badge></div>
       </div>

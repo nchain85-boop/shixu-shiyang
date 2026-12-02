@@ -103,6 +103,9 @@ interface State {
 
   /** Home hero scrolled out of view (status bar switches to dark text over a frosted bar). Not persisted. */
   heroScrolled: boolean
+  /** 今日交节 cards already dismissed, by term id + year (one-time per term). */
+  seenJiaojie: string[]
+  markJiaojie: (key: string) => void
   setHeroScrolled: (v: boolean) => void
 
   sheet: Sheet
@@ -251,6 +254,8 @@ export const useApp = create<State>()(
       requireAccount: (reason) => { if (get().account.status === 'user') return true; set({ auth: { reason } }); return false },
 
       heroScrolled: false,
+      seenJiaojie: [],
+      markJiaojie: (key) => set((s) => (s.seenJiaojie.includes(key) ? s : { seenJiaojie: [...s.seenJiaojie, key].slice(-30) })),
       setHeroScrolled: (v) => { if (get().heroScrolled !== v) set({ heroScrolled: v }) },
 
       sheet: null,

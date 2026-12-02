@@ -250,3 +250,8 @@ svg.lucide.icon-strong { stroke-width: 2; }
 /* Theme switches fade instead of snapping (skipped with reduce motion) */
 html.theme-fade, html.theme-fade * { transition: background-color .4s ease, border-color .4s ease, color .4s ease, fill .4s ease !important; }
 .app-backdrop { background: radial-gradient(ellipse at top, rgb(var(--c-night-3)) 0%, rgb(var(--c-night)) 55%, rgb(var(--c-deep)) 100%); }
+
+/* Card photo → recipe hero (lib/morph.ts) */
+::view-transition-group(dish-hero) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(dish-hero), ::view-transition-new(dish-hero) { height: 100%; object-fit: cover; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }

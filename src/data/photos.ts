@@ -2,6 +2,7 @@
  *  each entry records the source page, author and licence for the credits list in M07. */
 import manifest from './photos.json'
 import local from './photos-local.json'
+import tints from './photo-tints.json'
 import { RECIPES } from './recipes'
 import { INGREDIENTS } from './ingredients'
 
@@ -11,6 +12,7 @@ export interface PhotoCredit { url?: string; file?: string; title: string; autho
 export const PHOTOS = { ...(manifest as Record<string, PhotoCredit>), ...(local as Record<string, PhotoCredit>) }
 const src = (p: PhotoCredit) => p.url ?? import.meta.env.BASE_URL + 'photos/' + p.file
 
-for (const r of RECIPES) { const p = PHOTOS['r:' + r.id]; if (p) r.art.photo = src(p); const t = PHOTOS['rt:' + r.id]; if (t) r.art.photoTall = src(t) }
-for (const [id, i] of Object.entries(INGREDIENTS)) { const p = PHOTOS['i:' + id]; if (p) i.photo = src(p) }
+const TINT = tints as Record<string, string>
+for (const r of RECIPES) { const p = PHOTOS['r:' + r.id]; if (p) { r.art.photo = src(p); r.art.tint = TINT['r:' + r.id] } const t = PHOTOS['rt:' + r.id]; if (t) r.art.photoTall = src(t) }
+for (const [id, i] of Object.entries(INGREDIENTS)) { const p = PHOTOS['i:' + id]; if (p) { i.photo = src(p); i.tint = TINT['i:' + id] } }
 export const photoFor = (key: string) => (PHOTOS[key] ? src(PHOTOS[key]) : undefined)

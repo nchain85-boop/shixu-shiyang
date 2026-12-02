@@ -1,11 +1,12 @@
 import { tr, trf, joinT } from '@/lib/i18n'
 import * as React from 'react'
-import { Settings, ChevronRight, Heart, NotebookPen, SlidersHorizontal, HelpCircle, RotateCw, Target, Flame } from 'lucide-react'
+import { Settings, ChevronRight, Heart, NotebookPen, SlidersHorizontal, HelpCircle, RotateCw, Target, Flame, Check } from 'lucide-react'
 import { Page, LargeTitle, Row } from '@/components/shell'
 import { Segmented } from '@/components/ui/segmented'
 import { Progress } from '@/components/ui/progress'
 import { ChartCard, CalendarHeat, HBars, BulletBars, Radar, MacroDonut, Legend, Donut, Pictograph, LineChart, MatrixHeat, SERIES } from '@/components/charts'
 import { Art, Dish } from '@/art'
+import { Illo } from '@/art/illo'
 import { useApp } from '@/store/app'
 import { stats, rangeOf, calendarDays, macros, cuisineShare, produceCounts, topRecipes, type Period, mdCN } from '@/lib/stats'
 import { RECIPE, CUISINE_LABEL } from '@/data/recipes'
@@ -83,6 +84,7 @@ export default function M01() {
         <p className="mt-3 text-footnote text-ink-3">{trf("{0} · 常用 {1} 人 · {2}", tr(prefs.city), prefs.serves, joinT(prefs.tastes))}</p>
       </section>
 
+      {user && (<>
       {/* Meal records & sharing entry */}
       <section className="px-gutter pt-4">
         <button onClick={() => push('M09')} className="press-card block w-full rounded-panel bg-card p-4 text-left">
@@ -215,7 +217,30 @@ export default function M01() {
           </>)}
         </div>
       )}
+      </>)}
 
+      {/* Guest: a preview of what signing in unlocks, instead of sample statistics */}
+      {!user && (
+        <section className="px-gutter pt-4">
+          <div className="overflow-hidden rounded-panel bg-card p-5">
+            <div className="flex items-start gap-4">
+              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#FFF7E3]"><Illo name="pot" size={40} /></span>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-serif text-title-3 text-ink">{tr("登录后开始记录每一顿节气饭")}</h2>
+                <p className="mt-1 text-footnote text-ink-3">{tr("你的下厨记录、口味变化和营养回顾会显示在这里。")}</p>
+              </div>
+            </div>
+            <ul className="mt-4 space-y-2 border-t border-line pt-4 text-footnote text-ink-2">
+              {[tr("保存餐食照片与心得，私密或公开分享"), tr("下厨日历、常做菜和营养轮廓"), tr("收藏与偏好在设备间同步")].map((t) => (
+                <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />{t}</li>
+              ))}
+            </ul>
+            <button onClick={() => useApp.getState().openAuth(tr("开始记录"))} className="press mt-4 h-11 w-full rounded-full bg-primary text-subhead font-bold text-on-primary shadow-cta">{tr("登录 / 注册")}</button>
+          </div>
+        </section>
+      )}
+
+      {user && (<>
       {/* Recent */}
       <section className="px-gutter pt-6">
         <div className="flex items-end justify-between pb-2"><h2 className="font-serif text-title-2 text-ink">{tr("最近做过")}</h2><button onClick={() => push('M04')} className="press-soft flex h-11 items-center text-subhead font-bold text-primary">{tr("全部记录")}<ChevronRight className="h-4 w-4" /></button></div>
@@ -231,6 +256,7 @@ export default function M01() {
           ))}
         </div>
       </section>
+      </>)}
 
       <section className="px-gutter pt-6">
         <div className="rounded-card bg-card px-3">
@@ -241,7 +267,7 @@ export default function M01() {
           <Row onClick={() => push('M02')} icon={<SlidersHorizontal className="h-5 w-5 text-ink" />} title={tr("饮食偏好")} sub={trf("{0} · {1}", prefs.allergyMode === 'none' ? tr("无已知过敏") : prefs.allergyMode === 'unset' ? tr("过敏未设置") : trf("过敏：{0}", joinT(prefs.allergies)), joinT(prefs.tools))} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
           <Row onClick={() => push('M07')} icon={<HelpCircle className="h-5 w-5 text-ink" />} title={tr("显示、语言与帮助")} sub={tr("语言 · 减少动态 · 常见问题")} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
         </div>
-        {last && <p className="pt-4 text-center text-caption text-ink-3">{trf("上一条记录 {0} · 统计口径见「显示与帮助」", mdCN(last.date))}</p>}
+        {user && last && <p className="pt-4 text-center text-caption text-ink-3">{trf("上一条记录 {0} · 统计口径见「显示与帮助」", mdCN(last.date))}</p>}
       </section>
     </Page>
   )
