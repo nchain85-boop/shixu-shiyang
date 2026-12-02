@@ -2,29 +2,33 @@ import type { DishArt } from '@/art'
 import type { TermId } from '@/lib/solar'
 
 export type Cat = 'soup' | 'braise' | 'stirfry' | 'steam' | 'salad' | 'main' | 'light' | 'dessert'
-export const CATS: { id: Cat; label: string; art: string }[] = [
-  { id: 'soup', label: '汤羹', art: 'pot-of-food' },
-  { id: 'braise', label: '炖煮', art: 'x:noodles' },
-  { id: 'stirfry', label: '炒菜', art: 'cooking' },
-  { id: 'steam', label: '蒸菜', art: 'dumpling' },
-  { id: 'salad', label: '凉拌沙拉', art: 'green-salad' },
-  { id: 'main', label: '主食', art: 'cooked-rice' },
-  { id: 'light', label: '轻食', art: 'bowl-with-spoon' },
-  { id: 'dessert', label: '甜品', art: 'custard' },
+/** `pic` = the recipe whose photo stands for the category (small round thumbnail). */
+export const CATS: { id: Cat; label: string; art: string; pic: string }[] = [
+  { id: 'soup', label: '汤羹', art: 'pot-of-food', pic: 'yanduxian' },
+  { id: 'braise', label: '炖煮', art: 'x:noodles', pic: 'dongpo' },
+  { id: 'stirfry', label: '炒菜', art: 'cooking', pic: 'kungpao' },
+  { id: 'steam', label: '蒸菜', art: 'dumpling', pic: 'garlic-shrimp' },
+  { id: 'salad', label: '凉拌沙拉', art: 'green-salad', pic: 'smashed-cucumber' },
+  { id: 'main', label: '主食', art: 'cooked-rice', pic: 'dandan' },
+  { id: 'light', label: '轻食', art: 'bowl-with-spoon', pic: 'quinoa-chicken' },
+  { id: 'dessert', label: '甜品', art: 'custard', pic: 'basi-digua' },
 ]
+/** Small photo crops made from the owner's overhead dish photos: 's' = 144px square (chips), 'c' = 336×360 (cuisine cards). */
+export const thumb = (recipeId: string, kind: 's' | 'c') => `${import.meta.env.BASE_URL}photos/thumbs/${recipeId}-${kind}.jpg`
 export const CAT_LABEL = Object.fromEntries(CATS.map((c) => [c.id, c.label])) as Record<Cat, string>
 
 export type Cuisine = 'home' | 'zhe' | 'yue' | 'lu' | 'chuan' | 'yu' | 'hui' | 'xiang' | 'west'
-export const CUISINES: { id: Cuisine; label: string; sub: string; art: string }[] = [
-  { id: 'zhe', label: '浙菜', sub: '杭帮 · 清鲜', art: 'teacup-without-handle' },
-  { id: 'yue', label: '粤菜', sub: '原汁 · 清淡', art: 'dumpling' },
-  { id: 'lu', label: '鲁菜', sub: '咸鲜 · 醇厚', art: 'x:noodles' },
-  { id: 'chuan', label: '川菜', sub: '麻辣 · 百味', art: 'hot-pepper' },
-  { id: 'yu', label: '豫菜', sub: '五味调和', art: 'x:flour' },
-  { id: 'hui', label: '徽菜', sub: '重油 · 重火', art: 'mushroom' },
-  { id: 'xiang', label: '湘菜', sub: '香辣 · 鲜', art: 'bell-pepper' },
-  { id: 'west', label: '西餐', sub: '轻食 · 烘焙', art: 'spaghetti' },
-  { id: 'home', label: '家常', sub: '快手 · 下饭', art: 'cooking' },
+/** `pic` = a typical dish of the cuisine, shown as the card photo. */
+export const CUISINES: { id: Cuisine; label: string; sub: string; art: string; pic: string }[] = [
+  { id: 'zhe', label: '浙菜', sub: '杭帮 · 清鲜', art: 'teacup-without-handle', pic: 'dongpo' },
+  { id: 'yue', label: '粤菜', sub: '原汁 · 清淡', art: 'dumpling', pic: 'claypot-rice' },
+  { id: 'lu', label: '鲁菜', sub: '咸鲜 · 醇厚', art: 'x:noodles', pic: 'sixi-meatball' },
+  { id: 'chuan', label: '川菜', sub: '麻辣 · 百味', art: 'hot-pepper', pic: 'mapo' },
+  { id: 'yu', label: '豫菜', sub: '五味调和', art: 'x:flour', pic: 'hulatang' },
+  { id: 'hui', label: '徽菜', sub: '重油 · 重火', art: 'mushroom', pic: 'hui-yipinguo' },
+  { id: 'xiang', label: '湘菜', sub: '香辣 · 鲜', art: 'bell-pepper', pic: 'chopped-chili-fish' },
+  { id: 'west', label: '西餐', sub: '轻食 · 烘焙', art: 'spaghetti', pic: 'bolognese' },
+  { id: 'home', label: '家常', sub: '快手 · 下饭', art: 'cooking', pic: 'tomato-egg' },
 ]
 export const CUISINE_LABEL = Object.fromEntries(CUISINES.map((c) => [c.id, c.label])) as Record<Cuisine, string>
 

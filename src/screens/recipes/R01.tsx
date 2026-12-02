@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
 import { Art, Dish } from '@/art'
 import { useApp, type Prefs } from '@/store/app'
-import { RECIPES, CATS, CUISINES, CAT_LABEL, CUISINE_LABEL, totalTime, DIFF, type Cat, type Cuisine, type Recipe } from '@/data/recipes'
+import { RECIPES, CATS, CUISINES, thumb, CAT_LABEL, CUISINE_LABEL, totalTime, DIFF, type Cat, type Cuisine, type Recipe } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
 import { TERMS } from '@/data/terms'
 import type { TermId } from '@/lib/solar'
@@ -76,12 +76,12 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
         </button>
       </div>
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-gutter pb-1 pt-3" role="tablist" aria-label={tr("分类")}>
-        {[{ id: undefined, label: tr("全部"), art: 'fork-and-knife-with-plate' }, { id: 'quick', label: tr("快手"), art: 'stopwatch' }, ...CATS].map((c) => {
+        {[{ id: undefined, label: tr("全部"), pic: 'hui-yipinguo' }, { id: 'quick', label: tr("快手"), pic: 'tomato-egg' }, ...CATS].map((c) => {
           const on = f.cat === c.id
           return (
             <button key={c.label} role="tab" aria-selected={on} onClick={() => update({ cat: c.id as any })}
               className={cn('press flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-1.5 pr-3.5 text-footnote transition-all duration-300', on ? 'bg-primary font-bold text-on-primary shadow-cta' : 'bg-card font-medium text-ink-2 shadow-card')}>
-              <span className={cn('grid h-7 w-7 place-items-center rounded-full', on ? 'bg-white/20' : 'bg-violet-mist')}><Art name={c.art} size={20} /></span>{c.label}
+              <img src={thumb(c.pic, 's')} alt="" width={28} height={28} loading="lazy" draggable={false} className={cn('h-7 w-7 shrink-0 rounded-full object-cover', on && 'ring-2 ring-white/70')} />{c.label}
             </button>
           )
         })}
@@ -95,10 +95,12 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
               {CUISINES.map((c) => {
                 const n = RECIPES.filter((r) => r.cuisine === c.id).length
                 return (
-                  <button key={c.id} onClick={() => push('R01', { cuisine: c.id, title: c.label })} className={cn('press relative flex h-[112px] shrink-0', isEn() ? 'w-[132px]' : 'w-[104px]', ' flex-col justify-end overflow-hidden rounded-card p-2.5 text-left shadow-card', prefs.cuisines.includes(c.id) ? 'bg-night' : 'bg-card')}>
-                    <Art name={c.art} size={isEn() ? 38 : 46} className="absolute right-1.5 top-2 drop-shadow-lg" />
-                    <span className={cn('text-headline', prefs.cuisines.includes(c.id) ? 'text-sun' : 'text-ink')}>{c.label}</span>
-                    <span className={cn('text-micro', prefs.cuisines.includes(c.id) ? 'text-white/70' : 'text-ink-3')}>{trf("{0} · {1} 道", c.sub, n)}</span>
+                  <button key={c.id} onClick={() => push('R01', { cuisine: c.id, title: c.label })} className={cn('press relative flex h-[112px] shrink-0', isEn() ? 'w-[132px]' : 'w-[104px]', ' flex-col justify-end overflow-hidden rounded-card bg-night p-2.5 text-left shadow-card')}>
+                    <img src={thumb(c.pic, 'c')} alt="" loading="lazy" draggable={false} className="food-grade absolute inset-0 h-full w-full object-cover" />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                    {prefs.cuisines.includes(c.id) && <span className="absolute left-2 top-2 rounded-full bg-sun px-1.5 py-px text-[10px] font-bold text-onlight">{tr("常吃")}</span>}
+                    <span className="relative text-headline text-white">{c.label}</span>
+                    <span className="relative text-micro text-white/80">{trf("{0} · {1} 道", c.sub, n)}</span>
                   </button>
                 )
               })}

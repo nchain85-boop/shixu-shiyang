@@ -13,9 +13,11 @@ import { useCartUi } from './ui'
 import { INGREDIENTS, cartCat } from '@/data/ingredients'
 import { RECIPE } from '@/data/recipes'
 import { lineNeed, lineQty, fmtQty, linePrice, stepFor, recipeName, type CartLine } from '@/lib/cart'
+import { photoFor } from '@/data/photos'
 import { cn, yuan } from '@/lib/utils'
 
-const CATS = [{ k: '全部', art: 'basket' }, { k: '蔬果', art: 'tomato' }, { k: '蛋豆', art: 'egg' }, { k: '肉禽', art: 'poultry-leg' }, { k: '调味', art: 'salt' }]
+/** Category tabs: the owner's ingredient photos (全部 keeps the brand basket). */
+const CATS = [{ k: '全部', pic: '' }, { k: '蔬果', pic: 'i:tomato' }, { k: '蛋豆', pic: 'i:egg' }, { k: '肉禽', pic: 'i:chicken' }, { k: '调味', pic: 'i:soy-sauce' }]
 
 export function recipeProgress(cart: CartLine[], rid: string) {
   const ls = cart.filter((l) => l.sources.some((s) => s.recipeId === rid))
@@ -120,7 +122,7 @@ export default function C01() {
           const on = cat === c.k
           return (
             <button key={c.k} onClick={() => set({ cat: c.k })} aria-pressed={on} className={cn('press flex flex-col items-center gap-1 rounded-inner py-2 transition-all duration-300', on ? 'bg-violet-soft ring-2 ring-primary' : 'bg-card shadow-card')}>
-              <Art name={c.art} size={28} /><span className={cn('text-caption', on ? 'font-bold text-violet-ink' : 'text-ink-2')}>{tr(c.k)}<span className="tnum ml-0.5 text-ink-3">{n}</span></span>
+              {c.pic ? <img src={photoFor(c.pic)} alt="" width={28} height={28} loading="lazy" className="h-7 w-7 rounded-full object-cover" /> : <Art name="basket" size={28} />}<span className={cn('text-caption', on ? 'font-bold text-violet-ink' : 'text-ink-2')}>{tr(c.k)}<span className="tnum ml-0.5 text-ink-3">{n}</span></span>
             </button>
           )
         })}
