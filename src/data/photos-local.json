@@ -1528,5 +1528,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "i:avocado": {
+  "file": "ing-avocado.jpg",
+  "title": "Avocado",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:sweet-potato": {
+  "file": "ing-sweet-potato.jpg",
+  "title": "Sweet potato",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:spinach": {
+  "file": "ing-spinach.jpg",
+  "title": "Spinach",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:cucumber": {
+  "file": "ing-cucumber.jpg",
+  "title": "Cucumber",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:potato": {
+  "file": "ing-potato.jpg",
+  "title": "Potato",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:lamb": {
+  "file": "ing-lamb.jpg",
+  "title": "Lamb",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:broccoli": {
+  "file": "ing-broccoli.jpg",
+  "title": "Broccoli",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:carrot": {
+  "file": "ing-carrot.jpg",
+  "title": "Carrot",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
