@@ -81,7 +81,7 @@
   "page": ""
  },
  "i:tripe": {
-  "file": "tripe.jpg",
+  "file": "ing-tripe.jpg",
   "title": "Honeycomb tripe",
   "author": "应用方提供",
   "source": "应用方提供",
@@ -90,8 +90,8 @@
   "page": ""
  },
  "i:ham": {
-  "file": "cured-pork.jpg",
-  "title": "Cured pork belly",
+  "file": "ing-ham.jpg",
+  "title": "Jinhua ham",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -108,8 +108,8 @@
   "page": ""
  },
  "i:pork-lean": {
-  "file": "pork-tenderloin.jpg",
-  "title": "Pork tenderloin",
+  "file": "ing-pork-lean.jpg",
+  "title": "Lean pork",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
