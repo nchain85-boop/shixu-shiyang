@@ -9,7 +9,7 @@
   "page": ""
  },
  "i:mascarpone": {
-  "file": "mascarpone.jpg",
+  "file": "ing-mascarpone.jpg",
   "title": "Mascarpone",
   "author": "应用方提供",
   "source": "应用方提供",
@@ -18,8 +18,8 @@
   "page": ""
  },
  "i:tremella": {
-  "file": "tremella.jpg",
-  "title": "Dried snow fungus",
+  "file": "ing-tremella.jpg",
+  "title": "White fungus",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -27,8 +27,8 @@
   "page": ""
  },
  "i:osmanthus": {
-  "file": "osmanthus.jpg",
-  "title": "Osmanthus syrup",
+  "file": "ing-osmanthus.jpg",
+  "title": "Osmanthus",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -36,8 +36,8 @@
   "page": ""
  },
  "i:oyster-sauce": {
-  "file": "oyster-sauce.jpg",
-  "title": "Thick dark sauce on a spoon",
+  "file": "ing-oyster-sauce.jpg",
+  "title": "Oyster sauce",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -45,7 +45,7 @@
   "page": ""
  },
  "i:sesame-oil": {
-  "file": "sesame-oil.jpg",
+  "file": "ing-sesame-oil.jpg",
   "title": "Sesame oil",
   "author": "应用方提供",
   "source": "应用方提供",
@@ -54,7 +54,7 @@
   "page": ""
  },
  "i:rock-sugar": {
-  "file": "rock-sugar.jpg",
+  "file": "ing-rock-sugar.jpg",
   "title": "Rock sugar",
   "author": "应用方提供",
   "source": "应用方提供",
@@ -63,8 +63,8 @@
   "page": ""
  },
  "i:wine": {
-  "file": "shaoxing-wine.jpg",
-  "title": "Shaoxing cooking wine",
+  "file": "ing-wine.jpg",
+  "title": "Shaoxing wine",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -72,9 +72,9 @@
   "page": ""
  },
  "i:vinegar": {
-  "file": "zhenjiang-vinegar.jpg",
+  "file": "ing-vinegar.jpg",
   "title": "Zhenjiang vinegar",
-  "author": "Omnivore's Cookbook (omnivorescookbook.com)",
+  "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
   "licenseUrl": "",
@@ -126,8 +126,8 @@
   "page": ""
  },
  "i:yam": {
-  "file": "chinese-yam.jpg",
-  "title": "Yam",
+  "file": "ing-yam.jpg",
+  "title": "Chinese yam",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -135,7 +135,7 @@
   "page": ""
  },
  "i:lotus-root": {
-  "file": "lotus-root.jpg",
+  "file": "ing-lotus-root.jpg",
   "title": "Lotus root",
   "author": "应用方提供",
   "source": "应用方提供",
@@ -144,17 +144,17 @@
   "page": ""
  },
  "i:bamboo": {
-  "file": "winter-bamboo.jpg",
-  "title": "Peeled bamboo shoots",
-  "author": "Ying Chen",
+  "file": "ing-bamboo.jpg",
+  "title": "Winter bamboo shoots",
+  "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
  },
  "r:osmanthus-lotus": {
-  "file": "osmanthus-lotus.jpg",
-  "title": "Osmanthus sticky-rice lotus root",
+  "file": "dishes/osmanthus-lotus-45.jpg",
+  "title": "Osmanthus sticky-rice lotus root, 45°",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -162,7 +162,7 @@
   "page": ""
  },
  "i:daikon": {
-  "file": "daikon.jpg",
+  "file": "ing-daikon.jpg",
   "title": "Daikon",
   "author": "应用方提供",
   "source": "应用方提供",
