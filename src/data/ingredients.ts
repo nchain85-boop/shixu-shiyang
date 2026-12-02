@@ -3,6 +3,7 @@ import { DETAILS_B } from './ing-details-b'
 import { DETAILS_C } from './ing-details-c'
 import type { Detail } from './ing-detail-types'
 import { NUTR_EXTRA } from './ing-nutr-extra'
+import { SOURCE, STORY, SUBS, BAD, SERVING, MINERALS, ALLERGEN_FIX, MONTH_FIX, TECH, STORE_FIX, NEW_INGREDIENTS } from './ing-content-2'
 /** Ingredient catalogue. Nutrition: reference values per 100 g edible portion from
  *  《中国食物成分表（标准版·第6版）》(rounded). Prices: Hangzhou market reference, Nov 2026 (demo data). */
 export type Group = 'veg' | 'fruit' | 'protein' | 'soy' | 'staple' | 'season'
@@ -29,6 +30,13 @@ export interface Ingredient {
   prep?: string[] // how to prepare it
   months?: number[] // in-season months; undefined = all year
   nEst?: boolean // nutrition is an estimate, not from the cited table
+  story?: string // why it is eaten at this time of year
+  sub?: string // what to use instead
+  bad?: string // how to tell it has gone off
+  serving?: { g: number; label: string } // a realistic portion where per-100 g would mislead
+  minerals?: { na?: number; ca?: number; k?: number } // mg per 100 g, reference values
+  tech?: string // technique page id
+  allergens?: string[] // allergen tags as a list (from `allergen`, split on 、)
   photo?: string // set from the photo manifest
   tint?: string // average colour of the photo, shown while it loads
 }
@@ -165,7 +173,10 @@ export const INGREDIENTS: Record<string, Ingredient> = Object.fromEntries(
 export const ing = (id: string) => INGREDIENTS[id]
 
 /** Fill the gaps from the detail files (Chinese text; English is applied in i18n/content.ts). Never overrides existing data. */
-export const DETAILS: Record<string, Detail> = { ...DETAILS_A, ...DETAILS_B, ...DETAILS_C }
+// New ingredients (spring bamboo, peach, leek) are added before the detail pass so they get the same treatment
+for (const x of NEW_INGREDIENTS) INGREDIENTS[x.id] = { id: x.id, name: x.name, group: x.group, art: x.art, supply: x.supply, origin: x.origin, unit: x.unit, price: x.price }
+const NEW_DETAILS: Record<string, Detail> = Object.fromEntries(NEW_INGREDIENTS.map((x) => [x.id, { m: x.m, pick: x.pick, store: x.store as Detail['store'], eat: x.eat, pair: x.pair, prep: x.prep, n: x.n, est: true }]))
+export const DETAILS: Record<string, Detail> = { ...DETAILS_A, ...DETAILS_B, ...DETAILS_C, ...NEW_DETAILS }
 for (const [id, d] of Object.entries(DETAILS)) {
   const i = INGREDIENTS[id]; if (!i) continue
   if (!i.pick && d.pick) i.pick = d.pick.map((x) => x[0])
@@ -177,3 +188,14 @@ for (const [id, d] of Object.entries(DETAILS)) {
   i.months = d.m
 }
 for (const [id, n] of Object.entries(NUTR_EXTRA)) { const i = INGREDIENTS[id]; if (i && !i.n) { i.n = n; i.nEst = true } }
+// Second content pass (Chinese; English in i18n/content.ts)
+for (const [id, i] of Object.entries(INGREDIENTS)) {
+  const src = SOURCE[id]; if (src) { i.supply ??= src[0]; i.origin ??= src[1] }
+  if (MONTH_FIX[id]) i.months = MONTH_FIX[id]
+  if (ALLERGEN_FIX[id]) i.allergen = ALLERGEN_FIX[id]
+  i.allergens = i.allergen ? i.allergen.split('、') : undefined
+  const sf = STORE_FIX[id]; if (sf && i.store) i.store = i.store.map((x) => (sf[x.way] ? { ...x, text: sf[x.way][0] } : x))
+  i.story = STORY[id]?.[0]; i.sub = SUBS[id]?.[0]; i.bad = BAD[id]?.[0]
+  i.serving = SERVING[id] ? { g: SERVING[id][0], label: SERVING[id][1] } : undefined
+  i.minerals = MINERALS[id]; i.tech = TECH[id]
+}

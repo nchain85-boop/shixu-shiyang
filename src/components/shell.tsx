@@ -6,6 +6,7 @@ import { useApp } from '@/store/app'
 import { Dish, Art, IngImg } from '@/art'
 import { RECIPE, totalTime, DIFF, type Recipe } from '@/data/recipes'
 import { morphTo } from '@/lib/morph'
+import { DEMO_NOW } from '@/data/misc'
 import { INGREDIENTS } from '@/data/ingredients'
 
 /* ---------- Status bar (device preview only) ---------- */
@@ -235,10 +236,11 @@ export function IngredientTile({ id, note, className, square = true }: { id: str
     </div>
   )
 }
-export const supplyText = (s?: string) => (s === 'local' ? tr("本地当季") : s === 'outside' ? tr("外地供应") : tr("资料待核实"))
-export const SupplyBadge = ({ s }: { s?: string }) => (
+/** "本地当季" only when it is also in season now; a local item out of season is just "本地供应". */
+export const supplyText = (s?: string, months?: number[]) => (s === 'local' ? (!months || months.includes(DEMO_NOW.getMonth() + 1) ? tr("本地当季") : tr("本地供应")) : s === 'outside' ? tr("外地供应") : tr("资料待核实"))
+export const SupplyBadge = ({ s, months }: { s?: string; months?: number[] }) => (
   <span className={cn('inline-flex h-6 items-center rounded-full px-2 text-micro font-bold', s === 'local' ? 'bg-ok-soft text-ok' : s === 'outside' ? 'bg-sun-soft text-[#8A6100]' : 'bg-fill text-ink-3')}>
-    {supplyText(s)}
+    {supplyText(s, months)}
   </span>
 )
 

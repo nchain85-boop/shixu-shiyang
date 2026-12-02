@@ -1700,15 +1700,6 @@
   "licenseUrl": "",
   "page": ""
  },
- "i:leek": {
-  "file": "ing-leek.jpg",
-  "title": "Leek",
-  "author": "应用方提供",
-  "source": "应用方提供",
-  "license": "经应用方授权使用",
-  "licenseUrl": "",
-  "page": ""
- },
  "i:kiwi": {
   "file": "ing-kiwi.jpg",
   "title": "Kiwi",
@@ -1847,6 +1838,15 @@
  "cut:set-meal": {
   "file": "cutouts/set-meal.png",
   "title": "Set meal (composite of the three cut-outs above)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:green-onion": {
+  "file": "ing-leek.jpg",
+  "title": "Leek (Chinese 大葱)",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",

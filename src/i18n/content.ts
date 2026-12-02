@@ -1,6 +1,7 @@
 /** Swaps content data between Chinese and English in place. The first call snapshots the Chinese originals. */
 import { TERMS, CUSTOMS, SEASON_LABEL } from '@/data/terms'
 import { INGREDIENTS, GROUP_LABEL, DETAILS } from '@/data/ingredients'
+import { NEW_INGREDIENTS, SOURCE, STORY as ING_STORY, SUBS, BAD, SERVING, STORE_FIX } from '@/data/ing-content-2'
 import { RECIPES, RECIPE, TECHNIQUES, CATS, CUISINES, CAT_LABEL, CUISINE_LABEL, DIFF } from '@/data/recipes'
 import { STORY } from '@/data/misc'
 import { RECORDS } from '@/data/records'
@@ -40,13 +41,16 @@ export function applyContentLang(lang: Lang) {
   for (const k of Object.keys(SEASON_LABEL) as (keyof typeof SEASON_LABEL)[]) SEASON_LABEL[k] = en ? SEASON_EN[k] : ZH.season[k]
   for (const k of Object.keys(GROUP_LABEL) as (keyof typeof GROUP_LABEL)[]) GROUP_LABEL[k] = en ? GROUP_EN[k] : ZH.group[k]
   for (const [id, i] of Object.entries(INGREDIENTS)) {
-    const z = ZH.ings[id], e = EN_INGS[id] ?? { n: z.name }
+    const nw = NEW_INGREDIENTS.find((x) => x.id === id)
+    const z = ZH.ings[id], e = EN_INGS[id] ?? (nw ? { n: nw.en.n, o: nw.en.o } : { n: z.name })
     i.name = en ? e.n : z.name
     i.alias = en ? (z.alias ? e.a : undefined) : z.alias
-    i.origin = en ? (z.origin ? e.o : undefined) : z.origin
+    i.origin = en ? (z.origin ? e.o ?? SOURCE[id]?.[2] : undefined) : z.origin
+    i.story = en ? ING_STORY[id]?.[1] : z.story; i.sub = en ? SUBS[id]?.[1] : z.sub; i.bad = en ? BAD[id]?.[1] : z.bad
+    i.serving = z.serving ? { g: z.serving.g, label: en ? SERVING[id][2] : z.serving.label } : undefined
     const d = DETAILS[id]
     i.pick = en ? (z.pick ? e.p ?? d?.pick?.map((x) => x[1]) : undefined) : z.pick
-    if (z.store) i.store = z.store.map((s: any, k: number) => ({ way: s.way, text: en ? e.s?.[k] ?? d?.store?.[k]?.[2] ?? s.text : s.text }))
+    if (z.store) i.store = z.store.map((s: any, k: number) => ({ way: s.way, text: en ? STORE_FIX[id]?.[s.way]?.[1] ?? e.s?.[k] ?? d?.store?.[k]?.[2] ?? s.text : s.text }))
     i.eat = en ? (z.eat ? e.e ?? d?.eat?.[1] : undefined) : z.eat
     i.pair = en ? (z.pair ? e.r ?? d?.pair?.[1] : undefined) : z.pair
     i.prep = en ? d?.prep.map((x) => x[1]) : z.prep

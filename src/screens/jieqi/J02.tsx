@@ -132,7 +132,7 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
                     <span className="grid h-12 w-12 place-items-center rounded-thumb bg-violet-mist"><IngImg ing={i} size={44} /></span>
                     <span className="flex-1"><span className="block text-callout font-bold text-ink">{i.name}{i.alias && <span className="ml-1.5 text-caption font-normal text-ink-3">{trf("又名{0}", i.alias)}</span>}</span>
                       <span className="mt-0.5 block text-caption text-ink-3">{i.origin ?? tr("产地待核实")}</span></span>
-                    <SupplyBadge s={i.supply} /><ChevronRight className="h-4 w-4 text-ink-3" />
+                    <SupplyBadge s={i.supply} months={i.months} /><ChevronRight className="h-4 w-4 text-ink-3" />
                   </button>
                 ))}
               </div>

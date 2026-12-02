@@ -16,3 +16,6 @@ const TINT = tints as Record<string, string>
 for (const r of RECIPES) { const p = PHOTOS['r:' + r.id]; if (p) { r.art.photo = src(p); r.art.tint = TINT['r:' + r.id] } const t = PHOTOS['rt:' + r.id]; if (t) r.art.photoTall = src(t) }
 for (const [id, i] of Object.entries(INGREDIENTS)) { const p = PHOTOS['i:' + id]; if (p) { i.photo = src(p); i.tint = TINT['i:' + id] } }
 export const photoFor = (key: string) => (PHOTOS[key] ? src(PHOTOS[key]) : undefined)
+
+// Recipe allergen lists must include every allergen tag carried by their ingredients (the profile conflict check relies on them)
+for (const r of RECIPES) { const all = new Set(r.allergens); for (const x of r.ings) for (const a of INGREDIENTS[x.id]?.allergens ?? []) all.add(a); r.allergens = [...all] }
