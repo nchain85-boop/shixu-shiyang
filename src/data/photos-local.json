@@ -1168,5 +1168,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "rt:osmanthus-lotus": {
+  "file": "dishes/osmanthus-lotus-tall.jpg",
+  "title": "Osmanthus sticky-rice lotus root, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:tangerine": {
+  "file": "ing-tangerine.jpg",
+  "title": "Tangerines",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:shiitake": {
+  "file": "ing-shiitake.jpg",
+  "title": "Shiitake mushrooms",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:napa": {
+  "file": "ing-napa.jpg",
+  "title": "Napa cabbage",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:chestnut": {
+  "file": "ing-chestnut.jpg",
+  "title": "Chestnuts",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:egg": {
+  "file": "ing-egg.jpg",
+  "title": "Eggs",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:bokchoy": {
+  "file": "ing-bokchoy.jpg",
+  "title": "Bok choy",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:apple": {
+  "file": "ing-apple.jpg",
+  "title": "Apples",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
