@@ -25,7 +25,7 @@ import { appNow, ymd } from '@/lib/clock'
 
 // Owner-supplied: a hand lifting the lid off a clay pot of garlic prawns. Pre-cropped to lid + pot (public/photos).
 const HERO = photoFor('ui:login-hero')
-/** 780px copy for 2× screens; the full 1382px file is picked by 3× screens. */
+/** 780px copy for 2× screens; the full 1880px file is picked by 3× screens. */
 const HERO_2X = import.meta.env.BASE_URL + 'photos/login-hero-780.jpg'
 
 /** Country / region dialling codes with a local-number pattern (digits only, no trunk prefix). */
@@ -240,7 +240,7 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
       <div className="no-scrollbar h-full overflow-y-auto overscroll-contain pb-[calc(var(--safe-bottom)+16px)]">
         {/* Brand photograph, dissolving into the page */}
         <div className="relative h-[384px]">
-          {HERO && <img src={HERO} srcSet={`${HERO_2X} 780w, ${HERO} 1382w`} sizes="(max-width: 500px) 100vw, 390px" alt="" {...{ fetchpriority: "high" }} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" draggable={false} />}
+          {HERO && <img src={HERO} srcSet={`${HERO_2X} 780w, ${HERO} 1880w`} sizes="(max-width: 500px) 100vw, 390px" alt="" {...{ fetchpriority: "high" }} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" draggable={false} />}
           {/* Soft steam rising from the pot (hidden with reduce motion) */}
           {!reduceMotion && (
             <div aria-hidden className="steam pointer-events-none absolute inset-x-0 top-[22%] h-[42%]">
