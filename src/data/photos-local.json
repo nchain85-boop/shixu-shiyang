@@ -1240,5 +1240,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "i:pork": {
+  "file": "ing-pork.jpg",
+  "title": "Pork belly",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:chicken": {
+  "file": "ing-chicken.jpg",
+  "title": "Chicken breast",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:tomato": {
+  "file": "ing-tomato.jpg",
+  "title": "Tomatoes",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:tofu": {
+  "file": "ing-tofu.jpg",
+  "title": "Tofu",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:chili": {
+  "file": "ing-chili.jpg",
+  "title": "Chillies, fresh and dried",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:garlic": {
+  "file": "ing-garlic.jpg",
+  "title": "Garlic",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:ginger": {
+  "file": "ing-ginger.jpg",
+  "title": "Ginger",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:scallion": {
+  "file": "ing-scallion.jpg",
+  "title": "Scallions",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
