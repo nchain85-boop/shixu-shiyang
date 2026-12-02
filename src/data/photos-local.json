@@ -1042,5 +1042,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:smashed-cucumber": {
+  "file": "dishes/smashed-cucumber-45.jpg",
+  "title": "Smashed cucumber salad, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:smashed-cucumber": {
+  "file": "dishes/smashed-cucumber-tall.jpg",
+  "title": "Smashed cucumber salad, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:saliva-chicken": {
+  "file": "dishes/saliva-chicken-45.jpg",
+  "title": "Cold poached chicken in chilli oil, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:saliva-chicken": {
+  "file": "dishes/saliva-chicken-tall.jpg",
+  "title": "Cold poached chicken in chilli oil, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:bolognese": {
+  "file": "dishes/bolognese-45.jpg",
+  "title": "Spaghetti with tomato and meat sauce, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:bolognese": {
+  "file": "dishes/bolognese-tall.jpg",
+  "title": "Spaghetti with tomato and meat sauce, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:vinegar-napa": {
+  "file": "dishes/vinegar-napa-45.jpg",
+  "title": "Napa cabbage stir-fried with vinegar, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:vinegar-napa": {
+  "file": "dishes/vinegar-napa-tall.jpg",
+  "title": "Napa cabbage stir-fried with vinegar, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
