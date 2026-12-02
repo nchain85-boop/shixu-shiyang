@@ -898,5 +898,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "r:double-skin-milk": {
+  "file": "dishes/double-skin-milk-45.jpg",
+  "title": "Double-skin milk custard, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:double-skin-milk": {
+  "file": "dishes/double-skin-milk-tall.jpg",
+  "title": "Double-skin milk custard, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:oyster-lettuce": {
+  "file": "dishes/oyster-lettuce-45.jpg",
+  "title": "Lettuce with oyster sauce, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:oyster-lettuce": {
+  "file": "dishes/oyster-lettuce-tall.jpg",
+  "title": "Lettuce with oyster sauce, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:chopped-chili-fish": {
+  "file": "dishes/chopped-chili-fish-45.jpg",
+  "title": "Steamed fish head with chopped chillies, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:chopped-chili-fish": {
+  "file": "dishes/chopped-chili-fish-tall.jpg",
+  "title": "Steamed fish head with chopped chillies, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:black-bean-ribs": {
+  "file": "dishes/black-bean-ribs-45.jpg",
+  "title": "Steamed spare ribs in black bean sauce, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:black-bean-ribs": {
+  "file": "dishes/black-bean-ribs-tall.jpg",
+  "title": "Steamed spare ribs in black bean sauce, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
