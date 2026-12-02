@@ -1,7 +1,7 @@
 {
  "i:rice-cake": {
-  "file": "rice-cake.jpg",
-  "title": "Rice cakes",
+  "file": "ing-rice-cake.jpg",
+  "title": "Ningbo rice cakes",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -99,8 +99,8 @@
   "page": ""
  },
  "i:ribs": {
-  "file": "pork-ribs.jpg",
-  "title": "Pork ribs",
+  "file": "ing-ribs.jpg",
+  "title": "Spare ribs",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -117,7 +117,7 @@
   "page": ""
  },
  "i:winter-melon": {
-  "file": "winter-melon.jpg",
+  "file": "ing-winter-melon.jpg",
   "title": "Winter melon",
   "author": "应用方提供",
   "source": "应用方提供",
