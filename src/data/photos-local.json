@@ -1384,5 +1384,77 @@
   "license": "经应用方授权使用",
   "licenseUrl": "",
   "page": ""
+ },
+ "i:honey": {
+  "file": "ing-honey.jpg",
+  "title": "Honey",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:milk": {
+  "file": "ing-milk.jpg",
+  "title": "Milk",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:noodle": {
+  "file": "ing-noodle.jpg",
+  "title": "Noodles",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:rice": {
+  "file": "ing-rice.jpg",
+  "title": "Rice",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:sichuan-pepper": {
+  "file": "ing-sichuan-pepper.jpg",
+  "title": "Sichuan pepper",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:tofu-skin": {
+  "file": "ing-tofu-skin.jpg",
+  "title": "Tofu skin",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:vermicelli": {
+  "file": "ing-vermicelli.jpg",
+  "title": "Glass noodles",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:peanut": {
+  "file": "ing-peanut.jpg",
+  "title": "Peanuts",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
  }
 }
