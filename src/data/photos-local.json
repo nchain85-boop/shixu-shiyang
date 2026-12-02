@@ -219,9 +219,9 @@
   "file": "cutouts/set-meal.png",
   "title": "Set meal (composite of the three cut-outs above)",
   "author": "时序食养",
-  "source": "应用方合成",
-  "license": "Unsplash License",
-  "licenseUrl": "https://unsplash.com/license",
+  "source": "应用方提供（合成）",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
   "page": ""
  },
  "ui:login-hero": {
@@ -811,7 +811,7 @@
  },
  "r:ham-rice": {
   "file": "dishes/ham-rice-45.jpg",
-  "title": "Rice with salt pork and greens, overhead in pot",
+  "title": "Rice with salt pork and greens, 45°",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -1109,6 +1109,60 @@
  "rt:vinegar-napa": {
   "file": "dishes/vinegar-napa-tall.jpg",
   "title": "Napa cabbage stir-fried with vinegar, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:caesar": {
+  "file": "dishes/caesar-45.jpg",
+  "title": "Caesar salad, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:caesar": {
+  "file": "dishes/caesar-tall.jpg",
+  "title": "Caesar salad, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:avocado-toast": {
+  "file": "dishes/avocado-toast-45.jpg",
+  "title": "Avocado and egg toast, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:avocado-toast": {
+  "file": "dishes/avocado-toast-tall.jpg",
+  "title": "Avocado and egg toast, overhead (tall cards)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "r:quinoa-chicken": {
+  "file": "dishes/quinoa-chicken-45.jpg",
+  "title": "Quinoa and chicken bowl, 45°",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "rt:quinoa-chicken": {
+  "file": "dishes/quinoa-chicken-tall.jpg",
+  "title": "Quinoa and chicken bowl, overhead (tall cards)",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
