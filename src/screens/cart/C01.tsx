@@ -62,8 +62,7 @@ export default function C01() {
     const users = l.sources.filter((s) => s.recipeId).length
     const mine = source !== 'all' ? l.sources.find((s) => (s.recipeId ?? 'manual') === source) : null
     return (
-      <div className="flex items-center gap-1 border-b border-line py-2 last:border-0">
-        <Checkbox tone="ok" checked={l.done} onCheckedChange={(v) => mark(l, !!v)} aria-label={trf("{0}{1}", ing.name, l.done ? tr("移回待买") : tr("标为已备齐"))} className="-ml-2" />
+      <div className="flex items-center gap-2 border-b border-line py-2 last:border-0">
         <button onClick={() => push('C03', { lineKey: l.key })} className="press-soft flex min-w-0 flex-1 items-center gap-3 text-left">
           <span className="grid h-14 w-14 shrink-0 place-items-center rounded-thumb bg-gradient-to-b from-violet-mist to-violet-mist"><IngImg ing={ing} size={56} /></span>
           <span className="min-w-0 flex-1">
@@ -81,6 +80,7 @@ export default function C01() {
             <button aria-label={trf("增加{0}", ing.name)} onClick={() => setPlan(l.key, lineQty(l) + stepFor(l.unit))} className="press grid h-8 w-8 place-items-center rounded-full bg-card text-primary shadow-sm">+</button>
           </div>
         )}
+        <Checkbox tone="ok" checked={l.done} onCheckedChange={(v) => mark(l, !!v)} aria-label={trf("{0}{1}", ing.name, l.done ? tr("移回待买") : tr("标为已备齐"))} className="-mr-2" />
       </div>
     )
   }
@@ -218,8 +218,9 @@ export default function C01() {
           <div className="rounded-card bg-card px-3 shadow-card">
             {todo.map((l) => (
               <label key={l.key} className="flex min-h-[56px] items-center gap-2 border-b border-line last:border-0">
-                <Checkbox tone="ok" checked={l.done} onCheckedChange={(v) => setDone([l.key], !!v)} className="-ml-2" /><IngImg ing={INGREDIENTS[l.ing]} size={32} />
+                <IngImg ing={INGREDIENTS[l.ing]} size={32} />
                 <span className="flex-1 text-callout font-bold text-ink">{INGREDIENTS[l.ing].name}</span><span className="tnum text-callout font-bold text-ink">{fmtQty(lineQty(l), l.unit)}</span><span className="tnum w-14 text-right text-footnote text-primary">{yuan(price(l))}</span>
+                <Checkbox tone="ok" checked={l.done} onCheckedChange={(v) => setDone([l.key], !!v)} className="-mr-2" />
               </label>
             ))}
           </div>

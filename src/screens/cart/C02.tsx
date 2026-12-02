@@ -125,13 +125,13 @@ export function CartSheet() {
             return (
               <div key={x.ing + x.unit} className={cn('rounded-card bg-card p-3 shadow-card transition-opacity', !x.on && 'opacity-60')}>
                 <div className="flex items-center gap-1">
-                  {p.mode !== 'edit' && <Checkbox checked={x.on} onCheckedChange={(v) => set(i, { on: !!v })} aria-label={trf("选择{0}", ing.name)} className="-ml-2" />}
                   <span className="grid h-11 w-11 place-items-center rounded-thumb bg-violet-mist"><IngImg ing={ing} size={44} decorative /></span>
                   <span className="ml-2 min-w-0 flex-1">
                     <span className="block text-callout font-bold text-ink">{ing.name}</span>
                     <span className="block text-caption text-ink-3">{r ? trf("本菜需要 {0}", fmtQty(x.need, x.unit)) : p.mode === 'edit' ? trf("需求合计 {0}", fmtQty(x.need, x.unit)) : tr("手动添加")}</span>
                   </span>
                   <span className="tnum text-footnote font-bold text-primary">{yuan(linePrice(x.ing, +x.qty || 0, x.unit))}</span>
+                  {p.mode !== 'edit' && <Checkbox checked={x.on} onCheckedChange={(v) => set(i, { on: !!v })} aria-label={trf("选择{0}", ing.name)} className="-mr-2" />}
                 </div>
                 {x.on && (
                   <>

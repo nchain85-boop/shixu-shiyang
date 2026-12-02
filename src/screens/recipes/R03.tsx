@@ -72,11 +72,11 @@ export default function R03({ id, serves: s0, missing = [] }: { id: string; serv
           {r.ings.map((x) => {
             const q = scaleQty(x.q, r.serves, serves, x.u), on = have.includes(x.id), ing = INGREDIENTS[x.id]
             return (
-              <div key={x.id} data-check={'ing-' + x.id} className={cn('flex min-h-[80px] items-center gap-1 border-b border-line py-2 last:border-0', blocker === 'ing-' + x.id && 'rounded-thumb bg-bad-soft')}>
-                <Checkbox tone="ok" checked={on} onCheckedChange={(v) => { setHave((h) => (v ? [...h, x.id] : h.filter((k) => k !== x.id))); setBlocker(null) }} aria-label={trf("{0}已在手边", ing.name)} className="-ml-2" />
+              <div key={x.id} data-check={'ing-' + x.id} className={cn('flex min-h-[80px] items-center gap-2 border-b border-line py-2 last:border-0', blocker === 'ing-' + x.id && 'rounded-thumb bg-bad-soft')}>
                 <span className="relative grid h-[64px] w-[64px] shrink-0 place-items-center overflow-hidden rounded-[10px] bg-violet-mist"><IngImg ing={ing} size={52} fill decorative /></span><span className="ml-3 flex-1 text-callout text-ink">{ing.name}</span>
                 {missing.includes(x.id) && !on && <button onClick={() => openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves, preselect: [x.id] } })} className="press-soft flex h-9 items-center gap-1 px-2 text-caption font-bold text-primary"><ShoppingBasket className="h-3.5 w-3.5" />{tr("去采购")}</button>}
                 <span className="tnum text-footnote font-bold text-ink-2">{q === null ? unitLabel(x.u) : `${q} ${unitLabel(x.u)}`}</span>
+                <Checkbox tone="ok" checked={on} onCheckedChange={(v) => { setHave((h) => (v ? [...h, x.id] : h.filter((k) => k !== x.id))); setBlocker(null) }} aria-label={trf("{0}已在手边", ing.name)} className="-mr-2" />
               </div>
             )
           })}
@@ -92,8 +92,8 @@ export default function R03({ id, serves: s0, missing = [] }: { id: string; serv
             </div>
           ) : r.allergens.length ? (
             <label className="mt-1 flex min-h-[52px] items-center gap-1">
-              <Checkbox tone="ok" checked={allergyOk} onCheckedChange={(v) => { setAllergyOk(!!v); setBlocker(null) }} className="-ml-2" />
-              <span className="text-callout text-ink">{trf("含{0} · 已确认今天一起吃的人都没有相关过敏", joinT(r.allergens))}</span>
+              <span className="flex-1 text-callout text-ink">{trf("含{0} · 已确认今天一起吃的人都没有相关过敏", joinT(r.allergens))}</span>
+              <Checkbox tone="ok" checked={allergyOk} onCheckedChange={(v) => { setAllergyOk(!!v); setBlocker(null) }} className="-mr-2" />
             </label>
           ) : <p className="mt-1 flex items-center gap-2 text-subhead text-ok"><CheckCircle2 className="h-4 w-4" />{tr("配方不含常见过敏原 · 档案：无已知过敏")}</p>}
         </section>
@@ -102,7 +102,7 @@ export default function R03({ id, serves: s0, missing = [] }: { id: string; serv
           <Group title={tr("必要设备")} n={tools.length} total={r.tools.length}>
             {r.tools.map((t) => (
               <label key={t} className="flex min-h-[52px] items-center gap-1 border-b border-line last:border-0">
-                <Checkbox tone="ok" checked={tools.includes(t)} onCheckedChange={(v) => { setTools((x) => (v ? [...x, t] : x.filter((k) => k !== t))); setBlocker(null) }} className="-ml-2" /><span className="text-callout text-ink">{trf("{0}已清洗、可用", tr(t))}</span>
+                <span className="flex-1 text-callout text-ink">{trf("{0}已清洗、可用", tr(t))}</span><Checkbox tone="ok" checked={tools.includes(t)} onCheckedChange={(v) => { setTools((x) => (v ? [...x, t] : x.filter((k) => k !== t))); setBlocker(null) }} className="-mr-2" />
               </label>
             ))}
           </Group>

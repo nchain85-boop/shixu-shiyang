@@ -57,9 +57,9 @@ export default function R05({ sessionId }: { sessionId: string }) {
         <div className="mt-2 rounded-panel bg-card px-3 shadow-card">
           {items.map(({ id, Icon, title, text }) => (
             <label key={id} className="flex min-h-[64px] items-center gap-2 border-b border-line py-2 last:border-0">
-              <Checkbox tone="ok" checked={checks.includes(id)} onCheckedChange={(v) => setChecks((c) => (v ? [...c, id] : c.filter((x) => x !== id)))} className="-ml-1.5" />
               <span className="grid h-10 w-10 place-items-center rounded-thumb bg-violet-mist"><Icon className="h-5 w-5 text-primary" /></span>
               <span className="flex-1"><span className="block text-callout font-bold text-ink">{title}</span><span className="text-caption text-ink-3">{text}</span></span>
+              <Checkbox tone="ok" checked={checks.includes(id)} onCheckedChange={(v) => setChecks((c) => (v ? [...c, id] : c.filter((x) => x !== id)))} className="-mr-1.5" />
             </label>
           ))}
         </div>
