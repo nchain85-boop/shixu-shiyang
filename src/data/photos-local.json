@@ -1206,8 +1206,8 @@
   "page": ""
  },
  "i:chicken": {
-  "file": "ing-chicken.jpg",
-  "title": "Chicken breast",
+  "file": "ing-chicken-leg.jpg",
+  "title": "Chicken legs and pieces",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
@@ -1847,6 +1847,33 @@
  "i:green-onion": {
   "file": "ing-leek.jpg",
   "title": "Leek (Chinese 大葱)",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:peach": {
+  "file": "ing-peach.jpg",
+  "title": "White peaches",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:spring-bamboo": {
+  "file": "ing-spring-bamboo.jpg",
+  "title": "Spring bamboo shoots",
+  "author": "应用方提供",
+  "source": "应用方提供",
+  "license": "经应用方授权使用",
+  "licenseUrl": "",
+  "page": ""
+ },
+ "i:leek": {
+  "file": "ing-leek.jpg",
+  "title": "Chinese chives",
   "author": "应用方提供",
   "source": "应用方提供",
   "license": "经应用方授权使用",
