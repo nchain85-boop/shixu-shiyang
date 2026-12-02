@@ -1,6 +1,6 @@
 /** Swaps content data between Chinese and English in place. The first call snapshots the Chinese originals. */
 import { TERMS, CUSTOMS, SEASON_LABEL } from '@/data/terms'
-import { INGREDIENTS, GROUP_LABEL } from '@/data/ingredients'
+import { INGREDIENTS, GROUP_LABEL, DETAILS } from '@/data/ingredients'
 import { RECIPES, RECIPE, TECHNIQUES, CATS, CUISINES, CAT_LABEL, CUISINE_LABEL, DIFF } from '@/data/recipes'
 import { STORY } from '@/data/misc'
 import { RECORDS } from '@/data/records'
@@ -44,10 +44,12 @@ export function applyContentLang(lang: Lang) {
     i.name = en ? e.n : z.name
     i.alias = en ? (z.alias ? e.a : undefined) : z.alias
     i.origin = en ? (z.origin ? e.o : undefined) : z.origin
-    i.pick = en ? (z.pick ? e.p : undefined) : z.pick
-    if (z.store) i.store = z.store.map((s: any, k: number) => ({ way: s.way, text: en ? e.s?.[k] ?? s.text : s.text }))
-    i.eat = en ? (z.eat ? e.e : undefined) : z.eat
-    i.pair = en ? (z.pair ? e.r : undefined) : z.pair
+    const d = DETAILS[id]
+    i.pick = en ? (z.pick ? e.p ?? d?.pick?.map((x) => x[1]) : undefined) : z.pick
+    if (z.store) i.store = z.store.map((s: any, k: number) => ({ way: s.way, text: en ? e.s?.[k] ?? d?.store?.[k]?.[2] ?? s.text : s.text }))
+    i.eat = en ? (z.eat ? e.e ?? d?.eat?.[1] : undefined) : z.eat
+    i.pair = en ? (z.pair ? e.r ?? d?.pair?.[1] : undefined) : z.pair
+    i.prep = en ? d?.prep.map((x) => x[1]) : z.prep
   }
   RECIPES.forEach((r, k) => {
     const z = ZH.recipes[k], e = EN_RECIPES[r.id]

@@ -1,3 +1,8 @@
+import { DETAILS_A } from './ing-details-a'
+import { DETAILS_B } from './ing-details-b'
+import { DETAILS_C } from './ing-details-c'
+import type { Detail } from './ing-detail-types'
+import { NUTR_EXTRA } from './ing-nutr-extra'
 /** Ingredient catalogue. Nutrition: reference values per 100 g edible portion from
  *  《中国食物成分表（标准版·第6版）》(rounded). Prices: Hangzhou market reference, Nov 2026 (demo data). */
 export type Group = 'veg' | 'fruit' | 'protein' | 'soy' | 'staple' | 'season'
@@ -21,6 +26,9 @@ export interface Ingredient {
   n?: { kcal: number; p: number; f: number; c: number; fiber?: number; vc?: number }
   price?: { v: number; per: string } // ¥ per unit label
   unit: string // default shopping unit
+  prep?: string[] // how to prepare it
+  months?: number[] // in-season months; undefined = all year
+  nEst?: boolean // nutrition is an estimate, not from the cited table
   photo?: string // set from the photo manifest
   tint?: string // average colour of the photo, shown while it loads
 }
@@ -155,3 +163,17 @@ export const INGREDIENTS: Record<string, Ingredient> = Object.fromEntries(
   ].map((x) => [x.id, x]),
 )
 export const ing = (id: string) => INGREDIENTS[id]
+
+/** Fill the gaps from the detail files (Chinese text; English is applied in i18n/content.ts). Never overrides existing data. */
+export const DETAILS: Record<string, Detail> = { ...DETAILS_A, ...DETAILS_B, ...DETAILS_C }
+for (const [id, d] of Object.entries(DETAILS)) {
+  const i = INGREDIENTS[id]; if (!i) continue
+  if (!i.pick && d.pick) i.pick = d.pick.map((x) => x[0])
+  if (!i.store && d.store) i.store = d.store.map(([way, zh]) => ({ way, text: zh }))
+  if (!i.eat && d.eat) i.eat = d.eat[0]
+  if (!i.pair && d.pair) i.pair = d.pair[0]
+  if (!i.n && d.n) { i.n = d.n; i.nEst = !!d.est }
+  i.prep = d.prep.map((x) => x[0])
+  i.months = d.m
+}
+for (const [id, n] of Object.entries(NUTR_EXTRA)) { const i = INGREDIENTS[id]; if (i && !i.n) { i.n = n; i.nEst = true } }

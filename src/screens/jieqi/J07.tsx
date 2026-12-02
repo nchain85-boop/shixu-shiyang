@@ -9,6 +9,10 @@ import { useApp } from '@/store/app'
 import { INGREDIENTS, GROUP_LABEL } from '@/data/ingredients'
 import { RECIPES } from '@/data/recipes'
 import { fmtQty, lineQty } from '@/lib/cart'
+import { TERMS } from '@/data/terms'
+import { DEMO_NOW } from '@/data/misc'
+import { TermSeal } from '@/components/term-seal'
+import { cn } from '@/lib/utils'
 
 /** J07 食材详情 — exploration order vs. shopping order depends on where it was opened from. */
 export default function J07({ id, from = 'explore', lineKey }: { id: string; from?: 'explore' | 'cart'; lineKey?: string }) {
@@ -29,6 +33,54 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
         : <p className="mt-2 text-subhead text-ink-3">{tr("挑选资料暂缺")}</p>}
     </section>
   )
+  // When it is in season, and the solar terms that feature it
+  const terms = (Object.keys(TERMS) as (keyof typeof TERMS)[]).filter((t) => TERMS[t].foods.includes(id))
+  const nowM = DEMO_NOW.getMonth() + 1
+  const inSeason = !i.months || i.months.includes(nowM)
+  const Season = (
+    <section className="rounded-card bg-card p-4 shadow-card">
+      <div className="flex items-baseline justify-between"><h2 className="text-headline text-ink">{tr("什么时候吃")}</h2>
+        <span className={cn('text-caption font-bold', inSeason ? 'text-ok' : 'text-ink-3')}>{!i.months ? tr("全年供应") : inSeason ? tr("正当季") : tr("现在不是当季")}</span></div>
+      <div className="mt-3 grid grid-cols-12 gap-1" role="img" aria-label={i.months ? trf("当季月份：{0}", i.months.map((m) => trf("{0} 月", m)).join('、')) : tr("全年供应")}>
+        {Array.from({ length: 12 }, (_, k) => k + 1).map((m) => {
+          const on = !i.months || i.months.includes(m)
+          return (
+            <span key={m} className="flex flex-col items-center gap-1">
+              <span className={cn('h-2 w-full rounded-full', on ? (i.months ? 'bg-sun-deep' : 'bg-[rgb(var(--c-soft))]') : 'bg-fill', m === nowM && 'ring-2 ring-ink ring-offset-1 ring-offset-card')} />
+              <span className={cn('tnum text-[10px] leading-none', m === nowM ? 'font-bold text-ink' : 'text-ink-3')}>{m}</span>
+            </span>
+          )
+        })}
+      </div>
+      {!!terms.length && (
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="text-caption text-ink-3">{tr("节气推荐")}</p>
+          <div className="no-scrollbar -mx-1 mt-2 flex gap-2 overflow-x-auto px-1">
+            {terms.map((t) => (
+              <button key={t} onClick={() => push('J05', { id: t })} className="press flex shrink-0 items-center gap-2 rounded-full bg-fill py-1 pl-1 pr-3">
+                <TermSeal id={t} size={30} /><span className="text-footnote font-semibold text-ink">{TERMS[t].name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+  const Prep = i.prep?.length ? (
+    <section className="rounded-card bg-card p-4 shadow-card">
+      <h2 className="text-headline text-ink">{tr("怎么处理")}</h2>
+      <ol className="mt-2 space-y-2.5">
+        {i.prep.map((p, k) => (
+          <li key={k} className="flex gap-2.5 text-subhead text-ink-2"><span className="tnum mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sun-soft text-[11px] font-bold text-[#6B4C00]">{k + 1}</span><span>{p}</span></li>
+        ))}
+      </ol>
+    </section>
+  ) : null
+  const n = i.n
+  const highlights = n ? [
+    n.kcal <= 40 && tr('低热量'), n.p >= 15 && tr('高蛋白'), (n.fiber ?? 0) >= 3 && tr('富含膳食纤维'),
+    (n.vc ?? 0) >= 30 && tr('富含维生素 C'), n.f <= 1 && n.kcal > 40 && tr('低脂'),
+  ].filter(Boolean) as string[] : []
   const Hero = (
     <div className="relative mx-gutter overflow-hidden rounded-panel bg-gradient-to-br from-violet-soft to-[#FFF3D1] p-5 shadow-card">
       <div className="relative z-10 w-[58%]">
@@ -77,7 +129,9 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
       {cart ? <div className="px-gutter">{Pick}</div> : PhotoHero}
       <div className="space-y-3 px-gutter pt-3">
         {cart && Hero}
+        {!cart && Season}
         {!cart && Pick}
+        {Prep}
         <section className="rounded-card bg-card px-4 pt-2 shadow-card">
           <h2 className="pt-2 text-headline text-ink">{tr("怎么存")}</h2>
           {i.store ? (
@@ -108,7 +162,8 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
               </tbody>
             </table>
           ) : <p className="mt-2 text-subhead text-ink-3">{tr("暂无可核验的营养数据")}</p>}
-          <p className="mt-2 text-caption text-ink-3">{tr("来源：《中国食物成分表（标准版·第 6 版）》参考值")}</p>
+          {!!highlights.length && <div className="mt-3 flex flex-wrap gap-1.5">{highlights.map((h) => <span key={h} className="rounded-full bg-ok-soft px-2.5 py-1 text-caption font-bold text-ok">{h}</span>)}</div>}
+          <p className="mt-2 text-caption text-ink-3">{i.nEst ? tr("按常见食物成分参考值估算，仅供参考") : tr("来源：《中国食物成分表（标准版·第 6 版）》参考值")}</p>
           {i.price && <p className="mt-1 text-caption text-ink-3">{trf("参考价 {0} 元/{1} · 杭州 · 2026 年 11 月 · 示例数据", i.price.v, unitLabel(i.price.per))}</p>}
         </section>
       </div>

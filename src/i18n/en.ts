@@ -328,4 +328,5 @@ Object.assign(EN, {
   '这次跟做已经结束': 'This cooking session has ended', '完成的菜会保存在「我的 · 餐食记录」里，随时可以补上照片和心得。': 'Finished dishes are saved in Me · Meal records. You can add a photo and notes any time.', '查看餐食记录': 'View meal records',
   '登录后开始记录每一顿节气饭': 'Sign in to record every seasonal meal', '你的下厨记录、口味变化和营养回顾会显示在这里。': 'Your cooking records, taste trends and nutrition review will appear here.', '保存餐食照片与心得，私密或公开分享': 'Save meal photos and notes, private or shared', '下厨日历、常做菜和营养轮廓': 'Cooking calendar, favourite dishes and nutrition profile', '收藏与偏好在设备间同步': 'Favourites and preferences sync across devices', '开始记录': 'start recording',
   '今日交节': 'A new solar term begins today', '{0}到了': '{0} is here', '北京时间 {0} 交节 · {1}': 'Began at {0} Beijing time · {1}',
+  '什么时候吃': 'When to eat it', '全年供应': 'Available all year', '正当季': 'In season now', '现在不是当季': 'Out of season now', '当季月份：{0}': 'In season: {0}', '节气推荐': 'Featured in these solar terms', '怎么处理': 'How to prepare', '低热量': 'Low calorie', '高蛋白': 'High protein', '富含膳食纤维': 'High fibre', '富含维生素 C': 'Rich in vitamin C', '低脂': 'Low fat', '按常见食物成分参考值估算，仅供参考': 'Estimated from common food composition values; for reference only',
 })
