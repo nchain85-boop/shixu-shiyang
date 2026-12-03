@@ -1,6 +1,6 @@
 import { tr, trf, joinT, isEn, mdLong, tSoft } from '@/lib/i18n'
 import * as React from 'react'
-import { Search, SlidersHorizontal, X, RotateCcw, ChevronRight } from 'lucide-react'
+import { Search, SlidersHorizontal, X, RotateCcw, ChevronRight , RotateCw } from 'lucide-react'
 import { Page, LargeTitle, NavBar, RecipeRow, RecipeCard, Chip, Empty, SectionHeader } from '@/components/shell'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Art, Dish } from '@/art'
 import { Icon3D, type Icon3DName } from '@/art/icons3d'
 import { useApp, type Prefs } from '@/store/app'
-import { RECIPES, CATS, CUISINES, thumb, CAT_LABEL, CUISINE_LABEL, totalTime, DIFF, type Cat, type Cuisine, type Recipe } from '@/data/recipes'
+import { RECIPES, RECIPE, CATS, CUISINES, thumb, CAT_LABEL, CUISINE_LABEL, totalTime, DIFF, type Cat, type Cuisine, type Recipe } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
 import { TERMS } from '@/data/terms'
 import type { TermId } from '@/lib/solar'
@@ -109,9 +109,22 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
           </section>
           {lastCooked && (
             <div className="px-gutter pt-4">
-              <button onClick={() => push('R02', { id: lastCooked.recipeId })} className="press flex h-[60px] w-full items-center gap-3 rounded-card bg-sun-soft px-3">
-                <Art name="alarm-clock" size={28} /><span className="flex-1 text-left"><span className="block text-callout font-bold text-onlight">{trf("最近做过 · {0}", lastCooked.name)}</span><span className="text-caption text-[#6B4C00]">{lastCooked.minutes ? trf("{0} · {1} 分钟 · 再做一次", mdLong(+lastCooked.date.slice(5, 7), +lastCooked.date.slice(8)), lastCooked.minutes) : trf("{0} · 再做一次", mdLong(+lastCooked.date.slice(5, 7), +lastCooked.date.slice(8)))}</span></span><ChevronRight className="h-4 w-4 text-ink-3" />
-              </button>
+              {/* 最近做过: a card in the page's style — dish photo, label, name, one detail line, pale-yellow action */}
+              <div className="flex items-center gap-3 rounded-panel bg-card p-3 shadow-card">
+                <button onClick={() => push('R02', { id: lastCooked.recipeId })} className="press-soft flex min-w-0 flex-1 items-center gap-3 text-left">
+                  <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-card bg-fill">
+                    {RECIPE[lastCooked.recipeId]?.art.photo && <img src={RECIPE[lastCooked.recipeId].art.photo} alt="" className="food-grade h-full w-full object-cover" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-caption font-semibold text-ink-3">{tr("最近做过")}</span>
+                    <span className="block truncate text-headline text-ink">{lastCooked.name}</span>
+                    <span className="tnum block truncate text-caption text-ink-2">{lastCooked.minutes ? trf("{0} · {1} 分钟", mdLong(+lastCooked.date.slice(5, 7), +lastCooked.date.slice(8)), lastCooked.minutes) : mdLong(+lastCooked.date.slice(5, 7), +lastCooked.date.slice(8))}</span>
+                  </span>
+                </button>
+                <button onClick={() => push('R03', { id: lastCooked.recipeId, serves: lastCooked.serves })} className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-action-soft px-3.5 text-footnote font-semibold text-on-action">
+                  <RotateCw className="h-3.5 w-3.5" aria-hidden />{tr("再做一次")}
+                </button>
+              </div>
             </div>
           )}
           {CATS.map((c) => {
