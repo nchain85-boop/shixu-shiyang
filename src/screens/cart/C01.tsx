@@ -93,11 +93,11 @@ export default function C01() {
 
   return (
     <Page>
-      <LargeTitle title={tr("购物车")} sub={trf("待买 {0} 项 · 已备齐 {1} 项", todo.length, done.length)} right={<>
-        <button onClick={() => openSheet({ name: 'c02', params: { mode: 'manual' } })} className="press flex h-11 items-center gap-1 rounded-[16px] bg-card px-3.5 text-subhead font-bold text-primary shadow-card"><Plus className="h-4 w-4" strokeWidth={3} />{tr("添加")}</button>
+      <LargeTitle title={tr("购物车")} titleClassName="text-title-1" sub={trf("待买 {0} 项 · 已备齐 {1} 项", todo.length, done.length)} right={<>
+        <button onClick={() => openSheet({ name: 'c02', params: { mode: 'manual' } })} className="press flex h-9 items-center gap-1 rounded-full bg-action px-3 text-footnote font-semibold text-on-action shadow-cta"><Plus className="h-3.5 w-3.5" strokeWidth={3} />{tr("添加")}</button>
         <button onClick={() => push('C06')} aria-label={addr ? trf("收货地址：{0}，管理地址", addr.region + addr.detail) : tr("添加收货地址")}
-          className="press flex h-11 max-w-[150px] items-center gap-1 rounded-[16px] bg-card px-3 text-subhead font-semibold text-ink shadow-card">
-          <MapPin className="h-4 w-4 shrink-0" aria-hidden /><span className="truncate">{addr ? (addr.tag ? tr(addr.tag) : addr.detail) : tr("地址")}</span><ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
+          className="press flex h-9 max-w-[150px] items-center gap-1 rounded-full bg-card px-3 text-footnote font-semibold text-ink shadow-card">
+          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden /><span className="truncate">{addr ? (addr.tag ? tr(addr.tag) : addr.detail) : tr("地址")}</span><ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
         </button>
       </>} />
 

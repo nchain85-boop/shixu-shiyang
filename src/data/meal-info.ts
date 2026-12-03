@@ -19,14 +19,16 @@ export const DATA_STATUS = { time: 'recipe', serves: 'recipe', cost: 'estimate',
 export const CUTOUTS: Record<string, string> = {
   'shiitake-chicken': 'photos/cutouts/shiitake-chicken.png',
   'oyster-lettuce': 'photos/cutouts/oyster-lettuce.png',
+  'bamboo-chicken': 'photos/cutouts/bamboo-chicken.png',
   'millet-pumpkin': 'photos/cutouts/millet-pumpkin.png',
   'pickled-bamboo': 'photos/cutouts/pickled-bamboo.png',
   'set:winter-warm': 'photos/cutouts/set-meal.png',
 }
 export const cutout = (key: string) => (CUTOUTS[key] ? import.meta.env.BASE_URL + CUTOUTS[key] : undefined)
 
-/** The seasonal set meal: one soup, one vegetable, one congee. */
-export const SET_MEAL = { key: 'set:winter-warm', recipes: ['shiitake-chicken', 'oyster-lettuce', 'millet-pumpkin'] }
+/** The seasonal set meal: a soup, a stir-fry, a vegetable and a congee. */
+/** For 3–4 people: four dishes. Costs are estimated for 4 servings. */
+export const SET_MEAL = { key: 'set:winter-warm', recipes: ['shiitake-chicken', 'bamboo-chicken', 'oyster-lettuce', 'millet-pumpkin'], serves: '3-4', servesFor: 4 }
 /** Newest seasonal recipe on the shelf. */
 export const NEW_IN = 'pickled-bamboo'
 /** Candidates for 今日主推菜品, in order; the first one in season and not already shown above is used. */

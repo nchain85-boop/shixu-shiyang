@@ -1,7 +1,7 @@
 import { tr, trf, joinT } from '@/lib/i18n'
 import * as React from 'react'
 import { Settings, ChevronRight, Heart, NotebookPen, SlidersHorizontal, HelpCircle, RotateCw, Target, Flame, Check, Footprints, Trophy, Flag } from 'lucide-react'
-import { Page, LargeTitle, Row } from '@/components/shell'
+import { Page, LargeTitle, Row, PillLink } from '@/components/shell'
 import { Segmented } from '@/components/ui/segmented'
 import { Progress } from '@/components/ui/progress'
 import { ChartCard, CalendarHeat, HBars, BulletBars, Radar, MacroDonut, Legend, Donut, Pictograph, LineChart, MatrixHeat, SERIES } from '@/components/charts'
@@ -82,7 +82,7 @@ export default function M01() {
             </>)}
           </div>
           {user
-            ? <button onClick={() => push('M10')} className="press flex h-11 shrink-0 items-center gap-0.5 text-footnote font-semibold text-primary">{tr("编辑资料")}<ChevronRight className="h-4 w-4" aria-hidden /></button>
+            ? <PillLink onClick={() => push('M10')}>{tr("编辑资料")}</PillLink>
             : <button onClick={() => useApp.getState().openAuth()} className="press h-10 shrink-0 rounded-full bg-ink px-4 text-footnote font-bold text-bg">{tr("登录 / 注册")}</button>}
         </div>
         <p className="mt-3 text-footnote text-ink-3">{trf("{0} · 常用 {1} 人 · {2}", tr(prefs.city), prefs.serves, joinT(prefs.tastes))}</p>
@@ -130,7 +130,7 @@ export default function M01() {
       {user && (<>
       {/* Recent */}
       <section className="px-gutter pt-6">
-        <div className="flex items-end justify-between pb-2"><h2 className="font-serif text-title-2 text-ink">{tr("最近做过")}</h2><button onClick={() => push('M04')} className="press-soft flex h-11 items-center text-subhead font-bold text-primary">{tr("全部记录")}<ChevronRight className="h-4 w-4" /></button></div>
+        <div className="flex items-start justify-between pb-2"><h2 className="font-serif text-title-2 text-ink">{tr("最近做过")}</h2><PillLink onClick={() => push('M04')}>{tr("全部记录")}</PillLink></div>
         <div className="rounded-card bg-card px-3">
           {[...records].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5).map((r) => (
             <div key={r.id} className="flex min-h-[72px] items-center gap-3 border-b border-line last:border-0">

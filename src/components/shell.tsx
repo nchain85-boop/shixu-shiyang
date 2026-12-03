@@ -85,11 +85,11 @@ export function GlassIconButton({ children, label, onClick, className, badge }: 
   )
 }
 
-export function LargeTitle({ title, sub, right }: { title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode }) {
+export function LargeTitle({ title, sub, right, titleClassName }: { title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; titleClassName?: string }) {
   return (
     <div className="flex items-end justify-between gap-3 px-gutter pb-3" style={{ paddingTop: 'calc(var(--safe-top) + 6px)' }}>
       <div className="min-w-0">
-        <h1 className="font-serif text-large-title text-ink">{title}</h1>
+        <h1 className={cn('font-serif text-large-title text-ink', titleClassName)}>{title}</h1>
         {sub && <p className="mt-0.5 text-footnote text-ink-3">{sub}</p>}
       </div>
       {right && <div className="flex shrink-0 items-center gap-1">{right}</div>}
@@ -97,18 +97,23 @@ export function LargeTitle({ title, sub, right }: { title: React.ReactNode; sub?
   )
 }
 
+/** "See all"-type link (看全部, 调整偏好, 编辑资料, 全部记录): a small yellow pill with dark text, 44pt tap area. */
+export function PillLink({ children, onClick, className }: { children: React.ReactNode; onClick?: () => void; className?: string }) {
+  return (
+    <button onClick={onClick} className={cn('press -my-1.5 flex h-11 shrink-0 items-center', className)}>
+      <span className="flex h-8 items-center gap-0.5 rounded-full bg-action pl-3 pr-2 text-footnote font-semibold text-on-action">{children}<ChevronLeft className="h-3.5 w-3.5 rotate-180" strokeWidth={2.6} aria-hidden /></span>
+    </button>
+  )
+}
+
 export function SectionHeader({ title, action, onAction, sub, className, id }: { title: React.ReactNode; action?: string; onAction?: () => void; sub?: React.ReactNode; className?: string; id?: string }) {
   return (
-    <div id={id} className={cn('flex items-end justify-between gap-3 px-gutter pb-3', className)}>
+    <div id={id} className={cn('flex items-start justify-between gap-3 px-gutter pb-3', className)}>
       <div className="min-w-0">
         <h2 className="font-serif text-title-2 text-ink">{title}</h2>
         {sub && <p className="mt-0.5 text-footnote text-ink-3">{sub}</p>}
       </div>
-      {action && (
-        <button onClick={onAction} className="press-soft flex h-11 shrink-0 items-center gap-0.5 text-subhead font-bold text-primary">
-          {action}<ChevronLeft className="h-4 w-4 rotate-180" strokeWidth={2.6} />
-        </button>
-      )}
+      {action && <PillLink onClick={onAction}>{action}</PillLink>}
     </div>
   )
 }

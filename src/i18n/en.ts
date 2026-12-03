@@ -548,4 +548,8 @@ Object.assign(EN, {
   '省 市 区': 'Province, city, district',
   '街道、楼栋、门牌号': 'Street, building, unit',
   '仅保存在本机 · {0}': 'Stored on this device only · {0}',
+  '24节气非遗科普': 'The 24 solar terms: intangible heritage',
+  '{0}暖胃{1}人餐': '{0} warming meal for {1}',
+  '{0}天': '{0}d',
+  '距{0}还有 {1} 天 {2} 小时，查看{0}': '{1} days {2} hours to {0}, view {0}',
 })
