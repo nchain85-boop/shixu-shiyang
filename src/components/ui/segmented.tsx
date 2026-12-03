@@ -27,8 +27,8 @@ export function Segmented<T extends string>({
             'press flex flex-1 items-center justify-center whitespace-nowrap rounded-full px-2.5 font-medium transition-all duration-300',
             size === 'sm' ? 'text-caption' : 'text-footnote',
             dark
-              ? 'text-white/70 data-[state=on]:bg-white data-[state=on]:font-bold data-[state=on]:text-primary'
-              : 'text-ink-2 data-[state=on]:bg-card data-[state=on]:font-bold data-[state=on]:text-primary data-[state=on]:shadow-[0_2px_8px_rgb(var(--c-shadow)/.12)]',
+              ? 'text-white/70 data-[state=on]:bg-action data-[state=on]:font-semibold data-[state=on]:text-on-action'
+              : 'text-ink-2 data-[state=on]:bg-action data-[state=on]:font-semibold data-[state=on]:text-on-action data-[state=on]:shadow-[0_2px_8px_rgb(var(--c-action-pressed)/.35)]',
           )}
         >
           {o.label}

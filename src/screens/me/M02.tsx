@@ -57,8 +57,8 @@ export default function M02() {
             {TASTES.map(([t, a]) => {
               const on = d.tastes.includes(t)
               return (
-                <button key={t} onClick={() => tog('tastes', t)} aria-pressed={on} className={cn('press relative flex flex-col items-center rounded-inner py-3 transition-all duration-300', on ? 'bg-violet-soft ring-2 ring-action-pressed' : 'bg-fill/60')}>
-                  <Art name={a} size={36} /><span className={cn('mt-1 text-footnote', on ? 'font-bold text-primary' : 'text-ink-2')}>{tr(t)}</span>
+                <button key={t} onClick={() => tog('tastes', t)} aria-pressed={on} className={cn('press relative flex flex-col items-center rounded-inner py-3 transition-all duration-300', on ? 'bg-action-soft ring-2 ring-action-pressed' : 'bg-fill/60')}>
+                  <Art name={a} size={36} /><span className={cn('mt-1 text-footnote', on ? 'font-semibold text-on-action' : 'text-ink-2')}>{tr(t)}</span>
                   {on && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-action"><Check className="h-3 w-3 text-on-action" strokeWidth={3} /></span>}
                 </button>
               )
