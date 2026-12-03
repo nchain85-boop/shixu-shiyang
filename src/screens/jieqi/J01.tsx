@@ -338,14 +338,14 @@ export default function J01() {
           <Segmented size="sm" value={limit} onChange={setLimit} options={[{ value: 'all', label: tr("不限") }, { value: '10', label: tr("10 分钟") }, { value: '20', label: tr("20 分钟") }, { value: '30', label: tr("30 分钟") }]} />
         </div>
         {seasonal.length ? (
-          <div className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-gutter pb-1 scroll-px-gutter">
+          <div className="no-scrollbar flex snap-x snap-mandatory items-start gap-3.5 overflow-x-auto px-gutter pb-1 scroll-px-gutter">
             {seasonal.slice(0, 8).map((r) => (
               <button key={r.id} onClick={(e) => morphTo(e.currentTarget.querySelector('img'), () => push('R02', { id: r.id }))} className="press-card w-[156px] shrink-0 snap-start text-left" aria-label={trf("{0}，{1} 分钟", r.name, totalTime(r))}>
                 <span className="relative block h-[196px] overflow-hidden rounded-card bg-fill">
                   <Photo src={r.art.photoTall ?? r.art.photo} className="h-full w-full" />
                   {badges[r.id] && <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-micro font-semibold text-onlight">{badges[r.id].text}</span>}
                 </span>
-                <span className={cn('mt-2 block font-serif text-headline text-ink', isEn() ? 'line-clamp-2' : 'truncate')}>{r.name}</span>
+                <span className={cn('mt-2 block font-serif text-headline text-ink', isEn() ? 'line-clamp-2 min-h-[44px]' : 'truncate')}>{r.name}</span>
                 <span className="mt-0.5 block text-caption text-ink-3 line-clamp-1">{r.reason ?? r.desc}</span>
                 <span className="mt-1 flex gap-2.5 text-caption text-ink-2"><Fact Icon={Clock}>{trf("{0} 分钟", totalTime(r))}</Fact><Fact Icon={ChefHat}>{tSoft(DIFF[r.diff])}</Fact></span>
               </button>
@@ -410,7 +410,7 @@ export default function J01() {
       {/* 热门地方餐厅推荐 (was 热门地方菜) — demo restaurants built on the app's regional recipes; see data/restaurants.ts */}
       <section className="pt-10">
         <SectionHeader title={tr("热门地方餐厅推荐")} sub={tr("示例餐厅 · 演示数据 · 招牌菜可在家做")} action={tr("看全部菜系")} onAction={() => useApp.getState().switchTab('recipes')} />
-        <div className="no-scrollbar flex gap-3.5 overflow-x-auto px-gutter pb-1">
+        <div className="no-scrollbar flex items-start gap-3.5 overflow-x-auto px-gutter pb-1">
           {RESTAURANTS.map((rs) => {
             const top = RECIPE[rs.dishes[0]]
             const inSeason = rs.dishes.filter((d) => RECIPE[d]?.terms.includes(term.id)).length

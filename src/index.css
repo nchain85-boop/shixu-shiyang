@@ -290,3 +290,5 @@ button, input, textarea, select { font-family: inherit; }
 .btn-spinner { width: 18px; height: 18px; border-radius: 9999px; border: 2px solid currentColor; border-right-color: transparent; animation: spin-btn .7s linear infinite; }
 /* Pale-yellow secondary surfaces darken in the dark appearance; their text switches to the pale yellow */
 [data-theme="dark"] .bg-action-soft.text-on-action, [data-theme="dark"] .bg-action-soft .text-on-action { color: #FFF3C4; }
+/* Line clamps must win over `block` when both are set (Tailwind emits .block after .line-clamp-*) */
+.block[class*="line-clamp-"] { display: -webkit-box; }
