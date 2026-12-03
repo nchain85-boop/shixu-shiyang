@@ -9,7 +9,7 @@ import { useNowTerm } from '@/lib/term'
 import { RECIPES, RECIPE, CUISINES, totalTime, DIFF } from '@/data/recipes'
 import { SET_MEAL, NEW_IN, TODAY_PICK_ORDER, mealFacts, cutout, type MealFacts } from '@/data/meal-info'
 import { BrandLockup, Avatar } from '@/components/brand'
-import { PHOTOS } from '@/data/photos'
+import { photoFor } from '@/data/photos'
 import { INGREDIENTS } from '@/data/ingredients'
 import { LOCAL_DATA, STORY, DEMO_NOW } from '@/data/misc'
 import { cn } from '@/lib/utils'
@@ -30,7 +30,8 @@ const SHORTCUTS = [
 const HERO_ID = 'hui-yipinguo'
 // Owner photo (bundled, full 2400px so 3x screens stay sharp)
 const HERO_SRC = import.meta.env.BASE_URL + 'photos/dishes/hui-yipinguo-hero.jpg'
-const STORY_SRC = PHOTOS['r:shiitake-chicken']?.url?.replace(/&w=\d+&h=\d+/, '&w=700&h=392')
+// The story is about daikon and chicken soup: use the owner's photo of that dish (bundled locally)
+const STORY_SRC = photoFor('r:daikon-chicken')
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** Live countdown to the next term, ticking from the demo clock. */
