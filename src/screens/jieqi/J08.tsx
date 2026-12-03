@@ -20,7 +20,7 @@ export default function J08() {
   const s = STORY.scenes[i]
   const n = STORY.scenes.length
   return (
-    <Page tabBar={false} bg="bg-[#FBF8F2]"
+    <Page tabBar={false} bg="bg-[#FBF8F2] [[data-theme=dark]_&]:bg-bg"
       bottom={
         <div className="glass flex h-[60px] items-center justify-between rounded-full px-1.5">
           <button disabled={i === 0} onClick={() => setI(i - 1)} className="press flex h-12 items-center gap-1 rounded-full px-4 text-callout font-bold text-primary disabled:opacity-30"><ChevronLeft className="h-5 w-5" />{tr("上一幕")}</button>
@@ -28,7 +28,7 @@ export default function J08() {
           <button disabled={i === n - 1} onClick={() => setI(i + 1)} className="press flex h-12 items-center gap-1 rounded-full bg-primary px-4 text-callout font-bold text-on-primary disabled:opacity-30">{tr("下一幕")}<ChevronRight className="h-5 w-5" /></button>
         </div>
       }>
-      <div className="sticky top-0 z-20 flex items-center justify-between bg-[#FBF8F2]/90 px-3 backdrop-blur" style={{ paddingTop: 'var(--safe-top)' }}>
+      <div className="sticky top-0 z-20 flex items-center justify-between bg-[#FBF8F2]/90 [[data-theme=dark]_&]:bg-bg/90 px-3 backdrop-blur" style={{ paddingTop: 'var(--safe-top)' }}>
         <button onClick={pop} aria-label={tr("关闭阅读")} className="press grid h-11 w-11 place-items-center"><X className="h-5 w-5" /></button>
         <span className="text-footnote font-bold text-ink-2">{STORY.term} · {STORY.region}</span>
         <span className="w-11" />
