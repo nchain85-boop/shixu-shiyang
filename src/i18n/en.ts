@@ -250,7 +250,7 @@ Object.assign(EN, {
   // home
   '了解更多的{0}故事': 'More about {0}', '{0} · {1}第 {2} 天 · 今日 6° 小雨转阴': '{0} · {1}, day {2} · 6° light rain, clearing',
   '{0}暖胃{1}人套餐': '{0} warming set for {1}', '{0}宜温补': 'Warming for {0}', '当季冬笋': 'Winter bamboo',
-  '准备 {0}min': 'Prep {0} min', '烹饪 {0}min': 'Cook {0} min', '适合 {0} 人': 'Serves {0}', '约 ¥{0}–{1}': '≈ ¥{0}–{1}', '推荐指数 {0}/5': 'Score {0}/5',
+  '准备 {0}min': 'Prep {0}m', '烹饪 {0}min': 'Cook {0}m', '适合 {0} 人': 'Serves {0}', '约 ¥{0}–{1}': '≈ ¥{0}–{1}', '推荐指数 {0}/5': 'Score {0}/5',
   '成本按价格表估算 · 推荐指数由节气、时长、难度与你的偏好计算，不是用户评分': 'Costs are estimated from the price list. The score is calculated from season, time, difficulty and your preferences; it is not a user rating.',
   '今日主推菜品': "Today's pick", '今日主推 · {0}': "Today's pick · {0}", '准备 {0} · 烹饪 {1} 分钟': 'Prep {0} · cook {1} min', '难度 {0}': 'Difficulty: {0}',
   '查看食谱': 'View recipe', '{0}当季菜谱 {1} 道': '{1} recipes in season for {0}', '累计下厨 {0} 次 · 演示数据': '{0} cooks so far · demo data',
@@ -549,7 +549,7 @@ Object.assign(EN, {
   '街道、楼栋、门牌号': 'Street, building, unit',
   '仅保存在本机 · {0}': 'Stored on this device only · {0}',
   '24节气非遗科普': 'The 24 solar terms: intangible heritage',
-  '{0}暖胃{1}人餐': '{0} warming meal for {1}',
+  '{0}暖胃{1}人餐': '{0} meal for {1}',
   '{0}天': '{0}d',
   '距{0}还有 {1} 天 {2} 小时，查看{0}': '{1} days {2} hours to {0}, view {0}',
 })

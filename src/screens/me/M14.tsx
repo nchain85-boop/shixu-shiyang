@@ -1,7 +1,7 @@
 import { tr, trf, joinT } from '@/lib/i18n'
 import * as React from 'react'
 import { Settings, ChevronRight, Heart, NotebookPen, SlidersHorizontal, HelpCircle, RotateCw, Target, Flame, Check } from 'lucide-react'
-import { Page, NavBar, Row } from '@/components/shell'
+import { Page, NavBar, Row, PillLink } from '@/components/shell'
 import { lastPeriod, setLastPeriod } from '@/lib/review-period'
 import { Segmented } from '@/components/ui/segmented'
 import { Progress } from '@/components/ui/progress'
@@ -64,8 +64,8 @@ export default function M14() {
       <NavBar title={tr("下厨回顾")} />
       {/* Period */}
       <section className="px-gutter pt-2">
-        <div className="flex items-end justify-between"><div><h2 className="font-serif text-title-2 text-ink">{tr("回顾周期")}</h2><p className="tnum text-footnote text-ink-3">{trf("{0} · 来源：已保存的下厨记录", range.label)}</p></div>
-          <button onClick={() => goToM08('activity')} className="press-soft flex h-11 items-center text-subhead font-bold text-primary">{tr("查看明细")}<ChevronRight className="h-4 w-4" /></button></div>
+        <div className="flex items-start justify-between"><div><h2 className="font-serif text-title-2 text-ink">{tr("回顾周期")}</h2><p className="tnum text-footnote text-ink-3">{trf("{0} · 来源：已保存的下厨记录", range.label)}</p></div>
+          <PillLink onClick={() => goToM08('activity')}>{tr("查看明细")}</PillLink></div>
         <Segmented className="mt-2" value={String(period) as any} onChange={(v) => setPeriod(+v as Period)} options={[{ value: '7', label: tr("7 天") }, { value: '30', label: tr("30 天") }, { value: '90', label: tr("90 天") }]} />
       </section>
 

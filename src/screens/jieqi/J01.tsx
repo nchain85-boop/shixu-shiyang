@@ -93,7 +93,7 @@ function MealCard({ eyebrow, title, lines, ariaLines, facts, servesLabel, tag, i
         <span className={cn('mt-1 block font-serif font-bold leading-[21px] text-ink line-clamp-2', isEn() ? 'text-callout' : 'text-headline')}>{title}</span>
         <span className="mt-0.5 block text-caption leading-4 text-ink-2">{lines}</span>
         {/* 准备 · 适合 on one row, 烹饪 · 成本 on the next */}
-        <span className="mt-2 grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-x-1.5 gap-y-1 self-start text-caption leading-4 text-ink-2">
+        <span className="mt-2 grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-x-1.5 gap-y-1 self-start text-caption leading-4 text-ink-2 [&>span]:min-w-0 [&>span]:overflow-hidden">
           <Fact Icon={Clock}>{trf("准备 {0}min", facts.prep)}</Fact>
           <Fact Icon={Users}>{trf("适合 {0} 人", servesLabel ?? facts.serves)}</Fact>
           <Fact Icon={Flame}>{trf("烹饪 {0}min", facts.cook)}</Fact>
@@ -328,7 +328,7 @@ export default function J01() {
       <SectionHeader className="pt-10" title={trf("{0}餐桌", term.name)} action={tr("看全部")} onAction={() => push('R01', { term: term.id, title: trf("{0}推荐", term.name) })} />
       <div className="grid grid-cols-2 grid-rows-[repeat(6,auto)] gap-x-4 px-gutter">
         <MealCard eyebrow={tr("节气套餐")} title={trf("{0}暖胃{1}人餐", term.name, SET_MEAL.serves)} servesLabel={SET_MEAL.serves}
-          lines={<span className="grid grid-cols-2 gap-x-2 gap-y-0.5">{combo.map((r) => <span key={r.id} className="truncate">{r.name}</span>)}</span>} ariaLines={combo.map((r) => r.name).join('、')} facts={comboFacts} tag={trf("{0}宜温补", term.name)}
+          lines={<span className="grid grid-cols-2 gap-x-2 gap-y-0.5">{combo.map((r) => <span key={r.id} className={isEn() ? 'line-clamp-2 leading-4' : 'truncate'}>{r.name}</span>)}</span>} ariaLines={combo.map((r) => r.name).join('、')} facts={comboFacts} tag={trf("{0}宜温补", term.name)}
           img={cutout(SET_MEAL.key)} onOpen={() => push('R02', { id: combo[0].id })} />
         <MealCard eyebrow={tr("新上架")} title={fresh.name} lines={<span className="line-clamp-2">{fresh.reason ?? fresh.desc}</span>} ariaLines={fresh.reason ?? fresh.desc} facts={freshFacts} tag={tr("当季冬笋")}
           img={cutout(NEW_IN)} onOpen={() => push('R02', { id: fresh.id })}

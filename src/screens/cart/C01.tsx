@@ -1,7 +1,7 @@
 import { tr, trf, sep, isEn } from '@/lib/i18n'
 import * as React from 'react'
 import { Plus, ChevronRight, ChevronDown, Undo2, Trash2, Copy, PackageCheck, MapPin } from 'lucide-react'
-import { Page, LargeTitle, Empty } from '@/components/shell'
+import { Page, LargeTitle, Empty, PillLink } from '@/components/shell'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Segmented } from '@/components/ui/segmented'
 import { Button } from '@/components/ui/button'
@@ -130,7 +130,7 @@ export default function C01() {
       {/* Per-recipe prep */}
       {!!recipes.length && (
         <section className="pt-5">
-          <div className="flex items-end justify-between px-gutter pb-2.5"><h2 className="text-title-2 text-ink">{tr("按食谱准备")}</h2><button onClick={() => setSrcOpen(true)} className="press-soft flex h-9 items-center text-footnote font-bold text-primary">{tr("查看全部来源")}<ChevronRight className="h-4 w-4" /></button></div>
+          <div className="flex items-start justify-between px-gutter pb-2.5"><h2 className="text-title-2 text-ink">{tr("按食谱准备")}</h2><PillLink onClick={() => setSrcOpen(true)}>{tr("查看全部来源")}</PillLink></div>
           <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-gutter pb-1">
             {recipes.map((rid) => {
               const p = recipeProgress(cart, rid), r = RECIPE[rid]
