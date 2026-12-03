@@ -126,7 +126,7 @@ export function FavButton({ on, onToggle, className, size = 'md', label, glass }
       className={cn('press grid h-11 w-11 shrink-0 place-items-center rounded-full', className)}
     >
       <span key={pop} className={cn('grid place-items-center rounded-full', chip, pop && 'animate-pop')}>
-        <Heart className={cn(size === 'sm' ? 'h-4 w-4' : 'h-[18px] w-[18px]', on ? 'fill-bad text-bad' : glass ? 'text-ink' : 'text-ink-3')} strokeWidth={2.4} />
+        <Heart className={cn(size === 'sm' ? 'h-4 w-4' : 'h-[18px] w-[18px]', on ? 'fill-fav text-fav' : glass ? 'text-ink' : 'text-ink-3', 'transition-colors duration-150')} strokeWidth={2.4} />
       </span>
     </button>
   )
@@ -148,7 +148,7 @@ export function Stepper({ value, onChange, min = 1, max = 20, step = 1, format, 
 export function Chip({ active, children, onClick, onRemove, className, icon }: { active?: boolean; children: React.ReactNode; onClick?: () => void; onRemove?: () => void; className?: string; icon?: React.ReactNode }) {
   return (
     <span className={cn('inline-flex h-9 shrink-0 items-center rounded-full border text-footnote transition-all duration-300',
-      active ? 'border-primary bg-violet-soft font-bold text-violet-ink' : 'border-line bg-card font-medium text-ink-2', className)}>
+      active ? 'border-action-pressed bg-violet-soft font-bold text-violet-ink' : 'border-line bg-card font-medium text-ink-2', className)}>
       <button onClick={onClick} aria-pressed={active} className={cn('press-soft flex h-full items-center gap-1.5', onRemove ? 'pl-3.5 pr-1' : 'px-3.5')}>
         {icon}{active && !onRemove && !icon && <Check className="h-3.5 w-3.5" strokeWidth={3} />}{children}
       </button>

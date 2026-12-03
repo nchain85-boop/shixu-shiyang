@@ -29,7 +29,7 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
   const Pick = (
     <section className="rounded-card bg-card p-4 shadow-card">
       <h2 className="text-headline text-ink">{tr("怎么挑")}</h2>
-      {i.pick ? <ul className="mt-2 space-y-1.5">{i.pick.map((p) => <li key={p} className="flex gap-2 text-subhead text-ink-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />{p}</li>)}</ul>
+      {i.pick ? <ul className="mt-2 space-y-1.5">{i.pick.map((p) => <li key={p} className="flex gap-2 text-subhead text-ink-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-action" />{p}</li>)}</ul>
         : <p className="mt-2 text-subhead text-ink-3">{tr("挑选资料暂缺")}</p>}
     </section>
   )
@@ -99,7 +99,7 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
     <div className="relative mx-gutter overflow-hidden rounded-panel bg-gradient-to-br from-violet-soft to-[#FFF3D1] p-5 shadow-card">
       <div className="relative z-10 w-[58%]">
         <div className="flex flex-wrap items-center gap-1.5"><SupplyBadge s={i.supply} months={i.months} /><span className="text-caption text-ink-3">{GROUP_LABEL[i.group]}</span></div>
-        <h1 className="mt-2 font-display text-[32px] font-bold leading-9 text-ink">{i.name}</h1>
+        <h1 className="mt-2 font-display text-large-title font-bold leading-9 text-ink">{i.name}</h1>
         {i.alias && <p className="text-footnote text-ink-2">{trf("又名 {0}", i.alias)}</p>}
         <p className="mt-2 text-footnote text-ink-3">{trf("产地 · {0}", i.origin ?? tr("暂无法判断"))}</p>
       </div>
@@ -119,7 +119,7 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
       </div>
       <div className="relative -mt-6 rounded-t-[28px] bg-bg px-gutter pt-5">
         <div className="flex flex-wrap items-center gap-1.5"><SupplyBadge s={i.supply} months={i.months} /><span className="text-caption text-ink-3">{GROUP_LABEL[i.group]}</span></div>
-        <h1 className="mt-2 font-serif text-[30px] font-bold leading-9 text-ink">{i.name}</h1>
+        <h1 className="mt-2 font-serif text-title-1 font-bold leading-9 text-ink">{i.name}</h1>
         {i.alias && <p className="text-footnote text-ink-2">{trf("又名 {0}", i.alias)}</p>}
         <p className="mt-1 text-footnote text-ink-3">{trf("产地 · {0}", i.origin ?? tr("暂无法判断"))}</p>
         {i.story && <p className="mt-3 border-l-2 border-sun-deep pl-3 font-serif text-callout leading-6 text-ink-2">{i.story}</p>}

@@ -92,7 +92,7 @@ export default function R02({ id }: { id: string }) {
         <div className="absolute bottom-10 left-gutter flex gap-1.5"><Badge variant="sun">{CUISINE_LABEL[r.cuisine]}</Badge><Badge variant="glass">{CAT_LABEL[r.cat]}</Badge></div>
       </div>
       <div className="relative -mt-6 rounded-t-[28px] bg-bg px-gutter pt-1">
-        <h1 className="pt-4 font-serif text-[26px] font-bold leading-9 text-ink">{r.name}</h1>
+        <h1 className="pt-4 font-serif text-title-1 font-bold leading-9 text-ink">{r.name}</h1>
         <p className="mt-1 text-subhead text-ink-2">{r.desc}</p>
         <div className="mt-3 grid grid-cols-4 gap-2">
           {[[Clock, `${r.prep}+${r.cook}`, tr('准备+烹饪 分')], [Flame, DIFF[r.diff], tr('难度')], [Wallet, yuan(Math.round(budget)), tr('食材预算')], [Art, tr(r.tools[0]), tr('厨具')]].map(([I, v, l], k) => (

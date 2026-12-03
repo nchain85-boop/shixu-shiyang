@@ -45,7 +45,7 @@ export default function C03({ lineKey }: { lineKey: string }) {
         </div>
         <div className="mt-3 rounded-panel bg-night p-4 text-white shadow-float">
           <div className="flex items-start justify-between">
-            <div><div className="text-caption text-white/60">{tr("计划采购")}</div><div className="tnum font-display text-[30px] font-bold leading-9 text-sun">{fmtQty(plan, line.unit)}</div>
+            <div><div className="text-caption text-white/60">{tr("计划采购")}</div><div className="tnum font-display text-title-1 font-bold leading-9 text-sun">{fmtQty(plan, line.unit)}</div>
               <div className="text-footnote text-white/70">{trf("需求 {0}{1}", fmtQty(need, line.unit), plan !== need && trf(" · 手动调整 {0}{1}", plan > need ? '+' : '', fmtQty(plan - need, line.unit)))}</div></div>
             <Button size="sm" variant="sun" onClick={() => openSheet({ name: 'c02', params: { mode: 'edit', lineKey: line.key } })}><Pencil className="h-3.5 w-3.5" />{tr("调整")}</Button>
           </div>

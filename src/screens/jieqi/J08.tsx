@@ -25,7 +25,7 @@ export default function J08() {
         <div className="glass flex h-[60px] items-center justify-between rounded-full px-1.5">
           <button disabled={i === 0} onClick={() => setI(i - 1)} className="press flex h-12 items-center gap-1 rounded-full px-4 text-callout font-bold text-primary disabled:opacity-30"><ChevronLeft className="h-5 w-5" />{tr("上一幕")}</button>
           <span className="tnum text-callout font-bold text-ink" aria-live="polite">{i + 1} / {n}</span>
-          <button disabled={i === n - 1} onClick={() => setI(i + 1)} className="press flex h-12 items-center gap-1 rounded-full bg-primary px-4 text-callout font-bold text-on-primary disabled:opacity-30">{tr("下一幕")}<ChevronRight className="h-5 w-5" /></button>
+          <button disabled={i === n - 1} onClick={() => setI(i + 1)} className="press flex h-12 items-center gap-1 rounded-full bg-action px-4 text-callout font-bold text-on-action disabled:opacity-30">{tr("下一幕")}<ChevronRight className="h-5 w-5" /></button>
         </div>
       }>
       <div className="sticky top-0 z-20 flex items-center justify-between bg-[#FBF8F2]/90 [[data-theme=dark]_&]:bg-bg/90 px-3 backdrop-blur" style={{ paddingTop: 'var(--safe-top)' }}>
@@ -35,8 +35,8 @@ export default function J08() {
       </div>
       <article className="px-gutter">
         <p className="text-micro font-bold tracking-[0.16em] text-primary">{STORY.category}</p>
-        <h1 className="mt-1 font-serif text-[30px] font-bold leading-9 text-ink">{STORY.title}</h1>
-        <div className="mt-2 flex gap-1.5">{STORY.scenes.map((_, k) => <span key={k} className={cn('h-1 flex-1 rounded-full', k <= i ? 'bg-primary' : 'bg-line')} />)}</div>
+        <h1 className="mt-1 font-editorial text-title-1 font-bold leading-9 text-ink">{STORY.title}</h1>
+        <div className="mt-2 flex gap-1.5">{STORY.scenes.map((_, k) => <span key={k} className={cn('h-1 flex-1 rounded-full', k <= i ? 'bg-action' : 'bg-line')} />)}</div>
         <figure key={i} className="mt-4 animate-fade-up">
           <div className="relative aspect-[4/3] overflow-hidden rounded-panel bg-night shadow-float" role="img" aria-label={s.alt}>
             <Dish art={{ v: i === 0 ? 'board' : 'bowl', items: s.art.concat(i === 0 ? ['x:daikon', 'leafy-green'] : ['x:daikon']), liquid: '#F1DDB0', photo: [photoFor('i:daikon'), photoFor('r:daikon-chicken'), photoFor('r:shiitake-chicken')][i] }} bg="night" className="absolute inset-0" />

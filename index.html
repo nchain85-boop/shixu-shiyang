@@ -16,6 +16,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" />
+    <script>
+      /* V2: set the theme before first paint so a refresh never flashes the wrong season or appearance.
+         Mirrors App.tsx; the app re-checks once it has the exact solar-term dates. */
+      (function () {
+        try {
+          var st = JSON.parse(localStorage.getItem('shixu-shiyang-v1') || '{}').state || {}, set = st.settings || {}
+          var d = new Date('2026-11-28T18:40:00+08:00'), m = d.getMonth() + 1, day = d.getDate()
+          var auto = m < 2 || (m === 2 && day < 4) ? 'winter' : m < 5 || (m === 5 && day < 5) ? 'spring' : m < 8 || (m === 8 && day < 7) ? 'summer' : m < 11 || (m === 11 && day < 7) ? 'autumn' : 'winter'
+          var season = !set.seasonTheme || set.seasonTheme === 'auto' ? auto : set.seasonTheme
+          document.documentElement.dataset.season = season
+          var dark = set.appearance === 'dark' || ((!set.appearance || set.appearance === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.dataset.theme = 'dark'
+        } catch (e) { document.documentElement.dataset.season = 'winter' }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -42,6 +42,27 @@
   --c-ink: 42 27 14; --c-ink-2: 94 74 56; --c-ink-3: 122 103 85; --c-shadow: 110 60 10;
   --s1: #8E3A22; --s2: #D99A00; --s3: #3F7F6B; --s4: #5B6B8C;
 }
+/* ---------- V2 functional colour tokens ----------
+   Independent of the seasonal palettes below: changing season never changes actions, selection, favourites or stars.
+   Hex names follow the V2 spec; the channel triplets feed Tailwind (bg-action, text-on-action, fill-fav, text-star). */
+:root {
+  --color-primary-action: #F8D64E; --color-primary-pressed: #EAC23C; --color-secondary-action: #FFF3C4;
+  --color-favorite-active: #F3A0B2; --color-rating-star: #F5C644; --color-on-primary: #352B17;
+  --c-action: 248 214 78; --c-action-pressed: 234 194 60; --c-action-soft: 255 243 196; --c-on-action: 53 43 23;
+  --c-fav: 243 160 178; --c-star: 245 198 68;
+  --color-neutral-inactive: rgb(var(--c-ink-3)); --color-disabled: rgb(var(--c-muted));
+  /* Interaction */
+  --press-scale: .97; --press-duration: 120ms; --state-transition: 180ms; --ease-standard: cubic-bezier(.2, .8, .2, 1);
+}
+[data-theme="dark"] { --c-action-soft: 74 62 24; }
+
+/* ---------- V2 seasonal atmosphere ----------
+   Spring, summer and autumn take the V2 atmosphere colours and light backgrounds; winter keeps its existing palette. */
+:root, [data-season="winter"] { --c-season: 63 123 232; --c-season-bg: 244 247 252; }
+[data-season="spring"] { --c-season: 168 218 181; --c-season-bg: 241 248 241; --c-bg: 241 248 241; --c-soft: 214 238 220; --c-mist: 233 246 236; }
+[data-season="summer"] { --c-season: 245 196 211; --c-season-bg: 255 243 246; --c-bg: 255 243 246; --c-soft: 252 224 232; --c-mist: 255 238 243; }
+[data-season="autumn"] { --c-season: 239 145 102; --c-season-bg: 255 243 233; --c-bg: 255 243 233; --c-soft: 252 222 204; --c-mist: 255 238 226; }
+
 /* Wordmark font: Ma Shan Zheng (SIL Open Font License), subset to the four glyphs 时序食养 (~4 KB) and bundled,
    so the logo needs no third-party font service (Google Fonts is unreachable in mainland China). */
 @font-face { font-family: 'Ma Shan Zheng'; font-style: normal; font-weight: 400; font-display: block; src: url('/fonts/ma-shan-zheng-wordmark.ttf') format('truetype'); }
@@ -110,9 +131,9 @@ body {
 button { -webkit-user-select: none; user-select: none; }
 
 /* ---------- Pressable: iOS-like press feedback (~160ms, scales to 97%) ---------- */
-.press { transition: transform .16s ease, opacity .16s ease, background-color .22s ease, box-shadow .22s ease; }
-.press:active { transform: scale(.97); }
-.press-soft { transition: opacity .16s ease; }
+.press { transition: transform var(--press-duration) var(--ease-standard), opacity var(--press-duration) ease, background-color var(--state-transition) ease, box-shadow var(--state-transition) ease, color var(--state-transition) ease; }
+.press:active { transform: scale(var(--press-scale)); }
+.press-soft { transition: opacity var(--press-duration) ease; }
 .press-soft:active { opacity: .7; }
 /* Cards lift slightly on press, then settle (dish cards, feature modules) */
 .press-card { transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease; }
@@ -184,9 +205,9 @@ svg.lucide.icon-strong { stroke-width: 2; }
   backdrop-filter: blur(16px) saturate(180%);
   box-shadow: inset 0 1px 0.5px rgba(255,255,255,.95), inset 0 0 0 0.5px rgba(255,255,255,.6), 0 4px 14px rgb(var(--c-shadow) / .18);
 }
-.lens {                    /* the selected-tab capsule: tinted glass droplet */
-  background: radial-gradient(120% 140% at 30% 0%, rgba(255,255,255,.85), rgb(var(--c-soft) / .9) 45%, rgb(var(--c-soft) / .85));
-  box-shadow: inset 0 1px 1px rgba(255,255,255,1), inset 0 -2px 6px rgb(var(--c-accent) / .22), 0 2px 8px rgb(var(--c-primary) / .18);
+.lens {                    /* the selected-tab capsule (V2: functional yellow, same in every season) */
+  background: radial-gradient(120% 140% at 30% 0%, rgba(255,255,255,.7), rgb(var(--c-action) / .95) 50%, rgb(var(--c-action)));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.9), inset 0 -2px 6px rgb(var(--c-action-pressed) / .5), 0 2px 8px rgb(var(--c-action-pressed) / .35);
 }
 
 }
@@ -199,7 +220,7 @@ svg.lucide.icon-strong { stroke-width: 2; }
 [data-theme="dark"] .glass::before { background: linear-gradient(140deg, rgba(255,255,255,.22), rgba(255,255,255,0) 45%, rgba(255,255,255,.08) 100%); }
 [data-theme="dark"] .glass::after { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0)); }
 [data-theme="dark"] .glass-chip { background: linear-gradient(180deg, rgb(var(--c-card) / .7), rgb(var(--c-card) / .5)); box-shadow: inset 0 1px 0.5px rgba(255,255,255,.16), inset 0 0 0 0.5px rgba(255,255,255,.1), 0 4px 14px rgba(0,0,0,.35); }
-[data-theme="dark"] .lens { background: radial-gradient(120% 140% at 30% 0%, rgb(var(--c-soft) / .95), rgb(var(--c-soft) / .8)); box-shadow: inset 0 1px 1px rgba(255,255,255,.12), 0 2px 8px rgba(0,0,0,.3); }
+[data-theme="dark"] .lens { background: rgb(var(--c-action)); box-shadow: inset 0 1px 1px rgba(255,255,255,.4), 0 2px 8px rgba(0,0,0,.3); }
 [data-theme="dark"].reduce-transparency .glass, [data-theme="dark"] .reduce-transparency .glass, [data-theme="dark"] .reduce-transparency .glass-chip { background: rgb(var(--c-card)); }
 
 /* Accessibility settings (M07) */
@@ -255,3 +276,17 @@ html.theme-fade, html.theme-fade * { transition: background-color .4s ease, bord
 ::view-transition-group(dish-hero) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
 ::view-transition-old(dish-hero), ::view-transition-new(dish-hero) { height: 100%; object-fit: cover; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+
+/* V2: honour the system reduced-motion setting as well as the in-app switch */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+/* All interface text, including form controls, inherits the PingFang stack */
+button, input, textarea, select { font-family: inherit; }
+/* Translucent surfaces fall back to a solid colour where backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass, .glass-dark, .glass-chip, .live-activity { background: rgb(var(--c-card)) !important; } }
+/* Spinner for loading buttons */
+@keyframes spin-btn { to { transform: rotate(360deg); } }
+.btn-spinner { width: 18px; height: 18px; border-radius: 9999px; border: 2px solid currentColor; border-right-color: transparent; animation: spin-btn .7s linear infinite; }
+/* Pale-yellow secondary surfaces darken in the dark appearance; their text switches to the pale yellow */
+[data-theme="dark"] .bg-action-soft.text-on-action, [data-theme="dark"] .bg-action-soft .text-on-action { color: #FFF3C4; }

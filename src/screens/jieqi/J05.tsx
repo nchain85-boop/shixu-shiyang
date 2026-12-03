@@ -68,7 +68,7 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
         {isCurrent && (
           <div className="mt-3">
             <div className="flex justify-between text-caption text-ink-3"><span>{trf("进行中 · 第 {0} 天", Math.floor((DEMO_NOW.getTime() - start.getTime()) / 864e5) + 1)}</span><span>{Math.round(progress * 100)}%</span></div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-violet-soft"><div className="h-full rounded-full bg-primary" style={{ width: `${progress * 100}%` }} /></div>
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-violet-soft"><div className="h-full rounded-full bg-action" style={{ width: `${progress * 100}%` }} /></div>
           </div>
         )}
         <p className="mt-3 flex items-start gap-1.5 text-caption text-ink-3"><Info className="mt-px h-3.5 w-3.5 shrink-0" />{tr("交节时刻由太阳视黄经计算（Meeus 算法，±15 分钟），农历取自系统中国历法。")}</p>

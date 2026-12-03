@@ -6,6 +6,7 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
 import { Art, Dish } from '@/art'
+import { Icon3D, type Icon3DName } from '@/art/icons3d'
 import { useApp, type Prefs } from '@/store/app'
 import { RECIPES, CATS, CUISINES, thumb, CAT_LABEL, CUISINE_LABEL, totalTime, DIFF, type Cat, type Cuisine, type Recipe } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
@@ -76,12 +77,12 @@ export default function R01({ title, ...init }: Partial<Filters> & { title?: str
         </button>
       </div>
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-gutter pb-1 pt-3" role="tablist" aria-label={tr("分类")}>
-        {[{ id: undefined, label: tr("全部"), pic: 'hui-yipinguo' }, { id: 'quick', label: tr("快手"), pic: 'tomato-egg' }, ...CATS].map((c) => {
+        {([{ id: undefined, label: tr("全部"), icon: 'plate' }, { id: 'quick', label: tr("快手"), icon: 'pan' }, ...CATS] as { id?: string; label: string; icon: Icon3DName }[]).map((c) => {
           const on = f.cat === c.id
           return (
             <button key={c.label} role="tab" aria-selected={on} onClick={() => update({ cat: c.id as any })}
-              className={cn('press flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-1.5 pr-3.5 text-footnote transition-all duration-300', on ? 'bg-primary font-bold text-on-primary shadow-cta' : 'bg-card font-medium text-ink-2 shadow-card')}>
-              <img src={thumb(c.pic, 's')} alt="" width={28} height={28} loading="lazy" draggable={false} className={cn('h-7 w-7 shrink-0 rounded-full object-cover', on && 'ring-2 ring-white/70')} />{c.label}
+              className={cn('press flex h-11 shrink-0 items-center gap-1.5 rounded-full pl-1 pr-3.5 text-subhead transition-colors', on ? 'bg-action font-semibold text-on-action shadow-cta' : 'bg-card font-medium text-ink-2 shadow-card')}>
+              <span className={cn('grid h-9 w-9 place-items-center rounded-full', on ? 'bg-white/70' : 'bg-fill')}><Icon3D name={c.icon} size={28} /></span>{c.label}
             </button>
           )
         })}
@@ -153,7 +154,7 @@ function FilterBtn({ n, onClick }: { n: number; onClick: () => void }) {
   return (
     <button onClick={onClick} aria-label={trf("筛选，已应用 {0} 个条件", n)} className="press relative grid h-11 w-11 place-items-center rounded-[16px] bg-card shadow-card">
       <SlidersHorizontal className="h-5 w-5 text-ink" />
-      {n > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-micro font-bold text-on-primary ring-2 ring-bg">{n}</span>}
+      {n > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-action px-1 text-micro font-bold text-on-action ring-2 ring-bg">{n}</span>}
     </button>
   )
 }

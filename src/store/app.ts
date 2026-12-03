@@ -5,8 +5,10 @@ import { RECORDS, type CookRecord } from '@/data/records'
 import { RECIPE } from '@/data/recipes'
 import { type CartLine, type CartSource, keyOf } from '@/lib/cart'
 import { uid } from '@/lib/utils'
+import { appNow } from '@/lib/clock'
 import { setLangValue, t, type Lang } from '@/lib/i18n'
 import { applyContentLang, localizeRecords, localizeObservations } from '@/i18n/content'
+import { SEED_ORDERS, SEED_AFTERSALES, SEED_ADDRESSES, SEED_CHAT, SEED_ACTIVITY_STATE, SEED_COMPLAINTS, CS_REPLIES, CS_FALLBACK, type Order, type AfterSale, type Address, type ChatMsg, type ActivityState, type Complaint, type Review } from '@/data/orders'
 
 export function applyLanguage(l: Lang) { setLangValue(l); applyContentLang(l) }
 
@@ -47,7 +49,7 @@ interface State {
   switchTab: (t: Tab) => void
   popToRoot: (t?: Tab) => void
 
-  settings: { reduceMotion: boolean; reduceTransparency: boolean; lang: Lang; seasonTheme?: 'auto' | Season; appearance?: 'system' | 'light' | 'dark' }
+  settings: { reduceMotion: boolean; reduceTransparency: boolean; lang: Lang; seasonTheme?: 'auto' | Season; seasonManual?: Season; appearance?: 'system' | 'light' | 'dark' }
   setAppearance: (v: 'system' | 'light' | 'dark') => void
   setSeasonTheme: (v: 'auto' | Season) => void
   setLang: (l: Lang) => void
@@ -108,6 +110,29 @@ interface State {
   markJiaojie: (key: string) => void
   setHeroScrolled: (v: boolean) => void
 
+  // ---- V2 shopping account (demo data, local only; see data/orders.ts) ----
+  orders: Order[]
+  afterSales: AfterSale[]
+  addresses: Address[]
+  currentAddressId: string
+  chat: ChatMsg[]
+  activities: Record<string, ActivityState>
+  complaints: Complaint[]
+  setOrder: (id: string, patch: Partial<Order>) => void
+  confirmReceipt: (id: string) => void
+  submitReview: (id: string, r: Review) => void
+  cancelOrder: (id: string) => void
+  remindShip: (id: string) => void
+  applyAfterSale: (a: Omit<AfterSale, 'id' | 'status' | 'createdAt' | 'steps'>) => string
+  saveAddress: (a: Address) => void
+  deleteAddress: (id: string) => void
+  setDefaultAddress: (id: string) => void
+  selectAddress: (id: string) => void
+  sendChat: (text: string, orderId?: string) => void
+  joinActivity: (id: string) => void
+  checkIn: (id: string, day: string) => void
+  addComplaint: (c: Omit<Complaint, 'id' | 'at' | 'status'>) => void
+
   sheet: Sheet
   openSheet: (s: Sheet) => void
   toast: Toast | null
@@ -121,6 +146,8 @@ const SEED_OBS: Observation[] = [
       ]
 
 const root = (name: string): Route => ({ key: name, name })
+/** Timestamp in the demo clock's format (YYYY-MM-DD HH:mm, Beijing time). */
+const stamp = () => { const d = new Date(appNow().getTime() + 8 * 36e5); return d.toISOString().slice(0, 16).replace('T', ' ') }
 const now = Date.now()
 const src = (recipeId: string | null, qty: number, serves = 2): CartSource => ({ recipeId, qty, serves })
 
@@ -174,7 +201,8 @@ export const useApp = create<State>()(
       setLang: (l) => { applyLanguage(l); set((s) => ({ settings: { ...s.settings, lang: l }, records: localizeRecords(s.records, l), observations: localizeObservations(s.observations, l, SEED_OBS),
         stacks: Object.fromEntries((Object.keys(s.stacks) as Tab[]).map((t) => [t, t === s.tab ? s.stacks[t] : s.stacks[t].slice(0, 1)])) as Record<Tab, Route[]> })) },
       setSetting: (k, v) => set((s) => ({ settings: { ...s.settings, [k]: v } })),
-      setSeasonTheme: (v) => set((s) => ({ settings: { ...s.settings, seasonTheme: v } })),
+      // Remember the last manual season so switching 依据季节变换 off restores it
+      setSeasonTheme: (v) => set((s) => ({ settings: { ...s.settings, seasonTheme: v, ...(v !== 'auto' ? { seasonManual: v } : {}) } })),
       setAppearance: (v) => set((s) => ({ settings: { ...s.settings, appearance: v } })),
       prefs: { city: '杭州', serves: 2, tastes: ['清淡', '鲜香'], dislikes: ['香菜', '肥肉'], allergyMode: 'none', allergies: [], tools: ['炒锅', '汤锅', '蒸锅'],
         cuisines: ['zhe', 'yue', 'home'], goals: ['多吃蔬菜', '控制油盐', '每周下厨 3 次'], meals: ['午餐', '晚餐'], spice: 1, personalize: true },
@@ -258,6 +286,36 @@ export const useApp = create<State>()(
       markJiaojie: (key) => set((s) => (s.seenJiaojie.includes(key) ? s : { seenJiaojie: [...s.seenJiaojie, key].slice(-30) })),
       setHeroScrolled: (v) => { if (get().heroScrolled !== v) set({ heroScrolled: v }) },
 
+      orders: SEED_ORDERS, afterSales: SEED_AFTERSALES, addresses: SEED_ADDRESSES, currentAddressId: 'a-home', chat: SEED_CHAT,
+      activities: SEED_ACTIVITY_STATE, complaints: SEED_COMPLAINTS,
+      setOrder: (id, patch) => set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, ...patch } : o)) })),
+      confirmReceipt: (id) => set((s) => ({ orders: s.orders.map((o) => (o.id === id && o.status === 'receive' ? { ...o, status: 'review', track: [{ t: stamp(), text: '已确认收货（模拟）' }, ...o.track] } : o)) })),
+      submitReview: (id, r) => set((s) => ({ orders: s.orders.map((o) => (o.id === id && o.status === 'review' ? { ...o, status: 'done', review: r } : o)) })),
+      cancelOrder: (id) => set((s) => ({ orders: s.orders.map((o) => (o.id === id && o.status === 'ship' ? { ...o, status: 'cancelled', cancelledAt: stamp(), track: [{ t: stamp(), text: '订单已取消（模拟）' }, ...o.track] } : o)) })),
+      remindShip: (id) => set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, remindedAt: stamp(), track: [{ t: stamp(), text: '已提醒商家尽快发货（模拟）' }, ...o.track] } : o)) })),
+      applyAfterSale: (a) => { const id = 'as-' + uid(); set((s) => ({ afterSales: [{ ...a, id, status: 'pending', createdAt: stamp(), steps: [{ t: stamp(), text: '已提交申请（模拟），等待商家处理' }] }, ...s.afterSales] })); return id },
+      saveAddress: (a) => set((s) => {
+        const exists = s.addresses.some((x) => x.id === a.id)
+        let list = exists ? s.addresses.map((x) => (x.id === a.id ? a : x)) : [...s.addresses, a]
+        if (a.isDefault || !list.some((x) => x.isDefault)) list = list.map((x) => ({ ...x, isDefault: x.id === a.id }))
+        return { addresses: list, currentAddressId: exists ? s.currentAddressId : a.id }
+      }),
+      deleteAddress: (id) => set((s) => {
+        let list = s.addresses.filter((x) => x.id !== id)
+        if (list.length && !list.some((x) => x.isDefault)) list = list.map((x, i) => ({ ...x, isDefault: i === 0 }))
+        return { addresses: list, currentAddressId: s.currentAddressId === id ? (list.find((x) => x.isDefault)?.id ?? '') : s.currentAddressId }
+      }),
+      setDefaultAddress: (id) => set((s) => ({ addresses: s.addresses.map((x) => ({ ...x, isDefault: x.id === id })) })),
+      selectAddress: (id) => set({ currentAddressId: id }),
+      sendChat: (text, orderId) => {
+        const me: ChatMsg = { id: uid(), from: 'me', text, t: stamp(), orderId }
+        const reply = CS_REPLIES.find(([re]) => re.test(text))?.[1] ?? CS_FALLBACK
+        set((s) => ({ chat: [...s.chat, me] }))
+        window.setTimeout(() => set((s) => ({ chat: [...s.chat, { id: uid(), from: 'cs', text: reply, t: stamp() }] })), 700)
+      },
+      joinActivity: (id) => set((s) => ({ activities: { ...s.activities, [id]: { joined: true, checkins: s.activities[id]?.checkins ?? [] } } })),
+      checkIn: (id, day) => set((s) => { const a = s.activities[id] ?? { joined: true, checkins: [] }; return a.checkins.includes(day) ? s : { activities: { ...s.activities, [id]: { joined: true, checkins: [...a.checkins, day] } } } }),
+      addComplaint: (c) => set((s) => ({ complaints: [{ ...c, id: 'cp-' + uid(), at: stamp(), status: '已记录（本地）' }, ...s.complaints] })),
       sheet: null,
       openSheet: (sheet) => set({ sheet }),
       toast: null,

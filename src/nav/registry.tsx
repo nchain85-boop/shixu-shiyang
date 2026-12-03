@@ -3,6 +3,7 @@ import * as React from 'react'
 import { RECIPE, TECHNIQUES } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
 import { TERMS } from '@/data/terms'
+import { RESTAURANT } from '@/data/restaurants'
 
 type Meta = { hideTabBar?: boolean; lightStatus?: boolean }
 type Params = Record<string, any>
@@ -20,6 +21,7 @@ export const SCREENS: Record<string, { C: React.ComponentType<any>; meta?: Meta;
   J06: { C: lazy(() => import('@/screens/jieqi/J06')), valid: (p) => !p.term || !!(TERMS as any)[p.term] },
   J07: { C: lazy(() => import('@/screens/jieqi/J07')), meta: { hideTabBar: true, lightStatus: true }, valid: (p) => !!INGREDIENTS[p.id] },
   J08: { C: lazy(() => import('@/screens/jieqi/J08')), meta: { hideTabBar: true } },
+  J09: { C: lazy(() => import('@/screens/jieqi/J09')), meta: { hideTabBar: true }, valid: (p) => !!RESTAURANT[p.id] },
   R01: { C: lazy(() => import('@/screens/recipes/R01')) },
   R02: { C: lazy(() => import('@/screens/recipes/R02')), meta: { hideTabBar: true, lightStatus: true }, valid: recipe },
   R03: { C: lazy(() => import('@/screens/recipes/R03')), meta: { hideTabBar: true }, valid: recipe },
@@ -30,6 +32,11 @@ export const SCREENS: Record<string, { C: React.ComponentType<any>; meta?: Meta;
   C01: { C: lazy(() => import('@/screens/cart/C01')) },
   C03: { C: lazy(() => import('@/screens/cart/C03')), meta: { hideTabBar: true } },
   C05: { C: lazy(() => import('@/screens/cart/C05')), meta: { hideTabBar: true }, valid: (p) => !!RECIPE[p.recipeId] },
+  C06: { C: lazy(() => import('@/screens/cart/C06')), meta: { hideTabBar: true } },
+  C08: { C: lazy(() => import('@/screens/cart/C08')), meta: { hideTabBar: true } },
+  C09: { C: lazy(() => import('@/screens/cart/C09')), meta: { hideTabBar: true }, valid: (p) => typeof p.id === 'string' },
+  C10: { C: lazy(() => import('@/screens/cart/C10')), meta: { hideTabBar: true } },
+  C11: { C: lazy(() => import('@/screens/cart/C11')), meta: { hideTabBar: true } },
   M01: { C: lazy(() => import('@/screens/me/M01')) },
   M02: { C: lazy(() => import('@/screens/me/M02')), meta: { hideTabBar: true } },
   M03: { C: lazy(() => import('@/screens/me/M03')) },
@@ -39,5 +46,9 @@ export const SCREENS: Record<string, { C: React.ComponentType<any>; meta?: Meta;
   M07: { C: lazy(() => import('@/screens/me/M07')) },
   M08: { C: lazy(() => import('@/screens/me/M08')) },
   M09: { C: lazy(() => import('@/screens/me/M09')) },
+  M14: { C: lazy(() => import('@/screens/me/M14')) },
+  M15: { C: lazy(() => import('@/screens/me/M15')), meta: { hideTabBar: true } },
+  M16: { C: lazy(() => import('@/screens/me/M16')), meta: { hideTabBar: true } },
+  M17: { C: lazy(() => import('@/screens/me/M17')), meta: { hideTabBar: true } },
   M10: { C: lazy(() => import('@/screens/me/M10')), meta: { hideTabBar: true } },
 }

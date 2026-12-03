@@ -8,9 +8,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-on-primary shadow-cta hover:bg-primary-600',
-        sun: 'bg-sun text-onlight shadow-sun hover:bg-sun-deep',
-        secondary: 'bg-violet-soft text-violet-ink hover:bg-violet-mist',
+        // PrimaryButton: warm yellow, dark text, same in every season
+        default: 'bg-action text-on-action shadow-cta hover:bg-action-pressed active:bg-action-pressed',
+        sun: 'bg-action text-on-action shadow-cta hover:bg-action-pressed active:bg-action-pressed',
+        // SecondaryButton: pale yellow
+        secondary: 'bg-action-soft text-on-action hover:bg-action/40 active:bg-action/40 [[data-theme=dark]_&]:text-[#FFF3C4]',
         outline: 'border border-line bg-card text-ink hover:bg-violet-mist',
         ghost: 'text-primary hover:bg-violet-mist',
         dark: 'bg-night text-white hover:bg-night-2',
@@ -33,13 +35,26 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
+  /** Shows a spinner, keeps the button's size and blocks repeat taps. */
+  loading?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, loading, children, disabled, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button'
-    return <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
+    if (asChild) return <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props}>{children}</Comp>
+    return (
+      <Comp className={cn(buttonVariants({ variant, size, className }), 'relative', loading && 'pointer-events-none')} ref={ref} disabled={disabled} aria-busy={loading || undefined} {...props}>
+        <span className={cn('contents', loading && '[&>*]:invisible')}>{loading ? <span className="inline-flex items-center gap-2">{children}</span> : children}</span>
+        {loading && <span className="absolute inset-0 grid place-items-center"><span className="btn-spinner" aria-hidden /></span>}
+      </Comp>
+    )
   },
 )
 Button.displayName = 'Button'
 export { Button, buttonVariants }
+/** Named aliases used by the V2 design system. */
+export const PrimaryButton = React.forwardRef<HTMLButtonElement, Omit<ButtonProps, 'variant'>>((p, ref) => <Button ref={ref} variant="default" {...p} />)
+PrimaryButton.displayName = 'PrimaryButton'
+export const SecondaryButton = React.forwardRef<HTMLButtonElement, Omit<ButtonProps, 'variant'>>((p, ref) => <Button ref={ref} variant="secondary" {...p} />)
+SecondaryButton.displayName = 'SecondaryButton'

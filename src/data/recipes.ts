@@ -3,15 +3,15 @@ import type { TermId } from '@/lib/solar'
 
 export type Cat = 'soup' | 'braise' | 'stirfry' | 'steam' | 'salad' | 'main' | 'light' | 'dessert'
 /** `pic` = the recipe whose photo stands for the category (small round thumbnail). */
-export const CATS: { id: Cat; label: string; art: string; pic: string }[] = [
-  { id: 'soup', label: '汤羹', art: 'pot-of-food', pic: 'yanduxian' },
-  { id: 'braise', label: '炖煮', art: 'x:noodles', pic: 'dongpo' },
-  { id: 'stirfry', label: '炒菜', art: 'cooking', pic: 'kungpao' },
-  { id: 'steam', label: '蒸菜', art: 'dumpling', pic: 'garlic-shrimp' },
-  { id: 'salad', label: '凉拌沙拉', art: 'green-salad', pic: 'smashed-cucumber' },
-  { id: 'main', label: '主食', art: 'cooked-rice', pic: 'dandan' },
-  { id: 'light', label: '轻食', art: 'bowl-with-spoon', pic: 'quinoa-chicken' },
-  { id: 'dessert', label: '甜品', art: 'custard', pic: 'basi-digua' },
+export const CATS: { id: Cat; icon: import('@/art/icons3d').Icon3DName; label: string; art: string; pic: string }[] = [
+  { id: 'soup', icon: 'soup' as const, label: '汤羹', art: 'pot-of-food', pic: 'yanduxian' },
+  { id: 'braise', icon: 'stewpot' as const, label: '炖煮', art: 'x:noodles', pic: 'dongpo' },
+  { id: 'stirfry', icon: 'wok' as const, label: '炒菜', art: 'cooking', pic: 'kungpao' },
+  { id: 'steam', icon: 'steamer' as const, label: '蒸菜', art: 'dumpling', pic: 'garlic-shrimp' },
+  { id: 'salad', icon: 'salad' as const, label: '凉拌沙拉', art: 'green-salad', pic: 'smashed-cucumber' },
+  { id: 'main', icon: 'rice' as const, label: '主食', art: 'cooked-rice', pic: 'dandan' },
+  { id: 'light', icon: 'light' as const, label: '轻食', art: 'bowl-with-spoon', pic: 'quinoa-chicken' },
+  { id: 'dessert', icon: 'pudding' as const, label: '甜品', art: 'custard', pic: 'basi-digua' },
 ]
 /** Small photo crops made from the owner's overhead dish photos: 's' = 144px square (chips), 'c' = 336×360 (cuisine cards). */
 export const thumb = (recipeId: string, kind: 's' | 'c') => `${import.meta.env.BASE_URL}photos/thumbs/${recipeId}-${kind}.jpg`

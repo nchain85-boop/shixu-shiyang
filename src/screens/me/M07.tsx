@@ -6,11 +6,13 @@ import { useApp } from '@/store/app'
 import { PHOTOS } from '@/data/photos'
 import { RECIPE } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
+import { useNowTerm } from '@/lib/term'
 import { Segmented } from '@/components/ui/segmented'
 
 /** M07 显示与帮助 */
 export default function M07() {
   const settings = useApp((s) => s.settings)
+  const nowSeason = useNowTerm().term.season
   const set = useApp((s) => s.setSetting)
   const setLang = useApp((s) => s.setLang)
   const setSeasonTheme = useApp((s) => s.setSeasonTheme)
@@ -30,18 +32,29 @@ export default function M07() {
         </div>
         <h2 className="px-1 text-footnote font-bold text-ink-3">{tr("主题色")}</h2>
         <div className="rounded-panel bg-card p-4 shadow-card">
-          <div role="radiogroup" aria-label={tr("主题色")} className="grid grid-cols-5 gap-1.5">
-            {([['auto', '自动', 'conic-gradient(#2C7A4B 0 25%, #C0392B 0 50%, #B45309 0 75%, #2453B3 0)'], ['spring', '春', '#2C7A4B'], ['summer', '夏', '#C0392B'], ['autumn', '秋', '#B45309'], ['winter', '冬', '#2453B3']] as const).map(([value, l, sw]) => {
-              const on = (settings.seasonTheme ?? 'auto') === value
-              return (
-                <button key={value} role="radio" aria-checked={on} onClick={() => setSeasonTheme(value)} className={'press flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-inner border-2 transition-colors ' + (on ? 'border-primary bg-fill' : 'border-transparent')}>
-                  <span aria-hidden className="h-6 w-6 rounded-full ring-2 ring-card shadow-card" style={{ background: sw }} />
-                  <span className={'text-caption font-bold ' + (on ? 'text-primary' : 'text-ink-2')}>{tr(l)}</span>
-                </button>
-              )
-            })}
-          </div>
-          <p className="mt-2 text-caption text-ink-3">{tr("自动：随当前节气的季节变化 · 春绿、夏红、秋橙、冬蓝（用于标签和点缀）")}</p>
+          {(() => {
+            const auto = (settings.seasonTheme ?? 'auto') === 'auto'
+            const manual = settings.seasonManual ?? 'winter'
+            return (<>
+              <label className="flex min-h-[52px] items-center gap-3">
+                <span className="flex-1"><span className="block text-callout font-semibold text-ink">{tr("依据季节变换 UI 主色调")}</span>
+                  <span className="text-caption text-ink-3">{auto ? tr("按当前节气所在的季节自动切换（立春、立夏、立秋、立冬为界）") : tr("已关闭，使用下面选定的季节")}</span></span>
+                <Switch checked={auto} onCheckedChange={(v) => setSeasonTheme(v ? 'auto' : manual)} aria-label={tr("依据季节变换 UI 主色调")} />
+              </label>
+              <div role="radiogroup" aria-label={tr("选择季节")} aria-disabled={auto} className={'mt-3 grid grid-cols-4 gap-1.5 transition-opacity ' + (auto ? 'opacity-45' : '')}>
+                {([['spring', '春', '#A8DAB5'], ['summer', '夏', '#F5C4D3'], ['autumn', '秋', '#EF9166'], ['winter', '冬', '#2453B3']] as const).map(([value, l, sw]) => {
+                  const on = auto ? nowSeason === value : settings.seasonTheme === value
+                  return (
+                    <button key={value} role="radio" aria-checked={on} disabled={auto} onClick={() => setSeasonTheme(value)} className={'press flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-inner border-2 transition-colors ' + (on ? 'border-action-pressed bg-action-soft' : 'border-transparent')}>
+                      <span aria-hidden className="h-6 w-6 rounded-full ring-2 ring-card shadow-card" style={{ background: sw }} />
+                      <span className={'text-caption font-semibold ' + (on ? 'text-on-action [[data-theme=dark]_&]:text-[#FFF3C4]' : 'text-ink-2')}>{tr(l)}</span>
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="mt-2 text-caption text-ink-3">{tr("季节色只用于背景和点缀；按钮、选中状态、收藏和星级的颜色在所有季节保持不变。")}</p>
+            </>)
+          })()}
         </div>
         <h2 className="px-1 text-footnote font-bold text-ink-3">{tr("显示")}</h2>
         <div className="rounded-panel bg-card px-4 shadow-card">

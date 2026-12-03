@@ -45,7 +45,7 @@ export default function C05({ recipeId }: { recipeId: string }) {
         <div className="flex items-center gap-3 rounded-panel bg-card p-3 shadow-card">
           <Dish art={r.art} bg="night" className="h-20 w-20 shrink-0" rounded="rounded-inner" steam={false} />
           <div className="flex-1"><div className="text-title-3 text-ink">{r.name}</div><div className="text-footnote text-ink-3">{trf("{0} 人份 · 采购快照", serves)}</div>
-            <div className="mt-2 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-violet-soft"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(p.done / p.total) * 100}%` }} /></div>
+            <div className="mt-2 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-violet-soft"><div className="h-full rounded-full bg-action transition-all" style={{ width: `${(p.done / p.total) * 100}%` }} /></div>
               <span className={cn('tnum text-footnote font-bold', all ? 'text-ok' : 'text-ink')}>{trf("已标备齐 {0}/{1}", p.done, p.total)}</span></div></div>
         </div>
         <p className="mt-3 text-footnote text-ink-3">{tr("「已标备齐」是采购记录。开做前，准备页还会请你核对手边实物。")}</p>

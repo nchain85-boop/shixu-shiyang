@@ -1,6 +1,6 @@
 import { tr, trf, sep, isEn } from '@/lib/i18n'
 import * as React from 'react'
-import { Plus, MoreHorizontal, ChevronRight, ChevronDown, Undo2, ArrowRight, Trash2, Copy, PackageCheck } from 'lucide-react'
+import { Plus, ChevronRight, ChevronDown, Undo2, Trash2, Copy, PackageCheck, MapPin } from 'lucide-react'
 import { Page, LargeTitle, Empty } from '@/components/shell'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Segmented } from '@/components/ui/segmented'
@@ -10,6 +10,8 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Art, Dish, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { useCartUi } from './ui'
+import { useShopCounts } from './shop'
+import { ServiceIcon } from '@/art/service-icons'
 import { INGREDIENTS, cartCat } from '@/data/ingredients'
 import { RECIPE } from '@/data/recipes'
 import { lineNeed, lineQty, fmtQty, linePrice, stepFor, recipeName, type CartLine } from '@/lib/cart'
@@ -34,6 +36,8 @@ export default function C01() {
   const openSheet = useApp((s) => s.openSheet)
   const showToast = useApp((s) => s.showToast)
   const { source, status, cat, set } = useCartUi()
+  const addr = useApp((s) => s.addresses.find((a) => a.id === s.currentAddressId))
+  const counts = useShopCounts()
   const [menu, setMenu] = React.useState(false)
   const [clear, setClear] = React.useState(false)
   const [shared, setShared] = React.useState<CartLine | null>(null)
@@ -65,8 +69,8 @@ export default function C01() {
     const mine = source !== 'all' ? l.sources.find((s) => (s.recipeId ?? 'manual') === source) : null
     return (
       <div className="flex items-center gap-2 border-b border-line py-2 last:border-0">
-        <button onClick={() => push('C03', { lineKey: l.key })} className="press-soft flex min-w-0 flex-1 items-center gap-3 text-left">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-thumb bg-gradient-to-b from-violet-mist to-violet-mist"><IngImg ing={ing} size={56} /></span>
+        <button onClick={() => push('C03', { lineKey: l.key })} className="press-soft flex min-w-0 flex-1 items-center gap-3 text-left max-[360px]:gap-2">
+          <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-thumb bg-fill max-[360px]:h-10 max-[360px]:w-10"><IngImg ing={ing} size={56} className="max-[360px]:!h-10 max-[360px]:!w-10" /></span>
           <span className="min-w-0 flex-1">
             <span className={cn('block text-callout font-bold', isEn() ? 'line-clamp-2' : 'truncate', l.done ? 'text-ink-3 line-through decoration-ink-3/50' : 'text-ink')}>{ing.name}</span>
             <span className="block truncate text-caption text-ink-3">{mine && users > 1 ? trf("本菜 {0} · 整行 {1}", fmtQty(mine.qty, l.unit), fmtQty(lineNeed(l), l.unit)) : users > 1 ? trf("{0} 道菜共用", users) : recipeName(l.sources[0].recipeId)}</span>
@@ -78,7 +82,7 @@ export default function C01() {
         ) : (
           <div className="flex shrink-0 items-center rounded-full bg-fill p-0.5">
             <button aria-label={trf("减少{0}", ing.name)} disabled={lineQty(l) - stepFor(l.unit) <= 0} onClick={() => setPlan(l.key, lineQty(l) - stepFor(l.unit))} className="press grid h-8 w-8 place-items-center rounded-full bg-card text-primary shadow-sm disabled:opacity-30">−</button>
-            <span className="tnum min-w-[52px] text-center text-footnote font-bold text-ink">{fmtQty(lineQty(l), l.unit)}</span>
+            <span className="tnum min-w-[52px] text-center text-footnote font-bold text-ink max-[360px]:min-w-[40px]">{fmtQty(lineQty(l), l.unit)}</span>
             <button aria-label={trf("增加{0}", ing.name)} onClick={() => setPlan(l.key, lineQty(l) + stepFor(l.unit))} className="press grid h-8 w-8 place-items-center rounded-full bg-card text-primary shadow-sm">+</button>
           </div>
         )}
@@ -91,29 +95,24 @@ export default function C01() {
     <Page>
       <LargeTitle title={tr("购物车")} sub={trf("待买 {0} 项 · 已备齐 {1} 项", todo.length, done.length)} right={<>
         <button onClick={() => openSheet({ name: 'c02', params: { mode: 'manual' } })} className="press flex h-11 items-center gap-1 rounded-[16px] bg-card px-3.5 text-subhead font-bold text-primary shadow-card"><Plus className="h-4 w-4" strokeWidth={3} />{tr("添加")}</button>
-        <div className="relative">
-          <button aria-label={tr("更多")} aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="press grid h-11 w-11 place-items-center rounded-[16px] bg-card shadow-card"><MoreHorizontal className="h-5 w-5" /></button>
-          {menu && (<>
-            <button className="fixed inset-0 z-20 cursor-default" aria-label={tr("关闭菜单")} onClick={() => setMenu(false)} />
-            <div className="absolute right-0 top-12 z-30 w-52 animate-fade-up rounded-card bg-card p-1 shadow-float">
-              <button disabled={!(status === 'todo' ? todo : done).length} onClick={() => { setMenu(false); setClear(true) }} className="press-soft flex h-12 w-full items-center gap-2 rounded-[14px] px-3 text-callout text-bad disabled:opacity-40"><Trash2 className="h-4 w-4" />{trf("清空整个{0}分栏", status === 'todo' ? tr("待买") : tr("已备齐"))}</button>
-              <button onClick={() => { setMenu(false); navigator.clipboard?.writeText(todo.map((l) => `${INGREDIENTS[l.ing].name} ${fmtQty(lineQty(l), l.unit)}`).join('\n')).catch(() => {}); showToast({ msg: tr("待买清单已复制") }) }} className="press-soft flex h-12 w-full items-center gap-2 rounded-[14px] px-3 text-callout text-ink"><Copy className="h-4 w-4" />{tr("复制待买清单")}</button>
-            </div>
-          </>)}
-        </div>
+        <button onClick={() => push('C06')} aria-label={addr ? trf("收货地址：{0}，管理地址", addr.region + addr.detail) : tr("添加收货地址")}
+          className="press flex h-11 max-w-[150px] items-center gap-1 rounded-[16px] bg-card px-3 text-subhead font-semibold text-ink shadow-card">
+          <MapPin className="h-4 w-4 shrink-0" aria-hidden /><span className="truncate">{addr ? (addr.tag ? tr(addr.tag) : addr.detail) : tr("地址")}</span><ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
+        </button>
       </>} />
 
-      {/* Summary band */}
-      <div className="px-gutter">
-        <div className="relative overflow-hidden rounded-panel bg-night p-5 text-white shadow-float">
-          <Art name="basket" size={96} className="absolute -right-2 bottom-1 drop-shadow-2xl" />
-          <div className="text-footnote font-bold text-white/60">{tr("本次采购")}</div>
-          <div className="mt-0.5 font-display text-[30px] font-bold leading-9">{tr("待买")} <span className="text-sun">{todo.length}</span> {tr("项")}</div>
-          <div className="text-footnote text-white/70">{trf("已备齐 {0} / {1} 项 · 预计还需 {2}", done.length, cart.length, yuan(Math.round(todoCost * 10) / 10))}</div>
-          <div className="mt-3 h-1.5 w-[58%] overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-sun transition-all duration-500" style={{ width: `${cart.length ? (done.length / cart.length) * 100 : 0}%` }} /></div>
-          <button onClick={() => { set({ status: 'todo' }); listRef.current?.scrollIntoView({ behavior: 'smooth' }) }} className="press-soft mt-2 flex h-9 items-center gap-1 text-footnote font-bold text-sun">{tr("看待买")}<ArrowRight className="h-4 w-4" /></button>
+      {/* Shopping services (V2): badges come from the shared order / after-sales model */}
+      <nav aria-label={tr("购物服务")} className="px-gutter">
+        <div className="grid grid-cols-5 gap-1 rounded-panel bg-card px-1 py-2 shadow-card">
+          {([['客服', 'chat', () => push('C10'), 0], ['待发货', 'box', () => push('C08', { tab: 'ship' }), counts.ship], ['待收货', 'truck', () => push('C08', { tab: 'receive' }), counts.receive], ['待评价', 'star', () => push('C08', { tab: 'review' }), counts.review], ['退款/售后', 'refund', () => push('C11'), counts.afterSale]] as const).map(([l, ic, go, n]) => (
+            <button key={l} onClick={go} className="press relative flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-inner" aria-label={n ? trf("{0}，{1} 项", tr(l), n) : tr(l)}>
+              <ServiceIcon name={ic} />
+              <span className="whitespace-nowrap text-caption text-ink-2">{tr(l)}</span>
+              {n > 0 && <span className="absolute right-[18%] top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-action px-1 text-[10px] font-bold text-on-action ring-2 ring-card">{n}</span>}
+            </button>
+          ))}
         </div>
-      </div>
+      </nav>
 
       {/* Category bar */}
       <div className="grid grid-cols-5 gap-2 px-gutter pt-4">
@@ -121,8 +120,8 @@ export default function C01() {
           const n = (status === 'todo' ? todo : done).filter((l) => c.k === '全部' || cartCat(INGREDIENTS[l.ing].group) === c.k).length
           const on = cat === c.k
           return (
-            <button key={c.k} onClick={() => set({ cat: c.k })} aria-pressed={on} className={cn('press flex flex-col items-center gap-1 rounded-inner py-2 transition-all duration-300', on ? 'bg-violet-soft ring-2 ring-primary' : 'bg-card shadow-card')}>
-              {c.pic ? <img src={photoFor(c.pic)} alt="" width={28} height={28} loading="lazy" className="h-7 w-7 rounded-full object-cover" /> : <Art name="basket" size={28} />}<span className={cn('text-caption', on ? 'font-bold text-violet-ink' : 'text-ink-2')}>{tr(c.k)}<span className="tnum ml-0.5 text-ink-3">{n}</span></span>
+            <button key={c.k} onClick={() => set({ cat: c.k })} aria-pressed={on} className={cn('press flex flex-col items-center gap-1 rounded-inner py-2 transition-all duration-300', on ? 'bg-action-soft ring-2 ring-action-pressed' : 'bg-card shadow-card')}>
+              {c.pic ? <img src={photoFor(c.pic)} alt="" width={28} height={28} loading="lazy" className="h-7 w-7 rounded-full object-cover" /> : <Art name="basket" size={28} />}<span className={cn('text-caption', on ? 'font-semibold text-on-action [[data-theme=dark]_&]:text-[#FFF3C4]' : 'text-ink-2')}>{tr(c.k)}<span className="tnum ml-0.5 text-ink-3">{n}</span></span>
             </button>
           )
         })}
@@ -140,7 +139,7 @@ export default function C01() {
                   <Dish art={r.art} bg="soft" className="h-12 w-12 shrink-0" rounded="rounded-thumb" steam={false} />
                   <span className="min-w-0 flex-1"><span className={cn("block text-subhead font-bold leading-[18px] text-ink", isEn() ? "line-clamp-2" : "truncate")}>{r.name}</span>
                     <span className={cn('tnum block text-caption font-bold', p.done === p.total ? 'text-ok' : 'text-ink-3')}>{trf("{0}/{1} 项备齐", p.done, p.total)}</span>
-                    <span className="mt-1 block h-1 overflow-hidden rounded-full bg-violet-soft"><span className="block h-full rounded-full bg-primary transition-all" style={{ width: `${(p.done / p.total) * 100}%` }} /></span></span>
+                    <span className="mt-1 block h-1 overflow-hidden rounded-full bg-violet-soft"><span className="block h-full rounded-full bg-action transition-all" style={{ width: `${(p.done / p.total) * 100}%` }} /></span></span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" />
                 </button>
               )
@@ -158,9 +157,16 @@ export default function C01() {
 
       {/* Detail list */}
       <section ref={listRef} className="px-gutter pt-5">
-        <h2 className="text-title-2 text-ink">{tr("采购明细")}</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-title-2 text-ink">{tr("采购明细")}</h2>
+          {/* Former ••• menu actions, kept */}
+          <span className="flex">
+            <button aria-label={tr("复制待买清单")} disabled={!todo.length} onClick={() => { navigator.clipboard?.writeText(todo.map((l) => `${INGREDIENTS[l.ing].name} ${fmtQty(lineQty(l), l.unit)}`).join('\n')).catch(() => {}); showToast({ msg: tr("待买清单已复制") }) }} className="press grid h-11 w-11 place-items-center rounded-full text-ink-2 disabled:opacity-40"><Copy className="h-[18px] w-[18px]" aria-hidden /></button>
+            <button aria-label={trf("清空整个{0}分栏", status === 'todo' ? tr("待买") : tr("已备齐"))} disabled={!(status === 'todo' ? todo : done).length} onClick={() => setClear(true)} className="press grid h-11 w-11 place-items-center rounded-full text-bad disabled:opacity-40"><Trash2 className="h-[18px] w-[18px]" aria-hidden /></button>
+          </span>
+        </div>
         <div className="mt-2.5 flex items-center gap-2">
-          <Segmented className="flex-1" value={status} onChange={(v) => set({ status: v })} options={[{ value: 'todo', label: trf("待买 {0}", todo.length) }, { value: 'done', label: trf("已备齐 {0}", done.length) }]} />
+          <Segmented className="flex-1" value={status === 'done' ? 'done' : 'todo'} onChange={(v) => (v === 'history' ? push('C08') : set({ status: v as 'todo' | 'done' }))} options={[{ value: 'todo', label: trf("待买 {0}", todo.length) }, { value: 'history', label: tr("历史订单") }]} />
           <div className="relative">
             <select value={source} onChange={(e) => set({ source: e.target.value })} aria-label={tr("来源")} className="h-10 max-w-[130px] appearance-none truncate rounded-full border border-line bg-card pl-3 pr-8 text-footnote font-bold text-ink">
               <option value="all">{tr("全部来源")}</option>{recipes.map((r) => <option key={r} value={r}>{RECIPE[r].name}</option>)}{hasManual && <option value="manual">{tr("手动添加")}</option>}
@@ -184,6 +190,11 @@ export default function C01() {
             {(source !== 'all' || cat !== '全部') && <button onClick={() => set({ source: 'all', cat: '全部' })} className="press h-10 rounded-full bg-violet-soft px-4 text-footnote font-bold text-violet-ink">{tr("清除来源筛选")}</button>}
           </Empty>
         )}
+
+        {/* 已备齐 items stay available (the tab became 历史订单) */}
+        <button onClick={() => set({ status: status === 'done' ? 'todo' : 'done' })} className="press-soft mt-3 flex h-11 w-full items-center justify-center gap-1 text-subhead font-semibold text-ink-2">
+          {status === 'done' ? tr("返回待买") : trf("查看已备齐 {0} 项", done.length)}<ChevronRight className="h-4 w-4" aria-hidden />
+        </button>
 
         {/* Order summary (Flavoro "Your Order") */}
         {!!cart.length && (

@@ -14,7 +14,8 @@ import { Illo } from '@/art/illo'
 import { cn } from '@/lib/utils'
 
 const mmss = (s: number) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`
-export const remainingOf = (t: NonNullable<Session['timer']>) => (t.running && t.startedAt ? t.remaining - (Date.now() - t.startedAt) / 1000 : t.remaining)
+import { remainingOf } from '@/lib/timer'
+export { remainingOf }
 function beep() { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.2, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .6); o.start(); o.stop(a.currentTime + .6) } catch { /* no audio */ } }
 
 /** R04 步骤跟做 — one step per screen, dark focus shell, thumb-zone actions. */
@@ -44,7 +45,7 @@ export default function R04({ sessionId }: { sessionId: string }) {
     <Page tabBar={false} bg="bg-night">
       <div className="flex min-h-full flex-col items-center px-gutter pt-[calc(var(--safe-top)+88px)] text-center text-white">
         <span className="grid h-28 w-28 place-items-center rounded-full bg-white/[.07]"><Illo name="party" size={72} /></span>
-        <h1 className="mt-6 font-serif text-[26px] font-bold leading-8">{tr("这次跟做已经结束")}</h1>
+        <h1 className="mt-6 font-serif text-title-1 font-bold leading-8">{tr("这次跟做已经结束")}</h1>
         <p className="mt-2 max-w-[290px] text-callout text-white/70">{tr("完成的菜会保存在「我的 · 餐食记录」里，随时可以补上照片和心得。")}</p>
         <div className="mt-8 flex w-full max-w-[320px] flex-col gap-2.5">
           <Button variant="sun" className="w-full" onClick={() => { const st = useApp.getState(); st.pop(); st.switchTab('me'); st.push('M09') }}>{tr("查看餐食记录")}</Button>
@@ -99,9 +100,9 @@ export default function R04({ sessionId }: { sessionId: string }) {
           <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-transparent" />
           <span className="glass-dark absolute left-3 top-3 rounded-full px-2.5 py-1 text-caption font-bold">{trf("{0} · {1} 分钟", step.phase ?? tr("步骤"), step.min)}</span>
           {/* Large step number, readable from arm's length */}
-          <span aria-hidden className="tnum absolute bottom-1 left-4 font-serif text-[64px] font-bold leading-none text-sun">{String(idx + 1).padStart(2, '0')}<span className="ml-1 text-[22px] text-white/60">/{r.steps.length}</span></span>
+          <span aria-hidden className="tnum absolute bottom-1 left-4 font-serif text-[64px] font-bold leading-none text-sun">{String(idx + 1).padStart(2, '0')}<span className="ml-1 text-title-2 text-white/60">/{r.steps.length}</span></span>
         </div>
-        <h1 className="mt-4 font-serif text-[30px] font-bold leading-9">{step.t}</h1>
+        <h1 className="mt-4 font-serif text-title-1 font-bold leading-9">{step.t}</h1>
         <p className={cn('mt-2 text-white/85', focus ? 'text-headline leading-7' : 'text-[19px] leading-[30px]')}>{focus ? step.d.split('，')[0] + tr("。") : step.d}</p>
 
         {step.timer && !readOnly && (
@@ -165,7 +166,7 @@ export default function R04({ sessionId }: { sessionId: string }) {
                 const st = i < session.step ? tr("已完成") : i === session.step ? tr("当前") : tr("待进行")
                 return (
                   <li key={i}><button onClick={() => { setViewStep(i === session.step ? null : i); setOverview(false) }} className="press-soft flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left last:border-0">
-                    <span className={cn('tnum grid h-7 w-7 place-items-center rounded-full text-caption font-bold', st === '已完成' ? 'bg-ok text-white' : st === '当前' ? 'bg-primary text-on-primary' : 'bg-violet-soft text-violet-ink')}>{st === '已完成' ? <Check className="h-4 w-4" /> : i + 1}</span>
+                    <span className={cn('tnum grid h-7 w-7 place-items-center rounded-full text-caption font-bold', st === '已完成' ? 'bg-ok text-white' : st === '当前' ? 'bg-action text-on-action' : 'bg-violet-soft text-violet-ink')}>{st === '已完成' ? <Check className="h-4 w-4" /> : i + 1}</span>
                     <span className="flex-1 text-callout text-ink">{s.t}</span><span className={cn('text-caption font-bold', st === '当前' ? 'text-primary' : 'text-ink-3')}>{st === '待进行' ? tr("预览") : st}</span>
                   </button></li>
                 )
@@ -204,7 +205,7 @@ function HelpSheet({ open, entry, onClose, stepNo, step, recipeId, onSafeStop }:
                   {step.tech && <button onClick={() => { onClose(); push('R07', { id: step.tech, recipeId, step: stepNo }) }} className="mt-2 flex items-center gap-1 text-footnote font-bold text-primary"><Lightbulb className="h-4 w-4" />{trf("看图文技巧：{0}", TECHNIQUES[step.tech].name)}</button>}</AccordionContent></AccordionItem>
               <AccordionItem value="problem"><AccordionTrigger>{tr("处理遇到的问题")}</AccordionTrigger>
                 <AccordionContent>
-                  <div className="flex flex-wrap gap-2" role="radiogroup">{Object.keys(PROBLEMS).map((k) => <button key={k} role="radio" aria-checked={prob === k} onClick={() => setProb(k)} className={cn('press h-9 rounded-full border px-3.5 text-footnote', prob === k ? 'border-primary bg-violet-soft font-bold text-violet-ink' : 'border-line bg-card text-ink-2')}>{tr(k)}</button>)}</div>
+                  <div className="flex flex-wrap gap-2" role="radiogroup">{Object.keys(PROBLEMS).map((k) => <button key={k} role="radio" aria-checked={prob === k} onClick={() => setProb(k)} className={cn('press h-9 rounded-full border px-3.5 text-footnote', prob === k ? 'border-action-pressed bg-violet-soft font-bold text-violet-ink' : 'border-line bg-card text-ink-2')}>{tr(k)}</button>)}</div>
                   {prob && (
                     <div className="mt-3 animate-fade-up space-y-2">
                       <p className="text-subhead text-ink">{PROBLEMS[prob].fix}</p>

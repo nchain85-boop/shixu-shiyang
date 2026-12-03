@@ -60,7 +60,7 @@ export function RegionSheet() {
               <div className="mt-4 text-footnote font-bold text-ink-3">{tr("常用地区")}</div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {['杭州', '上海', '宁波', '北京', '广州'].map((c) => (
-                  <button key={c} onClick={() => setDraft(c)} className={cn('press h-9 rounded-full border px-4 text-footnote', draft === c ? 'border-primary bg-violet-soft font-bold text-violet-ink' : 'border-line bg-card text-ink-2')}>{tr(c)}</button>
+                  <button key={c} onClick={() => setDraft(c)} className={cn('press h-9 rounded-full border px-4 text-footnote', draft === c ? 'border-action-pressed bg-violet-soft font-bold text-violet-ink' : 'border-line bg-card text-ink-2')}>{tr(c)}</button>
                 ))}
               </div>
               <div className="mt-4 text-footnote font-bold text-ink-3">{tr("按省份")}</div>

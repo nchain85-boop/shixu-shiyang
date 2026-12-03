@@ -67,7 +67,7 @@ export default function J04() {
                   <li key={t.id + t.start.getTime()} {...(isCur ? { 'data-current': '' } : {})}>
                     <button onClick={() => push('J05', { id: t.id, year: t.start.getFullYear() })} className="press flex w-full items-center gap-3 py-1.5 text-left">
                       <span className="tnum w-[46px] shrink-0 text-right text-footnote font-bold text-ink-2">{fmtMDshort(t.start)}</span>
-                      <span className={cn('relative z-[1] h-3.5 w-3.5 shrink-0 rounded-full border-2', isCur ? 'border-primary bg-primary ring-4 ring-violet-soft' : past ? 'border-muted bg-muted' : 'border-primary bg-card')} />
+                      <span className={cn('relative z-[1] h-3.5 w-3.5 shrink-0 rounded-full border-2', isCur ? 'border-action-pressed bg-action ring-4 ring-violet-soft' : past ? 'border-muted bg-muted' : 'border-action-pressed bg-card')} />
                       <span className={cn('flex min-w-0 flex-1 items-center gap-3 rounded-card p-2.5 pr-3', isCur ? 'bg-night text-white shadow-float' : past ? 'bg-card/70 shadow-none ring-1 ring-line' : 'bg-card shadow-card')}>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2"><span className={cn('font-serif text-title-3', isCur ? 'text-sun' : 'text-ink')}>{T.name}</span>
