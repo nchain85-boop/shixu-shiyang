@@ -115,7 +115,7 @@ export default function R04({ sessionId }: { sessionId: string }) {
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/15"><div className={cn('h-full rounded-full', finished ? 'bg-ink' : 'bg-sun')} style={{ width: `${(1 - remain / step.timer) * 100}%` }} /></div>
             <div className="mt-3 flex gap-2">
               {!t?.running ? <Button variant={finished ? 'dark' : 'sun'} className="flex-1" onClick={finished ? resetT : startT}><Play className="h-4 w-4 fill-current" />{finished ? tr("再计一次") : t ? tr("继续") : tr("开始计时")}</Button>
-                : <Button variant="outline" className="flex-1 border-white/20 bg-white/10 text-white" onClick={pauseT}><Pause className="h-4 w-4" />{tr("暂停")}</Button>}
+                : <Button variant="outline" className="flex-1 !border-white/20 !bg-white/10 !text-white" onClick={pauseT}><Pause className="h-4 w-4" />{tr("暂停")}</Button>}
               <Button variant="outline" size="icon" className={cn('h-12 w-12', finished ? 'border-ink/20 bg-transparent' : 'border-white/20 bg-white/10 text-white')} aria-label={tr("重置计时")} disabled={!t} onClick={() => (t?.running ? setResetConfirm(true) : resetT())}><RotateCcw className="h-4 w-4" /></Button>
             </div>
           </div>
