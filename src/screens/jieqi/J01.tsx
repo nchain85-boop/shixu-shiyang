@@ -92,11 +92,11 @@ function MealCard({ eyebrow, title, lines, ariaLines, facts, servesLabel, tag, i
         </span>
         <span className={cn('mt-1 block font-serif font-bold leading-[21px] text-ink line-clamp-2', isEn() ? 'text-callout' : 'text-headline')}>{title}</span>
         <span className="mt-0.5 block text-caption leading-4 text-ink-2">{lines}</span>
-        {/* 准备 · 适合 on one row, 烹饪 · 成本 on the next */}
-        <span className="mt-2 grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-x-1.5 gap-y-1 self-start text-caption leading-4 text-ink-2 [&>span]:min-w-0 [&>span]:overflow-hidden">
+        {/* One fact per line: two columns don't fit a half-width card below ~420px and were clipped */}
+        <span className="mt-2 grid grid-cols-1 gap-y-1 self-start text-caption leading-4 text-ink-2">
           <Fact Icon={Clock}>{trf("准备 {0}min", facts.prep)}</Fact>
-          <Fact Icon={Users}>{trf("适合 {0} 人", servesLabel ?? facts.serves)}</Fact>
           <Fact Icon={Flame}>{trf("烹饪 {0}min", facts.cook)}</Fact>
+          <Fact Icon={Users}>{trf("适合 {0} 人", servesLabel ?? facts.serves)}</Fact>
           <Fact Icon={Wallet}>{trf("约 ¥{0}–{1}", facts.cost[0], facts.cost[1])}</Fact>
         </span>
         <span className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 self-start text-micro leading-4">
