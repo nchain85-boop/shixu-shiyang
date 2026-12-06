@@ -1,5 +1,5 @@
 import { tr, trf } from '@/lib/i18n'
-import { Sprout, BookOpenText, ShoppingBasket, CircleUserRound, Undo2 } from 'lucide-react'
+import { Sprout, BookOpenText, ShoppingBasket, CircleUserRound, Undo2, ChefHat } from 'lucide-react'
 import * as React from 'react'
 import { useApp, type Tab } from '@/store/app'
 import { cn } from '@/lib/utils'
@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 const TABS: { id: Tab; label: string; Icon: typeof Sprout }[] = [
   { id: 'jieqi', label: tr("节气"), Icon: Sprout },
   { id: 'recipes', label: tr("食谱"), Icon: BookOpenText },
+  { id: 'cook', label: tr("开始做"), Icon: ChefHat },
   { id: 'cart', label: tr("购物车"), Icon: ShoppingBasket },
   { id: 'me', label: tr("我的"), Icon: CircleUserRound },
 ]
@@ -20,17 +21,30 @@ export function TabBar() {
   const tab = useApp((s) => s.tab)
   const switchTab = useApp((s) => s.switchTab)
   const pending = useApp((s) => s.cart.filter((l) => !l.done).length)
+  const cooking = useApp((s) => s.sessions.length > 0)
   const idx = TABS.findIndex((t) => t.id === tab)
   return (
     <nav aria-label={tr("主导航")} className="absolute inset-x-4 z-50" style={{ bottom: 'calc(var(--safe-bottom) - 8px)' }}>
       <div className="glass relative flex h-[64px] items-stretch rounded-full p-1">
         <span
           aria-hidden
-          className="lens absolute bottom-1 top-1 z-[2] rounded-full transition-transform duration-300 ease-[cubic-bezier(.3,1.3,.5,1)]"
-          style={{ width: `calc((100% - 8px) / 4)`, transform: `translateX(calc(${idx} * 100%))`, left: 4 }}
+          className={cn('lens absolute bottom-1 top-1 z-[2] rounded-full transition-[transform,opacity] duration-300 ease-[cubic-bezier(.3,1.3,.5,1)]', tab === 'cook' && 'opacity-0')}
+          style={{ width: `calc((100% - 8px) / ${TABS.length})`, transform: `translateX(calc(${idx} * 100%))`, left: 4 }}
         />
         {TABS.map(({ id, label, Icon }) => {
           const on = id === tab
+          // 开始做: the centre action, a raised yellow button that opens the cooking hub (K01)
+          if (id === 'cook') return (
+            <a key={id} href="#cook" aria-current={on ? 'page' : undefined} aria-label={cooking ? tr("开始做，有进行中的烹饪") : tr("开始做")}
+              onClick={(e) => { e.preventDefault(); switchTab(id) }}
+              className="press relative z-[3] flex flex-1 flex-col items-center justify-end gap-0.5 rounded-full pb-[5px]">
+              <span className={cn('absolute -top-[18px] grid h-[52px] w-[52px] place-items-center rounded-full bg-action text-on-action shadow-[0_6px_16px_rgba(201,150,0,.38)] ring-4 ring-bg transition-transform duration-300', on && 'scale-105 bg-action-pressed')}>
+                <ChefHat className="h-[25px] w-[25px]" strokeWidth={2.3} aria-hidden />
+                {cooking && <span className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full bg-bad ring-2 ring-action" aria-hidden />}
+              </span>
+              <span className={cn('text-[11px] leading-[14px]', on ? 'font-semibold text-ink' : 'font-medium text-ink-2')}>{tr(label)}</span>
+            </a>
+          )
           return (
             <a
               key={id}

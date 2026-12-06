@@ -12,7 +12,7 @@ type Valid = (p: Params) => boolean
 const recipe: Valid = (p) => !!RECIPE[p.id]
 const lazy = (f: () => Promise<{ default: React.ComponentType<any> }>) => React.lazy(f)
 
-/** Screen IDs follow the IA (J = 节气, R = 食谱, C = 购物车, M = 我的). */
+/** Screen IDs follow the IA (J = 节气, R = 食谱, K = 开始做, C = 购物车, M = 我的). */
 export const SCREENS: Record<string, { C: React.ComponentType<any>; meta?: Meta; valid?: Valid }> = {
   J01: { C: lazy(() => import('@/screens/jieqi/J01')), meta: { lightStatus: true } },
   J02: { C: lazy(() => import('@/screens/jieqi/J02')), meta: { hideTabBar: true } },
@@ -29,6 +29,7 @@ export const SCREENS: Record<string, { C: React.ComponentType<any>; meta?: Meta;
   R05: { C: lazy(() => import('@/screens/recipes/R05')), meta: { hideTabBar: true } },
   R06: { C: lazy(() => import('@/screens/recipes/R06')), meta: { hideTabBar: true } },
   R07: { C: lazy(() => import('@/screens/recipes/R07')), meta: { hideTabBar: true }, valid: (p) => !!TECHNIQUES[p.id] && (!p.recipeId || !!RECIPE[p.recipeId]) },
+  K01: { C: lazy(() => import('@/screens/cook/K01')) },
   C01: { C: lazy(() => import('@/screens/cart/C01')) },
   C03: { C: lazy(() => import('@/screens/cart/C03')), meta: { hideTabBar: true } },
   C05: { C: lazy(() => import('@/screens/cart/C05')), meta: { hideTabBar: true }, valid: (p) => !!RECIPE[p.recipeId] },

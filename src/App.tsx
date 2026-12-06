@@ -11,7 +11,7 @@ import { ScreenBoundary, NotFound } from '@/components/errors'
 import { useNowTerm } from '@/lib/term'
 import { AuthGate, authVisible } from '@/screens/auth/Auth'
 
-const TABS: Tab[] = ['jieqi', 'recipes', 'cart', 'me']
+const TABS: Tab[] = ['jieqi', 'recipes', 'cook', 'cart', 'me']
 
 function Skeleton() {
   return (

@@ -10,14 +10,14 @@ import { buyAgain } from './C09'
 type Tab = 'all' | 'ship' | 'receive' | 'review' | 'done'
 const TABS: [Tab, string][] = [['all', '全部'], ['ship', '待发货'], ['receive', '待收货'], ['review', '待评价'], ['done', '已完成']]
 
-/** C08 历史订单 / 待发货 / 待收货 / 待评价: one list over the shared order model, filtered by status. */
+/** C08 我的订单 / 待发货 / 待收货 / 待评价: one list over the shared order model, filtered by status. */
 export default function C08({ tab: t0 = 'all' }: { tab?: Tab }) {
   const orders = useApp((s) => s.orders)
   const push = useApp((s) => s.push)
   const counts = useShopCounts()
   const [tab, setTab] = React.useState<Tab>(t0)
   const list = orders.filter((o) => tab === 'all' || o.status === tab || (tab === 'done' && o.status === 'cancelled'))
-  const title = tab === 'all' ? tr("历史订单") : tr(TABS.find((x) => x[0] === tab)![1])
+  const title = tab === 'all' ? tr("我的订单") : tr(TABS.find((x) => x[0] === tab)![1])
   const actions = (o: Order) => {
     const st = useApp.getState()
     const by: Record<OrderStatus, React.ReactNode> = {

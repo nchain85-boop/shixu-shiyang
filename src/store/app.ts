@@ -12,7 +12,7 @@ import { SEED_ORDERS, SEED_AFTERSALES, SEED_ADDRESSES, SEED_CHAT, SEED_ACTIVITY_
 
 export function applyLanguage(l: Lang) { setLangValue(l); applyContentLang(l) }
 
-export type Tab = 'jieqi' | 'recipes' | 'cart' | 'me'
+export type Tab = 'jieqi' | 'recipes' | 'cook' | 'cart' | 'me'
 export interface Route { key: string; name: string; params?: Record<string, any> }
 export interface Session {
   id: string; recipeId: string; serves: number; step: number; done: number[]
@@ -110,8 +110,14 @@ interface State {
   markJiaojie: (key: string) => void
   setHeroScrolled: (v: boolean) => void
 
+  /** Cooking sessions whose floating 继续 bar on the home page was closed (the session itself is kept). */
+  hiddenTasks: string[]
+  hideTask: (id: string) => void
+
   // ---- V2 shopping account (demo data, local only; see data/orders.ts) ----
   orders: Order[]
+  /** Checkout: turns the given cart lines into a new 待发货 order at the current address; returns the order id. */
+  placeOrder: (items: { key: string; ing: string; qty: number; unit: string; price: number }[]) => string
   afterSales: AfterSale[]
   addresses: Address[]
   currentAddressId: string
@@ -172,7 +178,7 @@ const safeStorage: StateStorage = {
 
 /** Keep only well-formed routes that exist in the registry, so a stale or corrupted saved stack can't crash the app.
  *  Each tab keeps its own root; screens that only make sense mid-flow (finish/record) are not restored. */
-const ROOTS: Record<Tab, string> = { jieqi: 'J01', recipes: 'R01', cart: 'C01', me: 'M01' }
+const ROOTS: Record<Tab, string> = { jieqi: 'J01', recipes: 'R01', cook: 'K01', cart: 'C01', me: 'M01' }
 const NOT_RESTORED = new Set(['R06'])
 function sanitizeStacks(saved: unknown, fallback: Record<Tab, Route[]>): Record<Tab, Route[]> {
   const out = { ...fallback }
@@ -190,7 +196,7 @@ export const useApp = create<State>()(
   persist(
     (set, get) => ({
       tab: 'jieqi',
-      stacks: { jieqi: [root('J01')], recipes: [root('R01')], cart: [root('C01')], me: [root('M01')] },
+      stacks: { jieqi: [root('J01')], recipes: [root('R01')], cook: [root('K01')], cart: [root('C01')], me: [root('M01')] },
       push: (name, params) => set((s) => ({ stacks: { ...s.stacks, [s.tab]: [...s.stacks[s.tab], { key: name + uid(), name, params }] } })),
       pop: () => set((s) => (s.stacks[s.tab].length > 1 ? { stacks: { ...s.stacks, [s.tab]: s.stacks[s.tab].slice(0, -1) } } : s)),
       switchTab: (t) => set((s) => (s.tab === t ? { stacks: { ...s.stacks, [t]: s.stacks[t].slice(0, 1) } } : { tab: t })),
@@ -286,6 +292,18 @@ export const useApp = create<State>()(
       markJiaojie: (key) => set((s) => (s.seenJiaojie.includes(key) ? s : { seenJiaojie: [...s.seenJiaojie, key].slice(-30) })),
       setHeroScrolled: (v) => { if (get().heroScrolled !== v) set({ heroScrolled: v }) },
 
+      hiddenTasks: [],
+      hideTask: (id) => set((s) => (s.hiddenTasks.includes(id) ? s : { hiddenTasks: [...s.hiddenTasks, id].slice(-20) })),
+      placeOrder: (items) => {
+        const id = 'o-' + uid(), t = stamp()
+        const no = 'SX' + t.replace(/\D/g, '').slice(0, 8) + String(Math.floor(Math.random() * 900) + 100)
+        const keys = new Set(items.map((x) => x.key))
+        set((s) => ({
+          orders: [{ id, no, date: t, status: 'ship', addressId: s.currentAddressId, items: items.map(({ ing, qty, unit, price }) => ({ ing, qty, unit, price: Math.round(price * 10) / 10 })), track: [{ t, text: '订单已提交，等待商家发货（模拟）' }] }, ...s.orders],
+          cart: s.cart.map((l) => (keys.has(l.key) ? { ...l, done: true } : l)),
+        }))
+        return id
+      },
       orders: SEED_ORDERS, afterSales: SEED_AFTERSALES, addresses: SEED_ADDRESSES, currentAddressId: 'a-home', chat: SEED_CHAT,
       activities: SEED_ACTIVITY_STATE, complaints: SEED_COMPLAINTS,
       setOrder: (id, patch) => set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, ...patch } : o)) })),
@@ -333,7 +351,7 @@ export const useApp = create<State>()(
         if (!['new', 'guest', 'user'].includes(merged.account.status) || (merged.account.status === 'user' && !merged.account.user)) merged.account = { status: 'new', known: merged.account.known ?? {} }
         if (!Array.isArray(merged.localAccounts)) merged.localAccounts = []
         merged.stacks = sanitizeStacks(p.stacks, current.stacks)
-        if (!(['jieqi', 'recipes', 'cart', 'me'] as Tab[]).includes(merged.tab)) merged.tab = 'jieqi'
+        if (!(['jieqi', 'recipes', 'cook', 'cart', 'me'] as Tab[]).includes(merged.tab)) merged.tab = 'jieqi'
         return merged
       },
       partialize: (s) => {

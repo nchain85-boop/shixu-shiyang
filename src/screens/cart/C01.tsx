@@ -10,13 +10,14 @@ import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Art, Dish, IngImg } from '@/art'
 import { useApp } from '@/store/app'
 import { useCartUi } from './ui'
-import { useShopCounts } from './shop'
-import { ServiceIcon } from '@/art/service-icons'
 import { INGREDIENTS, cartCat } from '@/data/ingredients'
 import { RECIPE } from '@/data/recipes'
 import { lineNeed, lineQty, fmtQty, linePrice, stepFor, recipeName, type CartLine } from '@/lib/cart'
 import { photoFor } from '@/data/photos'
 import { cn, yuan } from '@/lib/utils'
+import { maskTel } from '@/data/orders'
+
+const r1 = (n: number) => Math.round(n * 10) / 10
 
 /** Category tabs: the owner's ingredient photos (全部 keeps the brand basket). */
 const CATS = [{ k: '全部', pic: '' }, { k: '蔬果', pic: 'i:tomato' }, { k: '蛋豆', pic: 'i:egg' }, { k: '肉禽', pic: 'i:chicken' }, { k: '调味', pic: 'i:soy-sauce' }]
@@ -37,22 +38,29 @@ export default function C01() {
   const showToast = useApp((s) => s.showToast)
   const { source, status, cat, set } = useCartUi()
   const addr = useApp((s) => s.addresses.find((a) => a.id === s.currentAddressId))
-  const counts = useShopCounts()
   const [menu, setMenu] = React.useState(false)
   const [clear, setClear] = React.useState(false)
   const [shared, setShared] = React.useState<CartLine | null>(null)
   const [srcOpen, setSrcOpen] = React.useState(false)
   const [checkout, setCheckout] = React.useState(false)
   const listRef = React.useRef<HTMLDivElement>(null)
+  const placeOrder = useApp((s) => s.placeOrder)
 
   const todo = cart.filter((l) => !l.done), done = cart.filter((l) => l.done)
   const recipes = Array.from(new Set(cart.flatMap((l) => l.sources.map((s) => s.recipeId)).filter(Boolean))) as string[]
   const hasManual = cart.some((l) => l.sources.some((s) => !s.recipeId))
   const price = (l: CartLine) => linePrice(l.ing, lineQty(l), l.unit)
-  const todoCost = todo.reduce((s, l) => s + price(l), 0), doneCost = done.reduce((s, l) => s + price(l), 0)
+  const todoCost = todo.reduce((s, l) => s + price(l), 0)
   const visible = (status === 'todo' ? todo : done)
     .filter((l) => cat === '全部' || cartCat(INGREDIENTS[l.ing].group) === cat)
     .filter((l) => source === 'all' || l.sources.some((s) => (s.recipeId ?? 'manual') === source))
+  // Checkout: the to-buy lines become one 待发货 order (lines move to 已备齐); the order lives in 我的 › 我的订单
+  const submit = () => {
+    const id = placeOrder(todo.map((l) => ({ key: l.key, ing: l.ing, qty: lineQty(l), unit: l.unit, price: price(l) })))
+    setCheckout(false)
+    showToast({ msg: trf("订单已提交 · {0} 项", todo.length), action: { label: tr("查看订单"), run: () => { const st = useApp.getState(); st.switchTab('me'); st.popToRoot('me'); useApp.getState().push('C09', { id }) } } })
+  }
+  const boughtOffline = () => { const before = cart; setDone(todo.map((l) => l.key), true); setCheckout(false); showToast({ msg: trf("{0} 项已标备齐", todo.length), undo: () => setCart(before) }) }
   const groups = Array.from(new Set(visible.map((l) => cartCat(INGREDIENTS[l.ing].group))))
   const ready = recipes.map((r) => ({ r, ...recipeProgress(cart, r) })).filter((x) => x.total && x.done === x.total).sort((a, b) => Math.max(...b.lines.map((l) => l.at)) - Math.max(...a.lines.map((l) => l.at)))[0]
 
@@ -95,24 +103,7 @@ export default function C01() {
     <Page>
       <LargeTitle title={tr("购物车")} titleClassName="text-title-1" sub={trf("待买 {0} 项 · 已备齐 {1} 项", todo.length, done.length)} right={<>
         <button onClick={() => openSheet({ name: 'c02', params: { mode: 'manual' } })} className="press flex h-9 items-center gap-1 rounded-full bg-action px-3 text-footnote font-semibold text-on-action shadow-cta"><Plus className="h-3.5 w-3.5" strokeWidth={3} />{tr("添加")}</button>
-        <button onClick={() => push('C06')} aria-label={addr ? trf("收货地址：{0}，管理地址", addr.region + addr.detail) : tr("添加收货地址")}
-          className="press flex h-9 max-w-[150px] items-center gap-1 rounded-full bg-card px-3 text-footnote font-semibold text-ink shadow-card">
-          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden /><span className="truncate">{addr ? (addr.tag ? tr(addr.tag) : addr.detail) : tr("地址")}</span><ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden />
-        </button>
       </>} />
-
-      {/* Shopping services (V2): badges come from the shared order / after-sales model */}
-      <nav aria-label={tr("购物服务")} className="px-gutter">
-        <div className="grid grid-cols-5 gap-1 rounded-panel bg-card px-1 py-2 shadow-card">
-          {([['客服', 'chat', () => push('C10'), 0], ['待发货', 'box', () => push('C08', { tab: 'ship' }), counts.ship], ['待收货', 'truck', () => push('C08', { tab: 'receive' }), counts.receive], ['待评价', 'star', () => push('C08', { tab: 'review' }), counts.review], ['退款/售后', 'refund', () => push('C11'), counts.afterSale]] as const).map(([l, ic, go, n]) => (
-            <button key={l} onClick={go} className="press relative flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-inner" aria-label={n ? trf("{0}，{1} 项", tr(l), n) : tr(l)}>
-              <ServiceIcon name={ic} />
-              <span className="whitespace-nowrap text-caption text-ink-2">{tr(l)}</span>
-              {n > 0 && <span className="absolute right-[18%] top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-action px-1 text-[10px] font-bold text-on-action ring-2 ring-card">{n}</span>}
-            </button>
-          ))}
-        </div>
-      </nav>
 
       {/* Category bar */}
       <div className="grid grid-cols-5 gap-2 px-gutter pt-4">
@@ -166,7 +157,7 @@ export default function C01() {
           </span>
         </div>
         <div className="mt-2.5 flex items-center gap-2">
-          <Segmented className="flex-1" value={status === 'done' ? 'done' : 'todo'} onChange={(v) => (v === 'history' ? push('C08') : set({ status: v as 'todo' | 'done' }))} options={[{ value: 'todo', label: trf("待买 {0}", todo.length) }, { value: 'history', label: tr("历史订单") }]} />
+          <Segmented className="flex-1" value={status} onChange={(v) => set({ status: v as 'todo' | 'done' })} options={[{ value: 'todo', label: trf("待买 {0}", todo.length) }, { value: 'done', label: trf("已备齐 {0}", done.length) }]} />
           <div className="relative">
             <select value={source} onChange={(e) => set({ source: e.target.value })} aria-label={tr("来源")} className="h-10 max-w-[130px] appearance-none truncate rounded-full border border-line bg-card pl-3 pr-8 text-footnote font-bold text-ink">
               <option value="all">{tr("全部来源")}</option>{recipes.map((r) => <option key={r} value={r}>{RECIPE[r].name}</option>)}{hasManual && <option value="manual">{tr("手动添加")}</option>}
@@ -191,20 +182,14 @@ export default function C01() {
           </Empty>
         )}
 
-        {/* 已备齐 items stay available (the tab became 历史订单) */}
-        <button onClick={() => set({ status: status === 'done' ? 'todo' : 'done' })} className="press-soft mt-3 flex h-11 w-full items-center justify-center gap-1 text-subhead font-semibold text-ink-2">
-          {status === 'done' ? tr("返回待买") : trf("查看已备齐 {0} 项", done.length)}<ChevronRight className="h-4 w-4" aria-hidden />
-        </button>
-
         {/* Order summary (Flavoro "Your Order") */}
         {!!cart.length && (
           <div className="mt-4 rounded-panel bg-card p-4 shadow-card">
-            <div className="flex justify-between py-1 text-subhead text-ink-2"><span>{tr("待买预计")}</span><span className="tnum font-bold text-ink">{yuan(Math.round(todoCost * 10) / 10)}</span></div>
-            <div className="flex justify-between py-1 text-subhead text-ink-2"><span>{tr("已备齐（已采购）")}</span><span className="tnum font-bold text-ink">{yuan(Math.round(doneCost * 10) / 10)}</span></div>
-            <div className="flex justify-between py-1 text-subhead text-ink-2"><span>{tr("本周食材预算")}</span><span className="tnum font-bold text-ok">{trf("剩 {0} / ¥150", yuan(Math.round((150 - todoCost - doneCost) * 10) / 10))}</span></div>
-            <div className="mt-1 flex items-baseline justify-between border-t border-line pt-2"><span className="text-headline text-ink">{tr("合计")}</span><span className="tnum font-display text-title-1 text-primary">{yuan(Math.round((todoCost + doneCost) * 10) / 10)}</span></div>
-            <p className="text-caption text-ink-3">{tr("杭州参考价 · 2026 年 11 月 · 实际以市场为准")}</p>
-            <Button className="mt-3 w-full" disabled={!todo.length} onClick={() => setCheckout(true)}>{todo.length ? trf("去采购 · {0} 项 {1}", todo.length, yuan(Math.round(todoCost * 10) / 10)) : tr("待买已清")}</Button>
+            <div className="flex justify-between py-1 text-subhead text-ink-2"><span>{trf("商品小计 · {0} 项", todo.length)}</span><span className="tnum font-bold text-ink">{yuan(r1(todoCost))}</span></div>
+            <div className="flex justify-between py-1 text-subhead text-ink-2"><span>{tr("配送费")}</span><span className="font-bold text-ok">{tr("免运费（演示）")}</span></div>
+            <div className="mt-1 flex items-baseline justify-between border-t border-line pt-2"><span className="text-headline text-ink">{tr("合计")}</span><span className="tnum font-display text-title-1 text-primary">{yuan(r1(todoCost))}</span></div>
+            <p className="text-caption text-ink-3">{tr("只计算待买商品 · 杭州参考价 · 2026 年 11 月 · 实际以市场为准")}</p>
+            <Button className="mt-3 w-full" disabled={!todo.length} onClick={() => setCheckout(true)}>{todo.length ? trf("去结算 · {0} 项 {1}", todo.length, yuan(r1(todoCost))) : tr("待买已清")}</Button>
           </div>
         )}
       </section>
@@ -227,18 +212,26 @@ export default function C01() {
         </SheetContent>}
       </Sheet>
       <Sheet open={checkout} onOpenChange={setCheckout}>
-        {checkout && <SheetContent title={tr("去采购")} description={tr("边买边勾，买到的会移到已备齐")} footer={<Button className="w-full" onClick={() => { const before = cart; setDone(todo.map((l) => l.key), true); setCheckout(false); showToast({ msg: trf("{0} 项已标备齐", todo.length), undo: () => setCart(before) }) }}>{tr("全部买到了 · 标记备齐")}</Button>}>
-          <div className="rounded-card bg-card px-3 shadow-card">
+        {checkout && <SheetContent title={tr("确认订单")} description={tr("核对地址和商品后提交，订单会出现在「我的 › 我的订单」")} footer={<>
+          <Button className="w-full" disabled={!addr || !todo.length} onClick={submit}>{trf("提交订单 · {0}", yuan(r1(todoCost)))}</Button>
+          <button onClick={boughtOffline} className="press-soft mt-1 h-11 w-full text-footnote font-semibold text-ink-2">{tr("已在线下买到 · 只标记备齐")}</button>
+        </>}>
+          <button onClick={() => { setCheckout(false); push('C06') }} className="press-soft flex w-full items-center gap-3 rounded-card bg-card p-3.5 text-left shadow-card" aria-label={addr ? trf("收货地址：{0}，更换", addr.region + addr.detail) : tr("添加收货地址")}>
+            <MapPin className="h-5 w-5 shrink-0 text-ink" aria-hidden />
+            {addr ? <span className="min-w-0 flex-1"><span className="block text-callout font-bold text-ink">{addr.name} <span className="tnum font-normal text-ink-3">{maskTel(addr.phone)}</span></span><span className="block truncate text-footnote text-ink-2">{addr.region} {addr.detail}</span></span>
+              : <span className="flex-1 text-callout font-bold text-bad">{tr("请先添加收货地址")}</span>}
+            <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden />
+          </button>
+          <div className="mt-3 rounded-card bg-card px-3 shadow-card">
             {todo.map((l) => (
-              <label key={l.key} className="flex min-h-[56px] items-center gap-2 border-b border-line last:border-0">
+              <div key={l.key} className="flex min-h-[56px] items-center gap-2.5 border-b border-line last:border-0">
                 <IngImg ing={INGREDIENTS[l.ing]} size={32} />
-                <span className="flex-1 text-callout font-bold text-ink">{INGREDIENTS[l.ing].name}</span><span className="tnum text-callout font-bold text-ink">{fmtQty(lineQty(l), l.unit)}</span><span className="tnum w-14 text-right text-footnote text-primary">{yuan(price(l))}</span>
-                <Checkbox tone="ok" checked={l.done} onCheckedChange={(v) => setDone([l.key], !!v)} className="-mr-2" />
-              </label>
+                <span className="min-w-0 flex-1 truncate text-callout font-bold text-ink">{INGREDIENTS[l.ing].name}</span><span className="tnum text-footnote text-ink-2">{fmtQty(lineQty(l), l.unit)}</span><span className="tnum w-16 text-right text-callout font-bold text-ink">{yuan(price(l))}</span>
+              </div>
             ))}
           </div>
-          <div className="mt-3 flex justify-between px-1 text-headline"><span>{tr("预计花费")}</span><span className="tnum text-primary">{yuan(Math.round(todoCost * 10) / 10)}</span></div>
-          <p className="mt-1 px-1 text-caption text-ink-3">{tr("在线下单与配送将在后续版本提供")}</p>
+          <div className="mt-3 flex justify-between px-1 text-headline"><span>{tr("应付合计")}</span><span className="tnum text-primary">{yuan(r1(todoCost))}</span></div>
+          <p className="mt-1 px-1 text-caption text-ink-3">{tr("演示环境：不会产生真实支付或配送")}</p>
         </SheetContent>}
       </Sheet>
     </Page>

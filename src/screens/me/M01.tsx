@@ -1,6 +1,8 @@
 import { tr, trf, joinT } from '@/lib/i18n'
 import * as React from 'react'
-import { Settings, ChevronRight, Heart, NotebookPen, SlidersHorizontal, HelpCircle, RotateCw, Target, Flame, Check, Footprints, Trophy, Flag } from 'lucide-react'
+import { Settings, ChevronRight, Heart, NotebookPen, SlidersHorizontal, HelpCircle, Target, Flame, Check, Footprints, Trophy, Flag, ShoppingBasket, History, ChartPie, MapPin } from 'lucide-react'
+import { ServiceIcon } from '@/art/service-icons'
+import { useShopCounts } from '@/screens/cart/shop'
 import { Page, LargeTitle, Row, PillLink } from '@/components/shell'
 import { Segmented } from '@/components/ui/segmented'
 import { Progress } from '@/components/ui/progress'
@@ -32,6 +34,9 @@ export default function M01() {
   const obs = useApp((s) => s.observations.length)
   const push = useApp((s) => s.push)
   const acts = useApp((s) => s.activities)
+  const counts = useShopCounts()
+  const cartN = useApp((s) => s.cart.filter((l) => !l.done).length)
+  const addrN = useApp((s) => s.addresses.length)
   const actSub = trf("进行中 {0} · 已完成 {1}", ACTIVITIES.filter((a) => acts[a.id]?.joined && acts[a.id].checkins.length < a.target).length, ACTIVITIES.filter((a) => (acts[a.id]?.checkins.length ?? 0) >= a.target).length)
   const user = useApp((s) => (s.account.status === 'user' ? s.account.user : undefined))
   const rs = React.useMemo(() => recordStats(records, ymd(appNow())), [records])
@@ -127,23 +132,42 @@ export default function M01() {
         </section>
       )}
 
-      {user && (<>
-      {/* Recent */}
-      <section className="px-gutter pt-6">
-        <div className="flex items-start justify-between pb-2"><h2 className="font-serif text-title-2 text-ink">{tr("最近做过")}</h2><PillLink onClick={() => push('M04')}>{tr("全部记录")}</PillLink></div>
-        <div className="rounded-card bg-card px-3">
-          {[...records].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5).map((r) => (
-            <div key={r.id} className="flex min-h-[72px] items-center gap-3 border-b border-line last:border-0">
-              <button onClick={() => push('M05', { id: r.id })} className="press-soft flex flex-1 items-center gap-3 text-left">
-                <Dish art={RECIPE[r.recipeId].art} bg="night" className="h-14 w-14 shrink-0" rounded="rounded-thumb" steam={false} />
-                <span><span className="block text-callout font-bold text-ink">{r.name}</span><span className="text-caption text-ink-3">{trf("{0} · {1} · {2} 人", mdCN(r.date), r.minutes ? trf("{0} 分钟", r.minutes) : tr("未记录耗时"), r.serves)}</span></span>
+      {/* 我的订单 — all shopping orders and after-sales live here (the cart only holds what is still to buy) */}
+      <section className="px-gutter pt-5" aria-labelledby="my-orders">
+        <div className="rounded-panel bg-card p-3 shadow-card">
+          <div className="flex items-start justify-between px-1 pb-1">
+            <h2 id="my-orders" className="pt-1 text-headline text-ink">{tr("我的订单")}</h2>
+            <PillLink onClick={() => push('C08')}>{tr("全部订单")}</PillLink>
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {([['待发货', 'box', () => push('C08', { tab: 'ship' }), counts.ship], ['待收货', 'truck', () => push('C08', { tab: 'receive' }), counts.receive], ['待评价', 'star', () => push('C08', { tab: 'review' }), counts.review], ['退款/售后', 'refund', () => push('C11'), counts.afterSale], ['客服', 'chat', () => push('C10'), 0]] as const).map(([l, ic, go, n]) => (
+              <button key={l} onClick={go} className="press relative flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-inner" aria-label={n ? trf("{0}，{1} 项", tr(l), n) : tr(l)}>
+                <ServiceIcon name={ic} />
+                <span className="whitespace-nowrap text-caption text-ink-2">{tr(l)}</span>
+                {n > 0 && <span className="absolute right-[14%] top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-action px-1 text-[10px] font-bold text-on-action ring-2 ring-card">{n}</span>}
               </button>
-              <button onClick={() => push('R03', { id: r.recipeId, serves: r.serves })} className="press flex h-11 items-center gap-1 rounded-full bg-action-soft px-3.5 text-footnote font-semibold text-on-action [[data-theme=dark]_&]:text-[#FFF3C4]"><RotateCw className="h-3.5 w-3.5" />{tr("再做")}</button>
-            </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 我的服务 — cart, addresses, cooking history and reports */}
+      <section className="px-gutter pt-3" aria-label={tr("我的服务")}>
+        <div className="grid grid-cols-4 gap-1 rounded-panel bg-card p-2 shadow-card">
+          {([
+            [tr("购物车"), ShoppingBasket, () => { const st = useApp.getState(); st.switchTab('cart'); st.popToRoot('cart') }, cartN ? trf("待买 {0}", cartN) : tr("空")],
+            [tr("下厨历史"), History, () => push('M04'), trf("{0} 次", records.length)],
+            [tr("下厨报告"), ChartPie, () => push('M14'), trf("本周 {0} 次", thisWeek)],
+            [tr("收货地址"), MapPin, () => push('C06'), trf("{0} 个", addrN)],
+          ] as const).map(([l, Ic, go, sub]) => (
+            <button key={l} onClick={go} className="press flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-inner px-1 text-center">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-action-soft text-on-action [[data-theme=dark]_&]:text-[#FFF3C4]"><Ic className="h-5 w-5" aria-hidden /></span>
+              <span className="text-caption font-semibold leading-4 text-ink">{l}</span>
+              <span className="tnum text-micro leading-[14px] text-ink-3">{sub}</span>
+            </button>
           ))}
         </div>
       </section>
-      </>)}
 
       <section className="px-gutter pt-6">
         <div className="rounded-card bg-card px-3">

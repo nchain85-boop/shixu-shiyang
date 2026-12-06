@@ -1,14 +1,14 @@
 import { tr, trf, tSoft, unitLabel, isEn, sep } from '@/lib/i18n'
 import * as React from 'react'
 import { MapPin, ChevronDown, Search, ArrowRight, Play, ChevronRight, CalendarDays, Plus, ShieldCheck, Star, Timer, Carrot, Soup, CakeSlice, BookOpen, Clock, Flame, Users, Wallet, Heart, ChefHat, ClipboardList, CookingPot  , X } from 'lucide-react'
-import { Page, SectionHeader, RecipeCard, IngredientTile, RecipeRow } from '@/components/shell'
+import { Page, SectionHeader, RecipeCard, IngredientTile, RecipeRow, PillLink } from '@/components/shell'
 import { Segmented } from '@/components/ui/segmented'
 import { Art, Dish } from '@/art'
 import { useApp } from '@/store/app'
 import { useNowTerm } from '@/lib/term'
 import { RECIPES, RECIPE, CUISINES, totalTime, DIFF } from '@/data/recipes'
 import { SET_MEAL, NEW_IN, TODAY_PICK_ORDER, mealFacts, cutout, type MealFacts } from '@/data/meal-info'
-import { BrandLockup, Avatar } from '@/components/brand'
+import { BrandLockup } from '@/components/brand'
 import { photoFor } from '@/data/photos'
 import { INGREDIENTS } from '@/data/ingredients'
 import { LOCAL_DATA, STORY, DEMO_NOW } from '@/data/misc'
@@ -19,8 +19,8 @@ import { TermSeal } from '@/components/term-seal'
 import { RatingStars } from '@/components/ds'
 import { Icon3D, type Icon3DName } from '@/art/icons3d'
 import { RESTAURANTS } from '@/data/restaurants'
-import { stats } from '@/lib/stats'
-import { remainingOf } from '@/lib/timer'
+import { TERMS } from '@/data/terms'
+import { CookingTask } from '@/components/cooking-task'
 
 const SHORTCUTS: { label: string; icon: Icon3DName; go: [string, Record<string, any>] }[] = [
   { label: "时令食材", icon: 'basket', go: ['J06', {}] },
@@ -120,7 +120,6 @@ export default function J01() {
   const sessions = useApp((s) => s.sessions)
   const favs = useApp((s) => s.favRecipes)
   const toggleFav = useApp((s) => s.toggleFavRecipe)
-  const signedIn = useApp((s) => s.account.status === 'user')
   const reduceMotion = useApp((s) => s.settings.reduceMotion)
   const themeSetting = useApp((s) => s.settings.seasonTheme)
   const motifSeason = !themeSetting || themeSetting === 'auto' ? term.season : themeSetting
@@ -130,7 +129,6 @@ export default function J01() {
   const [favBump, setFavBump] = React.useState(0)
   // 今日主推 buttons turn yellow while pressed
   const [pressed, setPressed] = React.useState<'view' | 'cook' | null>(null)
-  const [picksTab, setPicksTab] = React.useState<'you' | 'city'>('you')
   const hasLocal = LOCAL_DATA.has(prefs.city)
   const cd = useCountdown(next.start)
 
@@ -144,7 +142,13 @@ export default function J01() {
   }
   const produceIds = (produce === 'veg' ? ['daikon', 'bamboo', 'napa', 'bokchoy', 'shiitake'] : ['tangerine', 'apple', 'chestnut', 'persimmon', 'pear'])
   // The unfinished cooking task shown in the floating bar: the most recently active session
-  const task = [...sessions].filter((x) => RECIPE[x.recipeId]).sort((a, b) => (b.pausedAt ?? b.startedAt) - (a.pausedAt ?? a.startedAt))[0]
+  const hiddenTasks = useApp((s) => s.hiddenTasks)
+  const latest = [...sessions].filter((x) => RECIPE[x.recipeId]).sort((a, b) => (b.pausedAt ?? b.startedAt) - (a.pausedAt ?? a.startedAt))[0]
+  const task = latest && !hiddenTasks.includes(latest.id) ? latest : undefined
+  const closeTask = (id: string) => {
+    const st = useApp.getState(); st.hideTask(id)
+    st.showToast({ msg: tr("已收起，可在底部「开始做」继续"), action: { label: tr("去开始做"), run: () => useApp.getState().switchTab('cook') } })
+  }
 
   // 节气套餐 (one soup, one vegetable, one congee) and 新上架; facts come from meal-info.ts
   const combo = SET_MEAL.recipes.map((id) => RECIPE[id])
@@ -171,7 +175,7 @@ export default function J01() {
 
   return (
     <>
-    <Page onScroll={(y) => { setScrollY(y); useApp.getState().setHeroScrolled(y > 300) }} bottom={task ? <CookingTask sessionId={task.id} /> : undefined}>
+    <Page onScroll={(y) => { setScrollY(y); useApp.getState().setHeroScrolled(y > 300) }} bottom={task ? <CookingTask sessionId={task.id} floating onClose={() => closeTask(task.id)} /> : undefined}>
       {/* Hero — full-bleed photograph that dissolves into the page colour (no card, no rounded corners).
           The photo runs under the status bar; padding (not margin, which would collapse) clears it. */}
       <section className="relative" style={{ paddingTop: 'calc(var(--safe-top) - 2px)' }}>
@@ -196,10 +200,6 @@ export default function J01() {
           <span className="ml-auto flex shrink-0 items-center">
             <button onClick={() => push('J02', {})} aria-label={tr("搜食谱、食材或节气")} className="press grid h-11 w-11 place-items-center">
               <span className="glass-dark grid h-8 w-8 place-items-center rounded-full"><Search className="h-[18px] w-[18px]" aria-hidden /></span>
-            </button>
-            <button onClick={() => { const st = useApp.getState(); if (signedIn) { st.switchTab('me'); st.popToRoot('me') } else st.openAuth() }}
-              aria-label={signedIn ? tr("我的主页") : tr("登录或注册")} className="press -mr-1.5 grid h-11 w-11 place-items-center rounded-full">
-              <Avatar size={28} ring />
             </button>
           </span>
         </header>
@@ -259,9 +259,12 @@ export default function J01() {
         </div>
       )}
 
+
+      {/* ===== Main section A · 为你推荐: 今日推荐 · 更多推荐 · 当季食材推荐 · 饮食文化 ===== */}
+      <MainHeader id="for-you" eyebrow={trf("{0} · 按节气与你的偏好", term.name)} title={tr("为你推荐")} />
       {/* 今日主推菜品 — full-bleed photograph, dark gradient, content on top */}
-      <section className="pt-8" aria-labelledby="todays-pick">
-        <h2 id="todays-pick" className="px-gutter pb-3 font-serif text-title-2 text-ink">{tr("今日主推菜品")}</h2>
+      <section aria-labelledby="todays-pick">
+        <SubHeader id="todays-pick" title={tr("今日推荐")} />
         <div className="relative h-[440px] overflow-hidden">
           <button onClick={(e) => morphTo(e.currentTarget.querySelector('img'), () => push('R02', { id: pick.id }))} aria-hidden tabIndex={-1} className="absolute inset-0 block"><Photo src={pick.art.photoTall ?? pick.art.photo} className="h-full w-full" /></button>
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.32)_0%,rgba(0,0,0,0)_26%,rgba(0,0,0,0)_42%,rgba(0,0,0,.62)_72%,rgba(0,0,0,.82)_100%)]" />
@@ -288,44 +291,11 @@ export default function J01() {
         </div>
       </section>
 
-      {/* 食材文化 (moved from 本节气) — the term's story, opens the 3-scene reader */}
-      <section className="px-gutter pt-8" aria-labelledby="culture">
-        <h2 id="culture" className="pb-3 text-title-2 text-ink">{tr("食材文化")}</h2>
-        <div className="overflow-hidden rounded-panel bg-card">
-          <button onClick={() => push('J08', {})} className="press-card relative block h-[188px] w-full text-left">
-            <Photo src={STORY_SRC} className="absolute inset-0 h-full w-full" />
-            <span aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.72)_0%,rgba(0,0,0,.35)_45%,rgba(0,0,0,0)_75%)]" />
-            <span className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-4 text-white">
-              <span className="min-w-0 flex-1">
-                <span className={cn('block font-serif', isEn() ? 'text-title-3 line-clamp-2' : 'text-title-2')}>{STORY.title}</span>
-                <span className="mt-0.5 block truncate text-caption text-white/80">{tr("外婆说，经过第一场寒潮的萝卜，只剩清甜。")}</span>
-              </span>
-              <ArrowRight className="mb-1 h-5 w-5 shrink-0" aria-hidden />
-            </span>
-          </button>
-        </div>
-      </section>
-
-      {/* 提前备好 3 样 (moved from 本节气): what to stock up on for the next term, plus the year's calendar */}
-      <section className="px-gutter pt-4">
-        <div className="overflow-hidden rounded-panel bg-card">
-          <button onClick={() => push('J05', { id: nextTerm.id })} className="press-soft flex w-full items-center gap-3.5 px-4 py-3.5 text-left">
-            <span className="flex -space-x-2">{nextTerm.foods.slice(0, 3).map((id) => <span key={id} className="relative h-10 w-10 overflow-hidden rounded-full bg-fill ring-2 ring-card"><img src={INGREDIENTS[id]?.photo} alt="" className="food-grade h-full w-full object-cover" /></span>)}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-headline text-ink">{trf("提前备好 {0} 样", nextTerm.foods.length)}</span>
-              <span className="mt-0.5 block truncate text-caption text-ink-3">{trf("为{0}准备 · {1}", nextTerm.name, nextTerm.foods.map((id) => INGREDIENTS[id]?.name).filter(Boolean).join(sep()))}</span>
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden />
-          </button>
-          <button onClick={() => push('J04', {})} className="press-soft flex h-[52px] w-full items-center gap-3 border-t border-line px-4 text-left">
-            <CalendarDays className="h-5 w-5 text-ink" aria-hidden /><span className="flex-1 text-callout text-ink">{tr("24节气非遗科普")}</span>
-            <span className="text-caption text-ink-3">{tr("2026 · 第 21/24")}</span><ChevronRight className="h-4 w-4 text-ink-3" aria-hidden />
-          </button>
-        </div>
-      </section>
-
-      {/* 节气套餐 · 新上架 — one section heading, two cards with small eyebrows */}
-      <SectionHeader className="pt-10" title={trf("{0}餐桌", term.name)} action={tr("看全部")} onAction={() => push('R01', { term: term.id, title: trf("{0}推荐", term.name) })} />
+      {/* 节气套餐 · 新上架 — part of 今日推荐: a small label, two cards with eyebrows */}
+      <div className="flex items-start justify-between gap-3 px-gutter pb-2 pt-6">
+        <p className="pt-1 text-subhead font-semibold text-ink-2">{trf("{0}餐桌", term.name)}</p>
+        <PillLink onClick={() => push('R01', { term: term.id, title: trf("{0}推荐", term.name) })}>{tr("看全部")}</PillLink>
+      </div>
       <div className="grid grid-cols-2 grid-rows-[repeat(6,auto)] gap-x-4 px-gutter">
         <MealCard eyebrow={tr("节气套餐")} title={trf("{0}暖胃{1}人餐", term.name, SET_MEAL.serves)} servesLabel={SET_MEAL.serves}
           lines={<span className="grid grid-cols-2 gap-x-2 gap-y-0.5">{combo.map((r) => <span key={r.id} className={isEn() ? 'line-clamp-2 leading-4' : 'truncate'}>{r.name}</span>)}</span>} ariaLines={combo.map((r) => r.name).join('、')} facts={comboFacts} tag={trf("{0}宜温补", term.name)}
@@ -337,9 +307,9 @@ export default function J01() {
       </div>
       <p className="px-gutter pt-3 text-micro leading-4 text-ink-3">{tr("成本按价格表估算 · 推荐指数由节气、时长、难度与你的偏好计算，不是用户评分")}</p>
 
-      {/* 依据节气为你个性化推荐 (was 这个节气吃什么) */}
-      <section className="pt-9" aria-labelledby="eat">
-        <SectionHeader id="eat" title={tr("依据节气为你个性化推荐")} action={tr("看全部")} onAction={() => push('R01', { term: term.id, title: trf("{0}推荐", term.name) })} />
+      {/* 更多推荐 — in-season dishes filtered by cooking time */}
+      <section className="pt-10" aria-labelledby="eat">
+        <SubHeader id="eat" title={tr("更多推荐")} action={tr("看全部")} onAction={() => push('R01', { term: term.id, title: trf("{0}推荐", term.name) })} />
         <div className="px-gutter pb-3.5">
           <Segmented size="sm" value={limit} onChange={setLimit} options={[{ value: 'all', label: tr("不限") }, { value: '10', label: tr("10 分钟") }, { value: '20', label: tr("20 分钟") }, { value: '30', label: tr("30 分钟") }]} />
         </div>
@@ -365,39 +335,9 @@ export default function J01() {
         )}
       </section>
 
-      {/* 热门节气餐 (was 为你挑选): 为你推荐 and the city's weekly favourites, one section with two tabs (was two sections + an activity strip) */}
-      <section className="pt-10">
-        <SectionHeader title={tr("热门节气餐")} sub={picksTab === 'you' ? trf("清淡 · {0} 人份 · 常用炒锅和汤锅", prefs.serves) : tr("按本周保存的下厨记录排序 · 演示数据")}
-          action={picksTab === 'you' ? tr("调整偏好") : undefined} onAction={() => { useApp.getState().switchTab('me'); useApp.getState().push('M02') }} />
-        <div className="px-gutter">
-          <Segmented size="sm" value={picksTab} onChange={setPicksTab} options={[{ value: 'you', label: tr("为你推荐") }, { value: 'city', label: trf("{0}本周热门", tr(prefs.city)) }]} />
-          <ol className="mt-2">
-            {(picksTab === 'you'
-              ? [['yanduxian', tr("冬笋本地当季 · 你收藏过")], ['bokchoy-shiitake', tr("13 分钟 · 清淡素菜")], ['yam-date-congee', tr("明早可做 · 健脾养胃")]]
-              : ['pianerchuan', 'dongpo', 'longjing-shrimp', 'osmanthus-lotus'].map((id) => [id, trf("{0} 人做过", RECIPE[id].cooks.toLocaleString())])
-            ).map(([id, why], i) => {
-              const r = RECIPE[id]
-              return (
-                <li key={id} className="border-b border-line last:border-0">
-                  <button onClick={(e) => morphTo(e.currentTarget.querySelector('img'), () => push('R02', { id }))} className="press-soft flex w-full items-center gap-3.5 py-3 text-left">
-                    {picksTab === 'city' && <span className="w-4 shrink-0 text-center font-serif text-title-3 text-ink-3">{i + 1}</span>}
-                    <Photo src={r.art.photo} className="h-[72px] w-[92px] shrink-0 rounded-thumb" />
-                    <span className="min-w-0 flex-1">
-                      <span className={cn('block font-serif text-headline text-ink', isEn() ? 'line-clamp-2' : 'truncate')}>{r.name}</span>
-                      <span className="mt-0.5 flex gap-2.5 text-caption text-ink-3"><Fact Icon={Clock}>{trf("{0} 分钟", totalTime(r))}</Fact><Fact Icon={ChefHat}>{tSoft(DIFF[r.diff])}</Fact></span>
-                      <span className="mt-0.5 block truncate text-caption text-ink-2">{why}</span>
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
-      </section>
-
-      {/* 当季食材, with the term's dietary advice as a short editorial note (was a separate banner) */}
-      <section className="pt-10">
-        <SectionHeader title={tr("当季食材")} action={tr("看全部")} onAction={() => push('J06', { kind: produce })} />
+      {/* 当季食材推荐, with the term's dietary advice and what to stock up on for the next term */}
+      <section className="pt-10" aria-labelledby="produce">
+        <SubHeader id="produce" title={tr("当季食材推荐")} action={tr("看全部")} onAction={() => push('J06', { kind: produce })} />
         <div className="px-gutter">
           <div className="border-l-2 border-[rgb(var(--c-accent))] pl-3.5">
             <p className="text-micro font-semibold tracking-[0.12em] text-violet-ink">{trf("{0}食养 · 宜温补", term.name)}</p>
@@ -410,12 +350,73 @@ export default function J01() {
           <div className="mt-3 grid grid-cols-3 gap-2.5">
             {produceIds.slice(0, 3).map((id) => <IngredientTile key={id} id={id} note={INGREDIENTS[id].supply === 'local' ? trf("本地 · {0} 元/{1}", INGREDIENTS[id].price?.v, unitLabel(INGREDIENTS[id].price?.per ?? '')) : undefined} />)}
           </div>
+          <div className="mt-3 overflow-hidden rounded-panel bg-card">
+          <button onClick={() => push('J05', { id: nextTerm.id })} className="press-soft flex w-full items-center gap-3.5 px-4 py-3.5 text-left">
+            <span className="flex -space-x-2">{nextTerm.foods.slice(0, 3).map((id) => <span key={id} className="relative h-10 w-10 overflow-hidden rounded-full bg-fill ring-2 ring-card"><img src={INGREDIENTS[id]?.photo} alt="" className="food-grade h-full w-full object-cover" /></span>)}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-headline text-ink">{trf("提前备好 {0} 样", nextTerm.foods.length)}</span>
+              <span className="mt-0.5 block truncate text-caption text-ink-3">{trf("为{0}准备 · {1}", nextTerm.name, nextTerm.foods.map((id) => INGREDIENTS[id]?.name).filter(Boolean).join(sep()))}</span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden />
+          </button>
+          </div>
         </div>
       </section>
 
-      {/* 热门地方餐厅推荐 (was 热门地方菜) — demo restaurants built on the app's regional recipes; see data/restaurants.ts */}
-      <section className="pt-10">
-        <SectionHeader title={tr("热门地方餐厅推荐")} action={tr("看全部菜系")} onAction={() => useApp.getState().switchTab('recipes')} />
+      {/* 饮食文化 — the term's story, then every one of the 24 solar terms */}
+      <section className="pt-10" aria-labelledby="culture">
+        <SubHeader id="culture" title={tr("饮食文化")} />
+        <div className="mx-gutter overflow-hidden rounded-panel bg-card">
+          <button onClick={() => push('J08', {})} className="press-card relative block h-[188px] w-full text-left">
+            <Photo src={STORY_SRC} className="absolute inset-0 h-full w-full" />
+            <span aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.72)_0%,rgba(0,0,0,.35)_45%,rgba(0,0,0,0)_75%)]" />
+            <span className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-4 text-white">
+              <span className="min-w-0 flex-1">
+                <span className={cn('block font-serif', isEn() ? 'text-title-3 line-clamp-2' : 'text-title-2')}>{STORY.title}</span>
+                <span className="mt-0.5 block truncate text-caption text-white/80">{tr("外婆说，经过第一场寒潮的萝卜，只剩清甜。")}</span>
+              </span>
+              <ArrowRight className="mb-1 h-5 w-5 shrink-0" aria-hidden />
+            </span>
+          </button>
+        </div>
+        <TermStrip current={term.id} />
+        <div className="px-gutter pt-1">
+          <button onClick={() => push('J04', {})} className="press-soft flex h-[52px] w-full items-center gap-3 rounded-panel bg-card px-4 text-left">
+            <CalendarDays className="h-5 w-5 text-ink" aria-hidden /><span className="flex-1 text-callout text-ink">{tr("24节气非遗科普")}</span>
+            <span className="text-caption text-ink-3">{trf("2026 · 第 {0}/24", TERM_IDS.indexOf(term.id as any) + 1)}</span><ChevronRight className="h-4 w-4 text-ink-3" aria-hidden />
+          </button>
+        </div>
+      </section>
+
+      {/* ===== Main section B · 热门节气餐: 本地热门食谱推荐 · 餐厅推荐 (a tinted band, so the two groups read apart) ===== */}
+      <div className="mx-2.5 mt-12 rounded-[28px] bg-[rgb(var(--c-mist))] pb-6 pt-1 [&_.px-gutter]:px-[calc(var(--gutter)-10px)] [&_.mx-gutter]:mx-[calc(var(--gutter)-10px)]">
+        <MainHeader id="hot" eyebrow={trf("{0} · 大家都在做", term.name)} title={tr("热门节气餐")} tone="season" inset />
+      {/* 本地热门食谱推荐 — the city's weekly favourites */}
+      <section className="pt-2" aria-labelledby="city-hot">
+        <SubHeader id="city-hot" title={tr("本地热门食谱推荐")} sub={trf("{0} · 按本周保存的下厨记录排序 · 演示数据", tr(prefs.city))} />
+        <ol className="mx-gutter rounded-panel bg-card px-3.5">
+          {['pianerchuan', 'dongpo', 'longjing-shrimp', 'osmanthus-lotus'].map((id, i) => {
+            const r = RECIPE[id]
+            return (
+              <li key={id} className="border-b border-line last:border-0">
+                <button onClick={(e) => morphTo(e.currentTarget.querySelector('img'), () => push('R02', { id }))} className="press-soft flex w-full items-center gap-3.5 py-3 text-left">
+                  <span className="w-4 shrink-0 text-center font-serif text-title-3 text-ink-3">{i + 1}</span>
+                  <Photo src={r.art.photo} className="h-[72px] w-[92px] shrink-0 rounded-thumb" />
+                  <span className="min-w-0 flex-1">
+                    <span className={cn('block font-serif text-headline text-ink', isEn() ? 'line-clamp-2' : 'truncate')}>{r.name}</span>
+                    <span className="mt-0.5 flex gap-2.5 text-caption text-ink-3"><Fact Icon={Clock}>{trf("{0} 分钟", totalTime(r))}</Fact><Fact Icon={ChefHat}>{tSoft(DIFF[r.diff])}</Fact></span>
+                    <span className="mt-0.5 block truncate text-caption text-ink-2">{trf("{0} 人做过", r.cooks.toLocaleString())}</span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+
+      {/* 餐厅推荐 — demo restaurants built on the app's regional recipes; see data/restaurants.ts */}
+      <section className="pt-10" aria-labelledby="restaurants">
+        <SubHeader id="restaurants" title={tr("餐厅推荐")} action={tr("看全部菜系")} onAction={() => useApp.getState().switchTab('recipes')} />
         <div className="no-scrollbar flex items-start gap-3.5 overflow-x-auto px-gutter pb-1">
           {RESTAURANTS.map((rs) => {
             const top = RECIPE[rs.dishes[0]]
@@ -435,9 +436,7 @@ export default function J01() {
           })}
         </div>
       </section>
-
-      {/* 下厨回顾 (moved from 我的): a short summary; the full review with all charts and filters is M14 */}
-      <CookingSummary termId={term.id} termName={term.name} />
+      </div>
     </Page>
     {/* Once the hero scrolls away, a frosted page-colour bar sits behind the status bar (status text turns dark; see App) */}
     <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[54px] bg-bg/85 shadow-[0_0.5px_0_rgb(var(--c-ink)/.1)] backdrop-blur-xl transition-opacity" style={{ opacity: Math.min(1, Math.max(0, (scrollY - 240) / 60)) }} />
@@ -445,85 +444,57 @@ export default function J01() {
   )
 }
 
-/** Records keep the Chinese term name; map ids to it regardless of the UI language. */
-const ZH_TERM_NAME: Record<string, string> = { lichun: '立春', yushui: '雨水', jingzhe: '惊蛰', chunfen: '春分', qingming: '清明', guyu: '谷雨', lixia: '立夏', xiaoman: '小满', mangzhong: '芒种', xiazhi: '夏至', xiaoshu: '小暑', dashu: '大暑', liqiu: '立秋', chushu: '处暑', bailu: '白露', qiufen: '秋分', hanlu: '寒露', shuangjiang: '霜降', lidong: '立冬', xiaoxue: '小雪', daxue: '大雪', dongzhi: '冬至', xiaohan: '小寒', dahan: '大寒' }
+const TERM_IDS = Object.keys(TERMS) as (keyof typeof TERMS)[]
 
-/** 下厨回顾 summary on 节气 (V2). Same source as the full page (store records + lib/stats). */
-function CookingSummary({ termId, termName }: { termId: string; termName: string }) {
-  const records = useApp((s) => s.records)
-  const signedIn = useApp((s) => s.account.status === 'user')
-  const push = useApp((s) => s.push)
-  const week = React.useMemo(() => stats(records, 7), [records])
-  const month = React.useMemo(() => stats(records, 30), [records])
-  const recent = [...records].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)
-  const seasonal = records.filter((r) => r.term === termId || r.term === ZH_TERM_NAME[termId]).length
+/** Main section heading (为你推荐 / 热门节气餐): large editorial title with an accent bar — one level above SubHeader. */
+function MainHeader({ id, eyebrow, title, tone = 'action', inset }: { id: string; eyebrow: string; title: string; tone?: 'action' | 'season'; inset?: boolean }) {
   return (
-    <section className="px-gutter pt-10" aria-labelledby="review">
-      <SectionHeader className="px-0" id="review" title={tr("下厨回顾")} />
-      {signedIn ? (
-        <div className="rounded-panel bg-card p-4">
-          <div className="grid grid-cols-4 gap-2">
-            {([[week.count, tr("近 7 天")], [month.count, tr("近 30 天")], [records.length, tr("累计完成")], [seasonal, trf("{0}做过", termName)]] as const).map(([v, l]) => (
-              <span key={l} className="min-w-0"><span className="tnum block text-title-2 text-ink">{v}</span><span className="block text-caption text-ink-3">{l}</span></span>
-            ))}
-          </div>
-          <ul className="mt-3 space-y-2 border-t border-line pt-3">
-            {recent.map((r) => (
-              <li key={r.id}><button onClick={() => push('R02', { id: r.recipeId })} className="press-soft flex min-h-[44px] w-full items-center gap-3 text-left">
-                <img src={RECIPE[r.recipeId]?.art.photo} alt="" className="food-grade h-10 w-10 shrink-0 rounded-thumb object-cover" />
-                <span className="min-w-0 flex-1"><span className="block truncate text-subhead font-semibold text-ink">{r.name}</span><span className="block text-caption text-ink-3">{trf("{0} 月 {1} 日{2}", +r.date.slice(5, 7), +r.date.slice(8), r.minutes ? trf(" · {0} 分钟", r.minutes) : '')}</span></span>
-              </button></li>
-            ))}
-          </ul>
-          <button onClick={() => push('M14')} className="press mt-3 flex h-11 w-full items-center justify-center gap-1 rounded-full bg-action-soft text-subhead font-semibold text-on-action [[data-theme=dark]_&]:text-[#FFF3C4]">{tr("查看完整下厨回顾")}<ChevronRight className="h-4 w-4" aria-hidden /></button>
-        </div>
-      ) : (
-        <div className="flex items-center gap-3 rounded-panel bg-card p-4">
-          <span className="min-w-0 flex-1 text-subhead text-ink-2">{tr("登录后查看你的下厨次数、常做菜和营养回顾")}</span>
-          <button onClick={() => useApp.getState().openAuth(tr("查看下厨回顾"))} className="press h-11 shrink-0 rounded-full bg-action px-4 text-subhead font-semibold text-on-action">{tr("登录")}</button>
-        </div>
-      )}
-    </section>
+    <header className={cn('flex items-stretch gap-3 px-gutter pb-5', inset ? 'pt-5' : 'pt-12')}>
+      <span aria-hidden className={cn('w-1.5 shrink-0 rounded-full', tone === 'action' ? 'bg-action' : 'bg-[rgb(var(--c-accent))]')} />
+      <span className="min-w-0">
+        <span className="block text-micro font-bold tracking-[0.14em] text-ink-3">{eyebrow}</span>
+        <h2 id={id} className="font-editorial text-[28px] font-bold leading-[34px] tracking-tight text-ink">{title}</h2>
+      </span>
+    </header>
   )
 }
 
-/**
- * Floating cooking task (V2): merges 做一顿节气饭 and the 继续 row into one translucent bar above the tab bar.
- * Reads the real session (recipe, step, timer); opens the resume check (R05), which restores the step and timer.
- */
-function CookingTask({ sessionId }: { sessionId: string }) {
-  const s = useApp((st) => st.sessions.find((x) => x.id === sessionId))
-  const push = useApp((st) => st.push)
-  const [, tick] = React.useState(0)
-  React.useEffect(() => { if (!s?.timer?.running) return; const t = window.setInterval(() => tick((n) => n + 1), 1000); return () => window.clearInterval(t) }, [s?.timer?.running])
-  if (!s) return null
-  const r = RECIPE[s.recipeId]
-  const left = s.timer ? remainingOf(s.timer) : null
-  const status = s.timer?.running ? trf("计时中 {0}", mmss(left ?? 0)) : s.pausedAt ? trf("{0} 暂停", pausedLabel(s.pausedAt)) : tr("进行中")
-  const open = () => push('R05', { sessionId: s.id })
+/** Subsection heading inside a main section (今日推荐, 更多推荐…): smaller serif title, optional yellow 看全部 pill. */
+function SubHeader({ id, title, sub, action, onAction }: { id?: string; title: string; sub?: string; action?: string; onAction?: () => void }) {
   return (
-    <div role="region" aria-label={tr("进行中的烹饪")} className="live-activity flex h-[72px] items-center gap-3 rounded-[22px] border border-white/40 bg-card/80 py-2 pl-2 pr-2 shadow-float backdrop-blur-xl [[data-theme=dark]_&]:border-white/10">
-      <button onClick={open} className="press-soft flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={trf("继续做{0}，第 {1}/{2} 步", r.name, s.step + 1, r.steps.length)}>
-        <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[16px] bg-fill">
-          {r.art.photo && <img src={r.art.photo} alt="" className="food-grade h-full w-full object-cover" />}
-          <span className="absolute inset-x-1 bottom-1 h-1 overflow-hidden rounded-full bg-black/30"><span className="block h-full rounded-full bg-action" style={{ width: `${((s.step + 1) / r.steps.length) * 100}%` }} /></span>
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-caption font-semibold text-ink-3">{tr("做一顿节气饭")}</span>
-          <span className="block truncate text-headline text-ink">{r.name}</span>
-          <span className="tnum block truncate text-caption text-ink-2">{trf("第 {0}/{1} 步 · {2}", s.step + 1, r.steps.length, status)}</span>
-        </span>
-      </button>
-      <button onClick={open} className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-action px-4 text-subhead font-semibold text-on-action shadow-cta"><Play className="h-4 w-4 fill-current" aria-hidden />{tr("继续")}</button>
+    <div className="flex items-start justify-between gap-3 px-gutter pb-3">
+      <span className="min-w-0">
+        <h3 id={id} className="font-serif text-title-3 text-ink">{title}</h3>
+        {sub && <p className="mt-0.5 text-caption text-ink-3">{sub}</p>}
+      </span>
+      {action && <PillLink onClick={onAction}>{action}</PillLink>}
     </div>
   )
 }
-const mmss = (sec: number) => `${pad(Math.floor(sec / 60))}:${pad(Math.floor(sec % 60))}`
-function pausedLabel(t: number) {
-  // Beijing time, whatever the device's time zone
-  const bj = (x: number) => new Date(x + 8 * 36e5)
-  const d = bj(t), now = bj(DEMO_NOW.getTime())
-  const hm = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`
-  const days = Math.round((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())) / 864e5)
-  return days <= 0 ? trf("今天 {0}", hm) : days === 1 ? trf("昨天 {0}", hm) : trf("{0} 月 {1} 日 {2}", d.getUTCMonth() + 1, d.getUTCDate(), hm)
+
+/** All 24 solar terms as a scrollable strip of seals; the current term is marked and scrolled into view. */
+function TermStrip({ current }: { current: string }) {
+  const push = useApp((s) => s.push)
+  const ref = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    const el = ref.current, on = el?.querySelector<HTMLElement>('[aria-current="true"]')
+    if (el && on) el.scrollLeft = Math.max(0, on.offsetLeft - el.clientWidth / 2 + on.clientWidth / 2)
+  }, [current])
+  return (
+    <nav aria-label={tr("二十四节气")} className="pt-4">
+      <p className="px-gutter pb-2 text-subhead font-semibold text-ink-2">{tr("二十四节气")}</p>
+      <div ref={ref} className="no-scrollbar flex items-stretch gap-2 overflow-x-auto px-gutter pb-3 pt-1">
+        {TERM_IDS.map((id) => {
+          const on = id === current
+          return (
+            <button key={id} onClick={() => push('J05', { id })} aria-current={on ? 'true' : undefined} aria-label={on ? trf("{0}（当前节气）", TERMS[id].name) : TERMS[id].name}
+              className={cn('press flex shrink-0 flex-col items-center gap-1 rounded-inner py-2', isEn() ? 'w-[76px] px-1' : 'w-[60px]', on ? 'bg-action-soft ring-2 ring-action-pressed' : 'bg-card')}>
+              <TermSeal id={id} size={40} />
+              <span className={cn('text-caption leading-4', isEn() ? 'text-center text-micro' : 'whitespace-nowrap', on ? 'font-semibold text-on-action [[data-theme=dark]_&]:text-[#FFF3C4]' : 'text-ink-2')}>{TERMS[id].name}</span>
+            </button>
+          )
+        })}
+      </div>
+    </nav>
+  )
 }
