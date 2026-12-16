@@ -1,6 +1,6 @@
 /**
  * A solar term as a pictogram (no characters, so it reads the same in Chinese and English): a sun-yellow line drawing
- * on the night-blue disc used by TermSeal. Decorative and aria-hidden; the visible label next to it is translated.
+ * on a night-blue disc (onDark: a translucent disc for night panels). Used for every solar-term icon in the app. Decorative and aria-hidden; the visible label next to it is translated.
  * Drawn on a 24×24 grid, 1.6 stroke, round caps.
  */
 const G: Record<string, JSX.Element> = {
@@ -54,9 +54,9 @@ const G: Record<string, JSX.Element> = {
   dahan: <><circle cx="12" cy="8" r="3" /><path d="M12 11c3.3 0 5.5 2.4 5.5 4.8S15.3 20 12 20s-5.5-1.8-5.5-4.2S8.7 11 12 11Z" /><path d="M9 4.8h6M10.2 4.8V3.5h3.6v1.3" /><path d="M12 14v.01M12 16.5v.01" strokeWidth="2.2" /></>,
 }
 
-export function TermGlyph({ id, size = 40 }: { id: string; size?: number }) {
+export function TermGlyph({ id, size = 40, onDark }: { id: string; size?: number; onDark?: boolean }) {
   return (
-    <span aria-hidden className="grid shrink-0 place-items-center rounded-full bg-night text-sun [[data-theme=dark]_&]:bg-white/10" style={{ width: size, height: size }}>
+    <span aria-hidden className={`grid shrink-0 place-items-center rounded-full text-sun ${onDark ? 'bg-white/10 ring-1 ring-sun/40' : 'bg-night [[data-theme=dark]_&]:bg-white/10'}`} style={{ width: size, height: size }}>
       <svg viewBox="0 0 24 24" width={Math.round(size * 0.62)} height={Math.round(size * 0.62)} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
         {G[id]}
       </svg>

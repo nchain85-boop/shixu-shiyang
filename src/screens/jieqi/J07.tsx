@@ -1,5 +1,6 @@
 import { tr, trf, unitLabel, joinT } from '@/lib/i18n'
 import * as React from 'react'
+import { TermGlyph } from '@/components/term-glyph'
 import { ShoppingBasket, ChevronLeft, ChevronRight, AlertTriangle, Sun, Refrigerator, Snowflake, Lightbulb } from 'lucide-react'
 import { Page, NavBar, FavButton, RecipeRow, SupplyBadge, SectionHeader } from '@/components/shell'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
@@ -11,7 +12,6 @@ import { RECIPES, TECHNIQUES } from '@/data/recipes'
 import { fmtQty, lineQty } from '@/lib/cart'
 import { TERMS } from '@/data/terms'
 import { DEMO_NOW } from '@/data/misc'
-import { TermSeal } from '@/components/term-seal'
 import { cn } from '@/lib/utils'
 
 /** J07 食材详情 — exploration order vs. shopping order depends on where it was opened from. */
@@ -64,7 +64,7 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
           <div className="no-scrollbar -mx-1 mt-2 flex gap-2 overflow-x-auto px-1">
             {terms.map((t) => (
               <button key={t} onClick={() => push('J05', { id: t })} className="press flex shrink-0 items-center gap-2 rounded-full bg-fill py-1 pl-1 pr-3">
-                <TermSeal id={t} size={30} /><span className="text-footnote font-semibold text-ink">{TERMS[t].name}</span>
+                <TermGlyph id={t} size={30} /><span className="text-footnote font-semibold text-ink">{TERMS[t].name}</span>
               </button>
             ))}
           </div>

@@ -1,5 +1,6 @@
 import { tr, trf, tSoft, unitLabel, isEn, sep } from '@/lib/i18n'
 import * as React from 'react'
+import { TermGlyph } from '@/components/term-glyph'
 import { MapPin, ChevronDown, Search, ArrowRight, Play, ChevronRight, CalendarDays, Plus, ShieldCheck, Star, Timer, Carrot, Soup, CakeSlice, BookOpen, Clock, Flame, Users, Wallet, Heart, ChefHat, ClipboardList, CookingPot  , X } from 'lucide-react'
 import { Page, SectionHeader, RecipeCard, IngredientTile, RecipeRow, PillLink } from '@/components/shell'
 import { Segmented } from '@/components/ui/segmented'
@@ -15,8 +16,6 @@ import { LOCAL_DATA, STORY, DEMO_NOW } from '@/data/misc'
 import { cn } from '@/lib/utils'
 import { morphTo } from '@/lib/morph'
 import { fmtMD, fmtTime } from '@/lib/solar'
-import { TermSeal } from '@/components/term-seal'
-import { TermGlyph } from '@/components/term-glyph'
 import { RatingStars } from '@/components/ds'
 import { Icon3D, type Icon3DName } from '@/art/icons3d'
 import { RESTAURANTS } from '@/data/restaurants'
@@ -225,7 +224,7 @@ export default function J01() {
       {showJiaojie && (
         <div className="px-gutter pt-4">
           <div className="relative flex animate-fade-up items-center gap-3.5 overflow-hidden rounded-panel bg-night p-4 pr-12 text-white shadow-float">
-            <TermSeal id={term.id} size={52} onDark />
+            <TermGlyph id={term.id} size={52} onDark />
             <button onClick={() => push('J05', { id: term.id })} className="press-soft min-w-0 flex-1 text-left">
               <span className="block text-micro font-bold tracking-[0.14em] text-sun">{tr("今日交节")}</span>
               <span className="block font-serif text-title-3">{trf("{0}到了", term.name)}</span>

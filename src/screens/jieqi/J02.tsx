@@ -1,5 +1,6 @@
 import { tr, trf, tSoft } from '@/lib/i18n'
 import * as React from 'react'
+import { TermGlyph } from '@/components/term-glyph'
 import { has } from '@/lib/utils'
 import { ChevronLeft, Search, X, Clock, TrendingUp, ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { Page, RecipeRow, Empty, SupplyBadge } from '@/components/shell'
@@ -10,7 +11,6 @@ import { useApp } from '@/store/app'
 import { RECIPES, thumb } from '@/data/recipes'
 import { INGREDIENTS } from '@/data/ingredients'
 import { TERMS } from '@/data/terms'
-import { TermSeal } from '@/components/term-seal'
 import { photoFor } from '@/data/photos'
 import { termsOfYear, fmtMD } from '@/lib/solar'
 
@@ -96,7 +96,7 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
           <h2 className="mt-6 text-headline text-ink">{tr("小雪时令")}</h2>
           <div className="mt-2 divide-y divide-line rounded-card bg-card px-4 shadow-card">
             {([['白萝卜', photoFor('i:daikon'), '食材'], ['冬笋', photoFor('i:bamboo'), '食材'], ['腌笃鲜', thumb('yanduxian', 's'), '食谱'], ['小雪', null, '节气']] as [string, string | null | undefined, string][]).map(([w, pic, k]) => (
-              <button key={w} onClick={() => submit(tr(w))} className="press-soft flex h-[52px] w-full items-center gap-3 text-left">{pic ? <img src={pic} alt="" width={32} height={32} loading="lazy" className="h-8 w-8 rounded-full object-cover" /> : <TermSeal id="xiaoxue" size={32} />}<span className="flex-1 text-callout text-ink">{tr(w)}</span><span className="text-caption text-ink-3">{tr(k)}</span></button>
+              <button key={w} onClick={() => submit(tr(w))} className="press-soft flex h-[52px] w-full items-center gap-3 text-left">{pic ? <img src={pic} alt="" width={32} height={32} loading="lazy" className="h-8 w-8 rounded-full object-cover" /> : <TermGlyph id="xiaoxue" size={32} />}<span className="flex-1 text-callout text-ink">{tr(w)}</span><span className="text-caption text-ink-3">{tr(k)}</span></button>
             ))}
           </div>
           <h2 className="mt-6 text-headline text-ink">{tr("快手做饭")}</h2>
@@ -144,7 +144,7 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
               <div className="divide-y divide-line rounded-card bg-card px-3 shadow-card">
                 {res.terms.map((t) => (
                   <button key={t.id} onClick={() => push('J05', { id: t.id })} className="press-soft flex min-h-[60px] w-full items-center gap-3 py-2 text-left">
-                    <TermSeal id={t.id} size={44} />
+                    <TermGlyph id={t.id} size={44} />
                     <span className="flex-1"><span className="block font-serif text-callout font-bold text-ink">{TERMS[t.id].name}</span><span className="block text-caption text-ink-3">{fmtMD(t.start)} · {TERMS[t.id].hint}</span></span>
                     <ChevronRight className="h-4 w-4 text-ink-3" />
                   </button>
