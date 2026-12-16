@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 import { morphTo } from '@/lib/morph'
 import { fmtMD, fmtTime } from '@/lib/solar'
 import { TermSeal } from '@/components/term-seal'
+import { TermGlyph } from '@/components/term-glyph'
 import { RatingStars } from '@/components/ds'
 import { Icon3D, type Icon3DName } from '@/art/icons3d'
 import { RESTAURANTS } from '@/data/restaurants'
@@ -235,12 +236,12 @@ export default function J01() {
         </div>
       )}
 
-      {/* Shortcuts — line icons, no container card */}
+      {/* Shortcuts — icons sit directly on the page, no tiles */}
       <nav aria-label={tr("快捷入口")} className="pt-4">
         <div className="no-scrollbar flex justify-between gap-1 overflow-x-auto px-gutter max-[370px]:justify-start">
           {SHORTCUTS.map((s) => (
             <button key={s.label} onClick={() => push(s.go[0], s.go[1])} className="press flex w-[56px] shrink-0 flex-col items-center gap-1.5">
-              <span className="grid h-[52px] w-[52px] place-items-center rounded-[16px] bg-card shadow-[0_1px_2px_rgb(var(--c-shadow)/.06),0_4px_12px_rgb(var(--c-shadow)/.06)]"><Icon3D name={s.icon} size={38} /></span>
+              <span className="grid h-[52px] w-[52px] place-items-center"><Icon3D name={s.icon} size={44} /></span>
               <span className="whitespace-nowrap text-caption font-medium leading-4 text-ink-2">{tr(s.label)}</span>
             </button>
           ))}
@@ -452,7 +453,7 @@ function SubHeader({ id, title, sub, action, onAction }: { id?: string; title: s
   )
 }
 
-/** All 24 solar terms as a scrollable strip of seals; the current term is marked and scrolled into view. */
+/** All 24 solar terms as a scrollable strip of pictograms on the page (no tiles); the current term is marked and scrolled into view. */
 function TermStrip({ current }: { current: string }) {
   const push = useApp((s) => s.push)
   const ref = React.useRef<HTMLDivElement>(null)
@@ -468,8 +469,8 @@ function TermStrip({ current }: { current: string }) {
           const on = id === current
           return (
             <button key={id} onClick={() => push('J05', { id })} aria-current={on ? 'true' : undefined} aria-label={on ? trf("{0}（当前节气）", TERMS[id].name) : TERMS[id].name}
-              className={cn('press flex shrink-0 flex-col items-center gap-1 rounded-inner py-2', isEn() ? 'w-[76px] px-1' : 'w-[60px]', on ? 'bg-action-soft ring-2 ring-action-pressed' : 'bg-card')}>
-              <TermSeal id={id} size={40} />
+              className={cn('press flex shrink-0 flex-col items-center gap-1 rounded-inner py-2', isEn() ? 'w-[76px] px-1' : 'w-[60px]', on && 'bg-action-soft ring-2 ring-action-pressed')}>
+              <TermGlyph id={id} size={40} />
               <span className={cn('text-caption leading-4', isEn() ? 'text-center text-micro' : 'whitespace-nowrap', on ? 'font-semibold text-on-action [[data-theme=dark]_&]:text-[#FFF3C4]' : 'text-ink-2')}>{TERMS[id].name}</span>
             </button>
           )
