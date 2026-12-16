@@ -1,112 +1,144 @@
-import { tr, trf, isEn, tSoft } from '@/lib/i18n'
+import { tr, trf } from '@/lib/i18n'
 import * as React from 'react'
-import { Play, Clock, ChefHat, PackageCheck, History, BookOpenText, ChevronRight } from 'lucide-react'
-import { Page, LargeTitle, SectionHeader, RecipeRow } from '@/components/shell'
+import { Play, PackageCheck, ChevronRight, Target, Flame, Check } from 'lucide-react'
+import { Page, LargeTitle, RecipeRow } from '@/components/shell'
 import { Segmented } from '@/components/ui/segmented'
+import { Progress } from '@/components/ui/progress'
+import { ChartCard, CalendarHeat } from '@/components/charts'
 import { CookingTask } from '@/components/cooking-task'
+import { Dish } from '@/art'
+import { Illo } from '@/art/illo'
 import { useApp } from '@/store/app'
 import { useNowTerm } from '@/lib/term'
-import { RECIPES, RECIPE, totalTime, DIFF } from '@/data/recipes'
-import { TODAY_PICK_ORDER } from '@/data/meal-info'
+import { RECIPE } from '@/data/recipes'
+import { TODAY } from '@/data/misc'
+import { stats, rangeOf, calendarDays, topRecipes, mdCN, type Period } from '@/lib/stats'
+import { lastPeriod, setLastPeriod } from '@/lib/review-period'
 import { cn } from '@/lib/utils'
 
 /**
- * K01 开始做 — the cooking hub behind the centre tab. One place for everything that starts or resumes the
- * existing cooking flow: unfinished sessions (→ R05 resume), recipes whose ingredients are all ticked off in the
- * cart, and today's in-season picks (→ R03 prep → R04 cook → R06 finish).
+ * K01 开始做 — the cooking hub behind the centre tab. No recommendations here (finding dishes happens on 节气 / 食谱):
+ * 1 继续做 (unfinished sessions → R05, recipes ready from the cart → R03), then the 下厨报告 content for the chosen period:
+ * 2 饮食目标 (→ K02 全部分析), 3 下厨日历 shown in full (a date → K03 that day's records), 4 最爱做的菜.
+ * Same data source as 我的 → 下厨回顾 (store records + lib/stats). Guests see a sign-in card instead of 2–4.
  */
 export default function K01() {
   const { term } = useNowTerm()
   const sessions = useApp((s) => s.sessions)
   const cart = useApp((s) => s.cart)
   const prefs = useApp((s) => s.prefs)
+  const records = useApp((s) => s.records)
+  const user = useApp((s) => (s.account.status === 'user' ? s.account.user : undefined))
   const push = useApp((s) => s.push)
-  const [limit, setLimit] = React.useState<'all' | '20' | '40'>('all')
-  const start = (id: string) => push('R03', { id, serves: prefs.serves })
+  const [period, setP] = React.useState<Period>(lastPeriod)
+  const setPeriod = (p: Period) => { setLastPeriod(p); setP(p) }
+  const s = React.useMemo(() => stats(records, period), [records, period])
+  const days = React.useMemo(() => calendarDays(records, period), [records, period])
+  const range = rangeOf(period)
+  const top = topRecipes(s.rs).slice(0, 3)
+  const thisWeek = records.filter((r) => r.date >= rangeOf(7).start).length
 
   const active = [...sessions].filter((x) => RECIPE[x.recipeId]).sort((a, b) => (b.pausedAt ?? b.startedAt) - (a.pausedAt ?? a.startedAt))
   // Recipes whose cart lines are all marked 已备齐: ready to cook now
   const ready = Array.from(new Set(cart.flatMap((l) => l.sources.map((s) => s.recipeId)).filter(Boolean) as string[]))
     .filter((rid) => { const ls = cart.filter((l) => l.sources.some((s) => s.recipeId === rid)); return RECIPE[rid] && ls.length && ls.every((l) => l.done) })
     .filter((rid) => !active.some((s) => s.recipeId === rid))
-  const pick = RECIPE[TODAY_PICK_ORDER.find((id) => RECIPE[id]?.terms.includes(term.id) && !active.some((s) => s.recipeId === id)) ?? TODAY_PICK_ORDER[0]]
-  const list = RECIPES.filter((r) => r.terms.includes(term.id) && r.id !== pick.id && !ready.includes(r.id))
-    .filter((r) => limit === 'all' || totalTime(r) <= +limit)
-    .sort((a, b) => totalTime(a) - totalTime(b)).slice(0, 5)
-
-  const StartBtn = ({ id, label = tr("开始") }: { id: string; label?: string }) => (
-    <button onClick={() => start(id)} aria-label={trf("开始做{0}", RECIPE[id].name)} className="press flex h-9 shrink-0 items-center gap-1 rounded-full bg-action px-3.5 text-footnote font-semibold text-on-action">
-      <Play className="h-3.5 w-3.5 fill-current" aria-hidden />{label}
-    </button>
-  )
+  const openAnalysis = () => push('K02', { period })
 
   return (
     <Page>
       <LargeTitle title={tr("开始做")} titleClassName="text-title-1" sub={trf("{0}时令 · 跟着步骤一步步做", term.name)} />
 
-      {/* 进行中 — every unfinished session, newest first */}
+      {/* 1 · 继续做 — every unfinished session, newest first; then recipes whose ingredients are all ticked off in the cart */}
       {active.length > 0 && (
-        <section className="px-gutter pb-2 pt-2" aria-labelledby="k-active">
+        <section className="px-gutter pt-2" aria-labelledby="k-active">
           <h2 id="k-active" className="pb-2.5 font-serif text-title-3 text-ink">{trf("进行中 · {0}", active.length)}</h2>
-          <div className="space-y-2.5">{active.map((s) => <CookingTask key={s.id} sessionId={s.id} />)}</div>
+          <div className="space-y-2.5">{active.map((x) => <CookingTask key={x.id} sessionId={x.id} />)}</div>
         </section>
       )}
-
-      {/* 今天做这道 — one clear suggestion with a direct start */}
-      <section className="px-gutter pt-4" aria-labelledby="k-pick">
-        <h2 id="k-pick" className="pb-2.5 font-serif text-title-3 text-ink">{tr("今天做这道")}</h2>
-        <div className="overflow-hidden rounded-panel bg-card shadow-card">
-          <button onClick={() => push('R02', { id: pick.id })} className="press-card relative block h-[180px] w-full text-left" aria-label={trf("查看{0}食谱", pick.name)}>
-            {pick.art.photo && <img src={pick.art.photo} alt="" loading="lazy" className="food-grade absolute inset-0 h-full w-full object-cover" />}
-            <span aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.66)_0%,rgba(0,0,0,0)_60%)]" />
-            <span className="absolute inset-x-0 bottom-0 p-4 text-white">
-              <span className={cn('block font-serif text-title-2', isEn() && 'line-clamp-2')}>{pick.name}</span>
-              <span className="mt-1 flex gap-3 text-caption text-white/85">
-                <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden />{trf("{0} 分钟", totalTime(pick))}</span>
-                <span className="inline-flex items-center gap-1"><ChefHat className="h-3.5 w-3.5" aria-hidden />{tSoft(DIFF[pick.diff])}</span>
-              </span>
-            </span>
-          </button>
-          <div className="flex items-center gap-3 p-3 pl-4">
-            <p className="min-w-0 flex-1 text-footnote text-ink-2 line-clamp-2">{pick.reason ?? pick.desc}</p>
-            <button onClick={() => start(pick.id)} className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-action px-4 text-subhead font-semibold text-on-action shadow-cta"><Play className="h-4 w-4 fill-current" aria-hidden />{tr("开始跟做")}</button>
-          </div>
-        </div>
-      </section>
-
-      {/* 食材已备齐 — from the cart */}
       {ready.length > 0 && (
-        <section className="px-gutter pt-6" aria-labelledby="k-ready">
+        <section className="px-gutter pt-5" aria-labelledby="k-ready">
           <h2 id="k-ready" className="flex items-center gap-1.5 pb-1 font-serif text-title-3 text-ink"><PackageCheck className="h-5 w-5 text-ok" aria-hidden />{tr("食材已备齐，可以开做")}</h2>
           <div className="rounded-card bg-card px-3 shadow-card">
-            {ready.map((id) => <div key={id} className="border-b border-line last:border-0"><RecipeRow id={id} trailing={<StartBtn id={id} />} /></div>)}
+            {ready.map((id) => (
+              <div key={id} className="border-b border-line last:border-0">
+                <RecipeRow id={id} trailing={
+                  <button onClick={() => push('R03', { id, serves: prefs.serves })} aria-label={trf("开始做{0}", RECIPE[id].name)} className="press flex h-9 shrink-0 items-center gap-1 rounded-full bg-action px-3.5 text-footnote font-semibold text-on-action">
+                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden />{tr("开始")}
+                  </button>} />
+              </div>
+            ))}
           </div>
         </section>
       )}
 
-      {/* 按时间选 — in-season dishes, shortest first */}
-      <section className="pt-6" aria-labelledby="k-more">
-        <SectionHeader id="k-more" title={<span className="text-title-3">{trf("{0}时令，按时间选", term.name)}</span>} />
-        <div className="px-gutter">
-          <Segmented size="sm" value={limit} onChange={setLimit} options={[{ value: 'all', label: tr("不限") }, { value: '20', label: tr("20 分钟内") }, { value: '40', label: tr("40 分钟内") }]} />
-          <div className="mt-2.5 rounded-card bg-card px-3 shadow-card">
-            {list.length ? list.map((r) => <div key={r.id} className="border-b border-line last:border-0"><RecipeRow id={r.id} trailing={<StartBtn id={r.id} />} /></div>)
-              : <p className="py-5 text-center text-footnote text-ink-3">{tr("这个时间内暂时没有当季菜，试试放宽时间")}</p>}
+      {!user ? (
+        /* Guest: the same sign-in card as 我的 */
+        <section className="px-gutter pt-5">
+          <div className="overflow-hidden rounded-panel bg-card p-5">
+            <div className="flex items-start gap-4">
+              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#FFF7E3]"><Illo name="pot" size={40} /></span>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-serif text-title-3 text-ink">{tr("登录后开始记录每一顿节气饭")}</h2>
+                <p className="mt-1 text-footnote text-ink-3">{tr("你的下厨记录、口味变化和营养回顾会显示在这里。")}</p>
+              </div>
+            </div>
+            <ul className="mt-4 space-y-2 border-t border-line pt-4 text-footnote text-ink-2">
+              {[tr("保存餐食照片与心得，私密或公开分享"), tr("下厨日历、常做菜和营养轮廓"), tr("收藏与偏好在设备间同步")].map((t) => (
+                <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />{t}</li>
+              ))}
+            </ul>
+            <button onClick={() => useApp.getState().openAuth(tr("开始记录"))} className="press mt-4 h-11 w-full rounded-full bg-action text-subhead font-bold text-on-action shadow-cta">{tr("登录 / 注册")}</button>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : (
+        <>
+          {/* Period — one switch for goals, calendar and favourites */}
+          <section className="px-gutter pt-6">
+            <h2 className="font-serif text-title-2 text-ink">{tr("回顾周期")}</h2>
+            <p className="tnum text-footnote text-ink-3">{trf("{0} · 来源：已保存的下厨记录", range.label)}</p>
+            <Segmented className="mt-2" value={String(period) as any} onChange={(v) => setPeriod(+v as Period)} options={[{ value: '7', label: tr("7 天") }, { value: '30', label: tr("30 天") }, { value: '90', label: tr("90 天") }]} />
+          </section>
 
-      {/* Links out: the history lives in 我的, the full catalogue in 食谱 */}
-      <section className="px-gutter pt-6">
-        <div className="rounded-card bg-card px-3 shadow-card">
-          <button onClick={() => { const st = useApp.getState(); st.switchTab('me'); st.popToRoot('me'); useApp.getState().push('M04') }} className="press-soft flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left">
-            <History className="h-5 w-5 text-ink" aria-hidden /><span className="flex-1 text-callout font-semibold text-ink">{tr("下厨历史")}</span><ChevronRight className="h-4 w-4 text-ink-3" aria-hidden />
-          </button>
-          <button onClick={() => useApp.getState().switchTab('recipes')} className="press-soft flex min-h-[56px] w-full items-center gap-3 text-left">
-            <BookOpenText className="h-5 w-5 text-ink" aria-hidden /><span className="flex-1 text-callout font-semibold text-ink">{tr("在食谱里找更多")}</span><ChevronRight className="h-4 w-4 text-ink-3" aria-hidden />
-          </button>
-        </div>
-      </section>
+          <div className="space-y-3 px-gutter pt-3">
+            {/* 2 · 饮食目标 — the three goals; every analysis is one level down (K02) */}
+            <section className="overflow-hidden rounded-panel bg-card">
+              <button onClick={openAnalysis} className="press-soft flex w-full items-center gap-1.5 px-4 pt-4 text-left" aria-label={trf("饮食目标，查看全部分析（{0} 项）", 8)}>
+                <Target className="h-5 w-5 text-ink" aria-hidden /><h3 className="flex-1 text-headline font-bold text-ink">{tr("饮食目标")}</h3><ChevronRight className="h-5 w-5 text-ink-3" aria-hidden />
+              </button>
+              <div className="space-y-3.5 px-4 pb-4 pt-3">
+                {[{ g: tr("每周下厨 3 次"), v: thisWeek, t: 3, note: trf("本周已 {0} 次", thisWeek) }, { g: tr("多吃蔬菜"), v: s.groups[0].value, t: s.classified, note: trf("{0}/{1} 次有蔬菜", s.groups[0].value, s.classified) }, { g: tr("控制油盐"), v: s.rs.filter((r) => r.taste !== '偏咸').length, t: s.count, note: trf("{0} 次口味偏咸", s.rs.filter((r) => r.taste === '偏咸').length) }].map((x) => (
+                  <div key={x.g}>
+                    <div className="flex items-baseline justify-between"><span className="text-callout font-bold text-ink">{x.g}</span><span className="text-footnote text-ink-3">{x.note}</span></div>
+                    <Progress aria-label={`${x.g} · ${x.note}`} className="mt-1.5 h-2" value={(x.v / Math.max(1, x.t)) * 100} barClassName={x.v >= x.t ? 'bg-ok' : 'bg-action'} />
+                  </div>
+                ))}
+              </div>
+              <button onClick={openAnalysis} className="press-soft flex h-12 w-full items-center justify-center gap-1 border-t border-line text-subhead font-semibold text-primary">
+                {trf("查看全部分析（{0} 项）", 8)}<ChevronRight className="h-4 w-4" aria-hidden />
+              </button>
+            </section>
+
+            {/* 3 · 下厨日历 — shown in full for every period; a date opens that day's records (K03) */}
+            <ChartCard title={tr("下厨日历")} sub={trf("{0} 天里下厨 {1} 次{2}", period, s.count, '') + ' · ' + tr("每格一天 · 颜色越深次数越多")}
+              table={{ head: ['日期', '次数'], rows: days.filter((d) => d.inRange && d.count).map((d) => [mdCN(d.date), d.count]) }} foot={tr("点日期查看当天的记录")}>
+              <CalendarHeat days={days} today={TODAY} onSelect={(d) => push('K03', { date: d })} />
+            </ChartCard>
+
+            {/* 4 · 最爱做的菜 */}
+            <section className="rounded-panel bg-card p-4">
+              <h3 className="flex items-center gap-1.5 text-headline font-bold text-ink"><Flame className="h-5 w-5 text-ink" aria-hidden />{tr("最爱做的菜")}</h3>
+              {top.length ? (
+                <ol className="mt-2">{top.map(([id, n], i) => (
+                  <li key={id}><button onClick={() => push('R02', { id })} className="press-soft flex min-h-[56px] w-full items-center gap-3 border-b border-line text-left last:border-0">
+                    <span className={cn('grid h-7 w-7 place-items-center rounded-full text-caption font-bold', i === 0 ? 'bg-sun text-onlight' : 'bg-violet-soft text-violet-ink')}>{i + 1}</span>
+                    <Dish art={RECIPE[id].art} bg="soft" className="h-11 w-11" rounded="rounded-thumb" steam={false} /><span className="flex-1 text-callout font-bold text-ink">{RECIPE[id].name}</span><span className="tnum text-footnote font-bold text-ink-2">{trf("{0} 次", n)}</span></button></li>))}
+                </ol>
+              ) : <p className="pt-3 text-footnote text-ink-3">{tr("这段时间还没有做过记录")}</p>}
+            </section>
+          </div>
+        </>
+      )}
     </Page>
   )
 }

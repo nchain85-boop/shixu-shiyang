@@ -30,6 +30,8 @@ export const SCREENS: Record<string, { C: React.ComponentType<any>; meta?: Meta;
   R06: { C: lazy(() => import('@/screens/recipes/R06')), meta: { hideTabBar: true } },
   R07: { C: lazy(() => import('@/screens/recipes/R07')), meta: { hideTabBar: true }, valid: (p) => !!TECHNIQUES[p.id] && (!p.recipeId || !!RECIPE[p.recipeId]) },
   K01: { C: lazy(() => import('@/screens/cook/K01')) },
+  K02: { C: lazy(() => import('@/screens/cook/K02')), meta: { hideTabBar: true } },
+  K03: { C: lazy(() => import('@/screens/cook/K03')), meta: { hideTabBar: true }, valid: (p) => typeof p.date === 'string' },
   C01: { C: lazy(() => import('@/screens/cart/C01')) },
   C03: { C: lazy(() => import('@/screens/cart/C03')), meta: { hideTabBar: true } },
   C05: { C: lazy(() => import('@/screens/cart/C05')), meta: { hideTabBar: true }, valid: (p) => !!RECIPE[p.recipeId] },

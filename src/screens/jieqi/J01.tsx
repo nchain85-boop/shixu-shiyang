@@ -150,11 +150,6 @@ export default function J01() {
     st.showToast({ msg: tr("已收起，可在底部「开始做」继续"), action: { label: tr("去开始做"), run: () => useApp.getState().switchTab('cook') } })
   }
 
-  // 节气套餐 (one soup, one vegetable, one congee) and 新上架; facts come from meal-info.ts
-  const combo = SET_MEAL.recipes.map((id) => RECIPE[id])
-  const comboFacts = mealFacts(SET_MEAL.recipes, term.id, { ...prefs, serves: SET_MEAL.servesFor })
-  const fresh = RECIPE[NEW_IN]
-  const freshFacts = mealFacts([NEW_IN], term.id, prefs)
   // 今日主推菜品: first in-season candidate not already shown in the hero or the cards above
   const shown = new Set([HERO_ID, ...SET_MEAL.recipes, NEW_IN])
   const pick = RECIPE[TODAY_PICK_ORDER.find((id) => RECIPE[id] && !shown.has(id) && RECIPE[id].terms.includes(term.id)) ?? TODAY_PICK_ORDER[0]]
@@ -251,6 +246,14 @@ export default function J01() {
           ))}
         </div>
       </nav>
+      {/* 二十四节气 and 24节气非遗科普 — moved up from 饮食文化, directly below the shortcuts */}
+      <TermStrip current={term.id} />
+      <div className="px-gutter pt-1">
+        <button onClick={() => push('J04', {})} className="press-soft flex h-[52px] w-full items-center gap-3 rounded-panel bg-card px-4 text-left">
+          <CalendarDays className="h-5 w-5 text-ink" aria-hidden /><span className="flex-1 text-callout text-ink">{tr("24节气非遗科普")}</span>
+          <span className="text-caption text-ink-3">{trf("2026 · 第 {0}/24", TERM_IDS.indexOf(term.id as any) + 1)}</span><ChevronRight className="h-4 w-4 text-ink-3" aria-hidden />
+        </button>
+      </div>
       {!hasLocal && (
         <div className="px-gutter pt-3">
           <button onClick={() => push('J06', {})} className="press flex w-full items-center gap-2 rounded-input bg-sun-soft px-3.5 py-2.5 text-footnote text-[#6B4C00]">
@@ -290,22 +293,6 @@ export default function J01() {
           </div>
         </div>
       </section>
-
-      {/* 节气套餐 · 新上架 — part of 今日推荐: a small label, two cards with eyebrows */}
-      <div className="flex items-start justify-between gap-3 px-gutter pb-2 pt-6">
-        <p className="pt-1 text-subhead font-semibold text-ink-2">{trf("{0}餐桌", term.name)}</p>
-        <PillLink onClick={() => push('R01', { term: term.id, title: trf("{0}推荐", term.name) })}>{tr("看全部")}</PillLink>
-      </div>
-      <div className="grid grid-cols-2 grid-rows-[repeat(6,auto)] gap-x-4 px-gutter">
-        <MealCard eyebrow={tr("节气套餐")} title={trf("{0}暖胃{1}人餐", term.name, SET_MEAL.serves)} servesLabel={SET_MEAL.serves}
-          lines={<span className="grid grid-cols-2 gap-x-2 gap-y-0.5">{combo.map((r) => <span key={r.id} className={isEn() ? 'line-clamp-2 leading-4' : 'truncate'}>{r.name}</span>)}</span>} ariaLines={combo.map((r) => r.name).join('、')} facts={comboFacts} tag={trf("{0}宜温补", term.name)}
-          img={cutout(SET_MEAL.key)} onOpen={() => push('R02', { id: combo[0].id })} />
-        <MealCard eyebrow={tr("新上架")} title={fresh.name} lines={<span className="line-clamp-2">{fresh.reason ?? fresh.desc}</span>} ariaLines={fresh.reason ?? fresh.desc} facts={freshFacts} tag={tr("当季冬笋")}
-          img={cutout(NEW_IN)} onOpen={() => push('R02', { id: fresh.id })}
-          extra={<button onClick={() => useApp.getState().openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: fresh.id, serves: prefs.serves } })} aria-label={trf("把{0}的食材加入购物车", fresh.name)}
-            className="press absolute right-[-6px] top-[20px] grid h-11 w-11 place-items-center"><span className="grid h-8 w-8 place-items-center rounded-full bg-card text-ink shadow-card"><Plus className="h-4 w-4" aria-hidden /></span></button>} />
-      </div>
-      <p className="px-gutter pt-3 text-micro leading-4 text-ink-3">{tr("成本按价格表估算 · 推荐指数由节气、时长、难度与你的偏好计算，不是用户评分")}</p>
 
       {/* 更多推荐 — in-season dishes filtered by cooking time */}
       <section className="pt-10" aria-labelledby="eat">
@@ -363,7 +350,7 @@ export default function J01() {
         </div>
       </section>
 
-      {/* 饮食文化 — the term's story, then every one of the 24 solar terms */}
+      {/* 饮食文化 — the term's story (the 24 solar terms strip now sits below the shortcuts) */}
       <section className="pt-10" aria-labelledby="culture">
         <SubHeader id="culture" title={tr("饮食文化")} />
         <div className="mx-gutter overflow-hidden rounded-panel bg-card">
@@ -377,13 +364,6 @@ export default function J01() {
               </span>
               <ArrowRight className="mb-1 h-5 w-5 shrink-0" aria-hidden />
             </span>
-          </button>
-        </div>
-        <TermStrip current={term.id} />
-        <div className="px-gutter pt-1">
-          <button onClick={() => push('J04', {})} className="press-soft flex h-[52px] w-full items-center gap-3 rounded-panel bg-card px-4 text-left">
-            <CalendarDays className="h-5 w-5 text-ink" aria-hidden /><span className="flex-1 text-callout text-ink">{tr("24节气非遗科普")}</span>
-            <span className="text-caption text-ink-3">{trf("2026 · 第 {0}/24", TERM_IDS.indexOf(term.id as any) + 1)}</span><ChevronRight className="h-4 w-4 text-ink-3" aria-hidden />
           </button>
         </div>
       </section>
