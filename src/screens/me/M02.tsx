@@ -1,4 +1,4 @@
-import { tr, trf } from '@/lib/i18n'
+import { joinT, tr, trf } from '@/lib/i18n'
 import * as React from 'react'
 import { MapPin, ChevronRight, Plus, Check } from 'lucide-react'
 import { Page, NavBar, Stepper, Chip } from '@/components/shell'
@@ -43,7 +43,7 @@ export default function M02() {
         <div className="relative overflow-hidden rounded-panel bg-night p-4 text-white shadow-float">
           <Art name="woman-cook" size={84} className="absolute -bottom-2 right-2" />
           <div className="text-micro font-bold tracking-[0.16em] text-sun">{tr("我的饮食档案")}</div>
-          <div className="mt-1 w-[70%] text-title-3">{trf("清淡 · {0} 人份 · {1}", d.serves, d.allergyMode === 'none' ? tr("无已知过敏") : d.allergyMode === 'unset' ? tr("过敏未设置") : trf("{0} 项过敏", d.allergies.length))}</div>
+          <div className="mt-1 w-[70%] text-title-3">{trf("{0}{1} 人份 · {2}", d.tastes.length ? joinT(d.tastes) + " · " : "", d.serves, d.allergyMode === 'none' ? tr("无已知过敏") : d.allergyMode === 'unset' ? tr("过敏未设置") : trf("{0} 项过敏", d.allergies.length))}</div>
           <div className="mt-1 text-caption text-white/60">{tr("用于时令推荐、食谱排序与跟做安全核对")}</div>
         </div>
         <Card title={tr("地区与人数")}>
@@ -57,8 +57,8 @@ export default function M02() {
             {TASTES.map(([t, a]) => {
               const on = d.tastes.includes(t)
               return (
-                <button key={t} onClick={() => tog('tastes', t)} aria-pressed={on} className={cn('press relative flex flex-col items-center rounded-inner py-3 transition-all duration-300', on ? 'bg-action-soft ring-2 ring-action-pressed' : 'bg-fill/60')}>
-                  <Art name={a} size={36} /><span className={cn('mt-1 text-footnote', on ? 'font-semibold text-on-action' : 'text-ink-2')}>{tr(t)}</span>
+                <button key={t} onClick={() => tog('tastes', t)} aria-pressed={on} className={cn('press relative flex flex-col items-center rounded-inner py-3 transition-all duration-300', on ? 'bg-card ring-2 ring-ink' : 'bg-fill/60')}>
+                  <Art name={a} size={36} /><span className={cn('mt-1 text-footnote', on ? 'font-semibold text-ink' : 'text-ink-2')}>{tr(t)}</span>
                   {on && <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-action"><Check className="h-3 w-3 text-on-action" strokeWidth={3} /></span>}
                 </button>
               )

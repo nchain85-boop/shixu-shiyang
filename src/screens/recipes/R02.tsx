@@ -58,7 +58,11 @@ export default function R02({ id }: { id: string }) {
         </button>
         {SUBS[x.id] && <button onClick={() => setSub(x.id)} className="press-soft flex h-11 items-center gap-1 px-2 text-caption font-bold text-primary"><ArrowRightLeft className="h-3.5 w-3.5" />{tr("替代")}</button>}
         <span className="tnum w-[72px] shrink-0 text-right text-callout font-bold text-ink">{q === null ? <span className="text-ink-3">{unitLabel(x.u)}</span> : `${q} ${unitLabel(x.u)}`}</span>
-        <Checkbox checked={on} onCheckedChange={(v) => setMissing((m) => (v ? [...m, x.id] : m.filter((k) => k !== x.id)))} aria-label={trf("{0}家里没有", ing.name)} className="-mr-2" />
+        {/* v2 · F03: not a checkbox — a "缺" toggle, so a tick only ever means "I have it" (prep page, cart) */}
+        <button onClick={() => setMissing((m) => (on ? m.filter((k) => k !== x.id) : [...m, x.id]))} aria-pressed={on} aria-label={trf("{0}家里没有，标为要买", ing.name)}
+          className={cn('press -mr-1 flex h-11 shrink-0 items-center gap-1 rounded-full border px-3 text-footnote font-semibold', on ? 'border-primary bg-primary text-white' : 'border-line text-ink-2')}>
+          <ShoppingBasket className="h-3.5 w-3.5" aria-hidden />{tr("缺")}
+        </button>
       </div>
     )
   }
@@ -77,8 +81,8 @@ export default function R02({ id }: { id: string }) {
   const footer = session
     ? <Button className="w-full" onClick={() => push('R05', { sessionId: session.id })}><Play className="h-4 w-4 fill-white" />{trf("继续跟做 · 第 {0}/{1} 步", session.step + 1, r.steps.length)}</Button>
     : missing.length
-      ? <div className="flex gap-2"><Button variant="sun" className="flex-1 px-3" onClick={() => openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves, preselect: missing } })}><ShoppingBasket className="h-4 w-4" />{trf("加入 {0} 项缺料", missing.length)}</Button>
-          <Button className="flex-1 px-3" onClick={() => push('R03', { id, serves, missing })}><ClipboardCheck className="h-4 w-4" />{tr("先检查食材")}</Button></div>
+      ? <div className="flex gap-2"><Button variant="sun" className="flex-1 px-3" onClick={() => openSheet({ name: 'c02', params: { mode: 'recipe', recipeId: id, serves, preselect: missing } })}><ShoppingBasket className="h-4 w-4" />{trf("加入购物车 · {0} 项", missing.length)}</Button>
+          <Button className="flex-1 px-3" onClick={() => push('R03', { id, serves, missing })}><Play className="h-4 w-4 fill-white" />{tr("开始跟做")}</Button></div>
       : <Button className="w-full" onClick={() => push('R03', { id, serves })}><Play className="h-4 w-4 fill-white" />{tr("开始跟做")}</Button>
 
   return (
@@ -108,6 +112,9 @@ export default function R02({ id }: { id: string }) {
           </button>
         )}
 
+        {/* v2 · T6: personal timing from this person's measured cooks */}
+        <PersonalTiming recipeId={id} />
+
         {/* safety */}
         {conflicts.length ? (
           <div role="alert" className="mt-2 flex items-start gap-2.5 rounded-card bg-bad p-3.5 text-white">
@@ -122,7 +129,7 @@ export default function R02({ id }: { id: string }) {
         {/* ingredients */}
         <section className="mt-5 rounded-panel bg-card p-4 shadow-card">
           <div className="flex items-center justify-between">
-            <div><h2 className="text-title-3 text-ink">{tr("食材")}</h2><p className="text-caption text-ink-3">{tr("勾选家里没有的食材")}</p></div>
+            <div><h2 className="text-title-3 text-ink">{tr("食材")}</h2><p className="text-caption text-ink-3">{tr("家里没有的点「缺」，一键加入购物车")}</p></div>
             <Stepper value={serves} onChange={setServes} min={1} max={8} format={(v) => trf("{0} 人", v)} label={tr("份量")} size="sm" />
           </div>
           {cartHasSource && serves !== prefs.serves && (
@@ -194,5 +201,23 @@ export default function R02({ id }: { id: string }) {
         )}
       </Sheet>
     </Page>
+  )
+}
+
+/** v2 · T6: how long this cook actually takes, from their measured records (never shown without data). */
+function PersonalTiming({ recipeId }: { recipeId: string }) {
+  const records = useApp((s) => s.records)
+  const r = RECIPE[recipeId]
+  const mine = records.filter((x) => x.measured && x.minutes && x.estMinutes)
+  if (!mine.length) return null
+  const ratio = mine.reduce((a, x) => a + x.minutes! / x.estMinutes!, 0) / mine.length
+  const same = mine.filter((x) => x.recipeId === recipeId)
+  const est = r.steps.reduce((a, b) => a + b.min, 0)
+  const pct = Math.round((ratio - 1) * 100)
+  return (
+    <p className="mt-2 flex items-start gap-2 rounded-input bg-card px-3.5 py-2.5 text-footnote text-ink-2">
+      <Clock className="mt-0.5 h-4 w-4 shrink-0 text-ink" aria-hidden />
+      <span>{same.length ? trf("你上次做这道菜实际用了 {0} 分钟。", same[0].minutes) : ''}{trf("按你 {0} 次实测记录，你通常比预计{1}，这道菜对你约 {2} 分钟（预计 {3}）。", mine.length, Math.abs(pct) < 5 ? tr("差不多") : pct > 0 ? trf("慢 {0}%", pct) : trf("快 {0}%", -pct), Math.max(1, Math.round(est * ratio)), est)}</span>
+    </p>
   )
 }

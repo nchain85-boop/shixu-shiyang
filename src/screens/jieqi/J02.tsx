@@ -36,8 +36,8 @@ export default function J02({ q: initial = '', from }: { q?: string; from?: 'rec
     const recipes = RECIPES.map((r) => {
       const hitIng = r.ings.map((x) => INGREDIENTS[x.id]).find((i) => has(i.name, q) || has(i.alias, q))
       const field = has(r.name, q) ? null : hitIng ? trf("含{0}", hitIng.name) : has(r.desc, q) ? tr("简介提到") : undefined
-      return field === undefined ? null : { id: r.id, field }
-    }).filter(Boolean) as { id: string; field: string | null }[]
+      return field === undefined ? null : { id: r.id, field, rank: field === null ? 0 : hitIng ? 1 : 2 }
+    }).filter(Boolean).sort((a, b) => a!.rank - b!.rank) as { id: string; field: string | null }[] // v2 · F17: name matches first
     const ings = Object.values(INGREDIENTS).filter((i) => has(i.name, q) || has(i.alias, q))
     const year = termsOfYear(2026)
     const terms = year.filter((t) => has(TERMS[t.id].name, q) || has(TERMS[t.id].pinyin, q) || TERMS[t.id].foods.some((f) => has(INGREDIENTS[f]?.name, q)))

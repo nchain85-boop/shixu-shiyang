@@ -39,12 +39,22 @@ export function resumeSession(id: string) {
  * The unfinished cooking task as one card: photo with step progress, name, step and timer status, and 继续.
  * `floating` is the translucent bar above the home tab bar; it can be closed (the session stays in 开始做).
  */
-export function CookingTask({ sessionId, floating, onClose }: { sessionId: string; floating?: boolean; onClose?: () => void }) {
+export function CookingTask({ sessionId, floating, compact, onClose }: { sessionId: string; floating?: boolean; compact?: boolean; onClose?: () => void }) {
   const s = useApp((st) => st.sessions.find((x) => x.id === sessionId))
   const status = useSessionStatus(s)
   if (!s || !RECIPE[s.recipeId]) return null
   const r = RECIPE[s.recipeId]
   const open = () => resumeSession(s.id)
+  // v2 · F05: once the page scrolls, the floating card shrinks to a slim pill so it covers less content
+  if (floating && compact) return (
+    <div role="region" aria-label={tr("进行中的烹饪")} className="live-activity mx-auto flex h-11 w-fit max-w-full items-center gap-1 rounded-full border border-white/40 bg-card/85 pl-1 pr-0.5 shadow-float backdrop-blur-xl [[data-theme=dark]_&]:border-white/10">
+      <button onClick={open} className="press-soft flex min-w-0 items-center gap-2 pl-0.5 pr-1 text-left" aria-label={trf("继续做{0}，第 {1}/{2} 步", r.name, s.step + 1, r.steps.length)}>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-action text-on-action"><Play className="h-3.5 w-3.5 fill-current" aria-hidden /></span>
+        <span className="tnum min-w-0 truncate text-footnote font-semibold text-ink">{trf("{0} · 第 {1}/{2} 步", r.name, s.step + 1, r.steps.length)}</span>
+      </button>
+      {onClose && <button onClick={onClose} aria-label={tr("关闭悬浮入口")} className="press grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-3"><X className="h-4 w-4" aria-hidden /></button>}
+    </div>
+  )
   return (
     <div role="region" aria-label={tr("进行中的烹饪")} className={cn('flex items-center gap-3 py-2 pl-2',
       floating ? 'live-activity h-[72px] rounded-[22px] border border-white/40 bg-card/80 pr-1 shadow-float backdrop-blur-xl [[data-theme=dark]_&]:border-white/10' : 'rounded-panel bg-card pr-3 shadow-card')}>
@@ -60,7 +70,7 @@ export function CookingTask({ sessionId, floating, onClose }: { sessionId: strin
         </span>
       </button>
       <button onClick={open} className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-action px-4 text-subhead font-semibold text-on-action shadow-cta"><Play className="h-4 w-4 fill-current" aria-hidden />{tr("继续")}</button>
-      {onClose && <button onClick={onClose} aria-label={tr("关闭悬浮入口")} className="press -ml-1 grid h-11 w-9 shrink-0 place-items-center rounded-full text-ink-3"><X className="h-4 w-4" aria-hidden /></button>}
+      {onClose && <button onClick={onClose} aria-label={tr("关闭悬浮入口")} className="press -ml-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-3"><X className="h-4 w-4" aria-hidden /></button>}
     </div>
   )
 }

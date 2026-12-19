@@ -12,6 +12,7 @@ import { ConfirmDialog } from '@/components/ui/dialog'
 import { photoFor } from '@/data/photos'
 import { shrinkImage, savePhoto } from '@/lib/photos'
 import { appNow, ymd } from '@/lib/clock'
+import { useFocusTrap } from '@/components/v2'
 
 /* ------------------------------------------------------------------------------------------------
  * Sign-in / registration.
@@ -171,6 +172,9 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
   const [legal, setLegal] = React.useState<'terms' | 'privacy' | null>(null)
   const [wechat, setWechat] = React.useState(false)
   const [agreeNudge, setAgreeNudge] = React.useState(0)
+  // v2 · F16: keep keyboard focus inside the sign-in dialog (paused while a legal/WeChat sheet is open)
+  const trapRef = React.useRef<HTMLDivElement>(null)
+  useFocusTrap(trapRef, !legal && !wechat)
   const code = useCode()
   const D = DIAL_CODES.find((d) => d.code === dial)!
   const digits = phone.replace(/\D/g, '')
@@ -236,7 +240,7 @@ function SignIn({ reason, dismissible }: { reason?: string; dismissible: boolean
 
   const title = mode === 'forgot' ? tr("重置密码") : mode === 'register' ? tr("创建账号") : tr("登录")
   return (
-    <div role="dialog" aria-modal="true" aria-label={tr("登录或注册")} className="absolute inset-0 z-[65] animate-fade-up bg-bg">
+    <div ref={trapRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tr("登录或注册")} className="absolute inset-0 z-[65] animate-fade-up bg-bg">
       <div className="no-scrollbar h-full overflow-y-auto overscroll-contain pb-[calc(var(--safe-bottom)+16px)]">
         {/* Brand photograph, dissolving into the page */}
         <div className="relative h-[384px]">

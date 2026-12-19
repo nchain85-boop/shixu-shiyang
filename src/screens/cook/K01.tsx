@@ -15,6 +15,10 @@ import { TODAY } from '@/data/misc'
 import { stats, rangeOf, calendarDays, topRecipes, mdCN, type Period } from '@/lib/stats'
 import { lastPeriod, setLastPeriod } from '@/lib/review-period'
 import { cn } from '@/lib/utils'
+import { DemoNotice, SampleAccountButton } from '@/components/v2'
+import { next7 } from './plan'
+import { totalTime } from '@/data/recipes'
+import { CalendarRange } from 'lucide-react'
 
 /**
  * K01 开始做 — the cooking hub behind the centre tab. No recommendations here (finding dishes happens on 节气 / 食谱):
@@ -49,6 +53,9 @@ export default function K01() {
     <Page>
       <LargeTitle title={tr("开始做")} titleClassName="text-title-1" sub={trf("{0}时令 · 跟着步骤一步步做", term.name)} />
 
+      <div className="px-gutter pt-1 empty:hidden"><DemoNotice /></div>
+      {/* v2 · T1: today's planned dish waits here */}
+      <TodayPlan />
       {/* 1 · 继续做 — every unfinished session, newest first; then recipes whose ingredients are all ticked off in the cart */}
       {active.length > 0 && (
         <section className="px-gutter pt-2" aria-labelledby="k-active">
@@ -73,22 +80,19 @@ export default function K01() {
       )}
 
       {!user ? (
-        /* Guest: the same sign-in card as 我的 */
+        /* v2 · F13: guests get an explainer and somewhere to start, not just a sign-in card */
         <section className="px-gutter pt-5">
-          <div className="overflow-hidden rounded-panel bg-card p-5">
-            <div className="flex items-start gap-4">
-              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#FFF7E3]"><Illo name="pot" size={40} /></span>
-              <div className="min-w-0 flex-1">
-                <h2 className="font-serif text-title-3 text-ink">{tr("登录后开始记录每一顿节气饭")}</h2>
-                <p className="mt-1 text-footnote text-ink-3">{tr("你的下厨记录、口味变化和营养回顾会显示在这里。")}</p>
-              </div>
+          <div className="rounded-panel bg-card p-5">
+            <h2 className="font-serif text-title-3 text-ink">{tr("这里是你的下厨中心")}</h2>
+            <p className="mt-1 text-footnote text-ink-3">{tr("正在做的菜、这周的计划和下厨回顾都在这里。先挑一道菜，跟着步骤做一次。")}</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button onClick={() => useApp.getState().switchTab('recipes')} className="press h-11 rounded-full bg-action text-footnote font-semibold text-on-action">{tr("去食谱找菜")}</button>
+              <button onClick={() => push('K04')} className="press h-11 rounded-full border border-line bg-card text-footnote font-semibold text-ink-2">{tr("排这周吃什么")}</button>
             </div>
-            <ul className="mt-4 space-y-2 border-t border-line pt-4 text-footnote text-ink-2">
-              {[tr("保存餐食照片与心得，私密或公开分享"), tr("下厨日历、常做菜和营养轮廓"), tr("收藏与偏好在设备间同步")].map((t) => (
-                <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />{t}</li>
-              ))}
-            </ul>
-            <button onClick={() => useApp.getState().openAuth(tr("开始记录"))} className="press mt-4 h-11 w-full rounded-full bg-action text-subhead font-bold text-on-action shadow-cta">{tr("登录 / 注册")}</button>
+            <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+              <button onClick={() => useApp.getState().openAuth(tr("开始记录"))} className="press-soft h-11 text-footnote font-semibold text-ink-2">{tr("登录后保存下厨记录")}</button>
+              <SampleAccountButton className="h-10" />
+            </div>
           </div>
         </section>
       ) : (
@@ -140,5 +144,32 @@ export default function K01() {
         </>
       )}
     </Page>
+  )
+}
+
+function TodayPlan() {
+  const plan = useApp((s) => s.plan)
+  const prefs = useApp((s) => s.prefs)
+  const push = useApp((s) => s.push)
+  const days = next7()
+  const today = RECIPE[plan[days[0].date]]
+  const upcoming = days.slice(1).find((d) => RECIPE[plan[d.date]])
+  return (
+    <section className="px-gutter pt-3">
+      {today ? (
+        <div className="flex items-center gap-3 rounded-panel bg-card p-3">
+          <img src={today.art.photo} alt="" className="food-grade h-14 w-14 shrink-0 rounded-thumb object-cover" />
+          <button onClick={() => push('K04')} className="press-soft min-w-0 flex-1 text-left"><span className="block text-caption font-semibold text-ink-3">{tr("今天的计划")}</span>
+            <span className="block truncate text-headline text-ink">{today.name}</span><span className="block text-caption text-ink-3">{trf("约 {0} 分钟 · {1} 人份", totalTime(today), prefs.serves)}</span></button>
+          <button onClick={() => push('R03', { id: today.id, serves: prefs.serves })} className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-action px-4 text-footnote font-semibold text-on-action"><Play className="h-4 w-4 fill-current" aria-hidden />{tr("开始")}</button>
+        </div>
+      ) : (
+        <button onClick={() => push('K04')} className="press-soft flex min-h-[56px] w-full items-center gap-3 rounded-panel bg-card px-4 text-left">
+          <CalendarRange className="h-5 w-5 shrink-0 text-ink" aria-hidden />
+          <span className="min-w-0 flex-1"><span className="block text-callout font-semibold text-ink">{tr("这周吃什么")}</span><span className="block truncate text-caption text-ink-3">{upcoming ? trf("下一顿：{0} · {1}", upcoming.label, RECIPE[plan[upcoming.date]].name) : tr("今天还没有安排，排一下未来 7 天")}</span></span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden />
+        </button>
+      )}
+    </section>
   )
 }

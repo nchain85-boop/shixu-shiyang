@@ -199,7 +199,7 @@ function FilterSheet({ open, onOpenChange, value, onApply }: { open: boolean; on
             </select>
           </div>
           <div className="mt-5 flex items-center justify-between rounded-card bg-card p-4 shadow-card">
-            <div><div className="text-callout font-bold text-ink">{tr("仅看适合我")}</div><div className="text-caption text-ink-3">{tr("按清淡口味、常用厨具和喜爱菜系排序；过敏限制始终生效")}</div></div>
+            <div><div className="text-callout font-bold text-ink">{tr("仅看适合我")}</div><div className="text-caption text-ink-3">{tr("按你的口味、常用厨具和喜爱菜系排序；过敏限制始终生效")}</div></div>
             <Switch checked={d.fitMe} onCheckedChange={(v) => setD({ ...d, fitMe: v })} aria-label={tr("仅看适合我")} />
           </div>
           <p className="pt-3 text-center text-footnote text-ink-3" aria-live="polite">{trf("按当前条件可找到 {0} 道", n)}</p>

@@ -1,6 +1,6 @@
 import { tr, trf } from '@/lib/i18n'
 import * as React from 'react'
-import { X, ListOrdered, Play, Pause, RotateCcw, ChevronLeft, Check, ShieldAlert, Eye, HelpCircle, Hourglass, Plus, Undo2, Lightbulb } from 'lucide-react'
+import { X, ListOrdered, Play, Pause, RotateCcw, ChevronLeft, Check, ShieldAlert, Eye, HelpCircle, Hourglass, Plus, Undo2, Lightbulb, Sun, Type, Mic, MicOff } from 'lucide-react'
 import { Page } from '@/components/shell'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { ConfirmDialog } from '@/components/ui/dialog'
@@ -33,6 +33,23 @@ export default function R04({ sessionId }: { sessionId: string }) {
   const [resetConfirm, setResetConfirm] = React.useState(false)
   const [viewStep, setViewStep] = React.useState<number | null>(null)
   const firedRef = React.useRef(false)
+  const settings = useApp((s) => s.settings)
+  const hints = useApp((s) => s.hints)
+  const large = !!settings.largeType
+  // v2 · F06/E8: measure active cooking time while this screen is open
+  const stepRef = React.useRef(0)
+  React.useEffect(() => {
+    if (!sessionId) return
+    useApp.getState().clockStart(sessionId)
+    return () => useApp.getState().clockStop(sessionId, stepRef.current)
+  }, [sessionId])
+  // v2 · T5: keep the screen awake while cooking (where the browser supports it)
+  React.useEffect(() => {
+    if (!settings.keepAwake || !('wakeLock' in navigator)) return
+    let lock: any = null, gone = false
+    ;(navigator as any).wakeLock.request('screen').then((l: any) => { if (gone) l.release(); else lock = l }).catch(() => {})
+    return () => { gone = true; lock?.release?.() }
+  }, [settings.keepAwake])
   React.useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 250); return () => clearInterval(t) }, [])
   React.useEffect(() => {
     const tm = session?.timer
@@ -56,6 +73,7 @@ export default function R04({ sessionId }: { sessionId: string }) {
   )
 
   const r = RECIPE[session.recipeId]
+  stepRef.current = session.step
   const idx = viewStep ?? session.step
   const step = r.steps[idx]
   const readOnly = viewStep !== null && viewStep !== session.step
@@ -69,10 +87,16 @@ export default function R04({ sessionId }: { sessionId: string }) {
   const startT = () => { firedRef.current = false; setTimer({ running: true, startedAt: Date.now(), remaining: t ? remain : step.timer! }) }
   const pauseT = () => setTimer({ running: false, startedAt: null, remaining: remain })
   const resetT = () => { firedRef.current = false; update(session.id, { timer: { total: step.timer!, remaining: step.timer!, running: false, startedAt: null } }) }
-  const goStep = (k: number) => { pauseIfRunning(); update(session.id, { step: k, done: Array.from(new Set([...session.done, session.step])).filter((x) => x < k), timer: null }); setViewStep(null) }
+  const goStep = (k: number) => {
+    pauseIfRunning()
+    // close the clock on the step being left, then keep timing the next one
+    const st = useApp.getState(); st.clockStop(session.id, session.step)
+    update(session.id, { step: k, done: Array.from(new Set([...session.done, session.step])).filter((x) => x < k), timer: null }); setViewStep(null)
+    useApp.getState().clockStart(session.id)
+  }
   const pauseIfRunning = () => { if (t?.running) pauseT() }
   const confirmDone = () => {
-    if (last) { pauseIfRunning(); update(session.id, { done: r.steps.map((_, i) => i), timer: null }); useApp.getState().pop(); push('R06', { sessionId: session.id }); return }
+    if (last) { pauseIfRunning(); useApp.getState().clockStop(session.id, session.step); update(session.id, { done: r.steps.map((_, i) => i), timer: null }); useApp.getState().pop(); push('R06', { sessionId: session.id }); return }
     goStep(session.step + 1)
   }
   const meas = step.measure ? session.measures[`${idx}`] ?? [] : []
@@ -95,15 +119,15 @@ export default function R04({ sessionId }: { sessionId: string }) {
       </div>
 
       <div className="px-gutter text-white">
-        <div className="relative overflow-hidden rounded-panel">
-          <Dish art={r.art} bg="night" steam={false} className="h-[188px] w-full" />
-          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-night via-night/30 to-transparent" />
-          <span className="glass-dark absolute left-3 top-3 rounded-full px-2.5 py-1 text-caption font-bold">{trf("{0} · {1} 分钟", step.phase ?? tr("步骤"), step.min)}</span>
+        {/* v2 · F08: no repeated dish photo — the instruction and timer sit right under the step number */}
+        <CookTools large={large} keepAwake={!!settings.keepAwake} onVoice={(cmd) => { if (cmd === 'next') confirmDone(); else if (cmd === 'back' && session.step > 0) goStep(session.step - 1); else if (cmd === 'timer' && step.timer) startT(); else if (cmd === 'pause' && t?.running) pauseT() }} />
+        <div className="mt-3 flex items-end justify-between">
           {/* Large step number, readable from arm's length */}
-          <span aria-hidden className="tnum absolute bottom-1 left-4 font-serif text-[64px] font-bold leading-none text-sun">{String(idx + 1).padStart(2, '0')}<span className="ml-1 text-title-2 text-white/60">/{r.steps.length}</span></span>
+          <span aria-hidden className="tnum font-serif text-[64px] font-bold leading-none text-sun">{String(idx + 1).padStart(2, '0')}<span className="ml-1 text-title-2 text-white/60">/{r.steps.length}</span></span>
+          <span className="mb-1 rounded-full bg-white/10 px-2.5 py-1 text-caption font-bold">{trf("{0} · {1} 分钟", step.phase ?? tr("步骤"), step.min)}</span>
         </div>
-        <h1 className="mt-4 font-serif text-title-1 font-bold leading-9">{step.t}</h1>
-        <p className={cn('mt-2 text-white/85', focus ? 'text-headline leading-7' : 'text-[19px] leading-[30px]')}>{focus ? step.d.split('，')[0] + tr("。") : step.d}</p>
+        <h1 className={cn('mt-3 font-serif font-bold', large ? 'text-[34px] leading-[44px]' : 'text-title-1 leading-9')}>{step.t}</h1>
+        <p className={cn('mt-2 text-white/90', large ? 'text-[26px] leading-[40px]' : focus ? 'text-headline leading-7' : 'text-[19px] leading-[30px]')}>{focus ? step.d.split('，')[0] + tr("。") : step.d}</p>
 
         {step.timer && !readOnly && (
           <div className={cn('mt-4 rounded-panel p-4', finished ? 'bg-sun text-onlight' : 'bg-white/[.07]')} aria-live="off">
@@ -111,8 +135,8 @@ export default function R04({ sessionId }: { sessionId: string }) {
               <span className={cn('flex items-center gap-1.5 text-footnote font-bold', finished ? 'text-ink' : 'text-white/60')}><Hourglass className="h-4 w-4" />{finished ? tr("时间到 · 请对照本步状态") : t?.running ? tr("计时中") : t ? tr("已暂停") : tr("本步计时")}</span>
               <span className="text-caption opacity-60">{tr("不会自动进入下一步")}</span>
             </div>
-            <div className="tnum mt-1 font-display text-[56px] font-bold leading-[64px] tracking-tight">{mmss(remain)}</div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/15"><div className={cn('h-full rounded-full', finished ? 'bg-ink' : 'bg-sun')} style={{ width: `${(1 - remain / step.timer) * 100}%` }} /></div>
+            <div className={cn('tnum mt-1 font-display font-bold tracking-tight', large ? 'text-[72px] leading-[80px]' : 'text-[56px] leading-[64px]')}>{mmss(remain)}</div>
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/15"><div className={cn('h-full rounded-full', finished ? 'bg-ink' : 'bg-sun')} style={{ width: `${Math.min(100, (1 - remain / (session.timer?.total ?? step.timer)) * 100)}%` }} /></div>
             <div className="mt-3 flex gap-2">
               {!t?.running ? <Button variant={finished ? 'dark' : 'sun'} className="flex-1" onClick={finished ? resetT : startT}><Play className="h-4 w-4 fill-current" />{finished ? tr("再计一次") : t ? tr("继续") : tr("开始计时")}</Button>
                 : <Button variant="outline" className="flex-1 !border-white/20 !bg-white/10 !text-white" onClick={pauseT}><Pause className="h-4 w-4" />{tr("暂停")}</Button>}
@@ -134,11 +158,19 @@ export default function R04({ sessionId }: { sessionId: string }) {
           <div className="mt-3 rounded-panel border border-white/10 p-4">
             <div className="flex items-center gap-1.5 text-footnote font-bold text-sun"><Eye className="h-4 w-4" />{tr("完成参照")}</div>
             <p className="mt-1 text-callout text-white/90">{step.cue}</p>
+            {/* v2 · F14: each helper says what it does; a one-time hint explains them */}
             <div className="mt-3 grid grid-cols-3 gap-2">
-              {([[tr('还没好'), 'state'], [tr('对照'), 'state'], [tr('遇到问题'), 'problem']] as const).map(([l, k]) => (
-                <button key={l} onClick={() => { pauseIfRunning(); setHelp(k) }} className="press h-11 rounded-full bg-white/10 text-footnote font-bold text-white">{l}</button>
-              ))}
+              <button onClick={() => { pauseIfRunning(); setHelp('state') }} className="press flex h-12 flex-col items-center justify-center rounded-[14px] bg-white/10 text-caption font-bold leading-4 text-white"><Eye className="h-4 w-4" aria-hidden />{tr("对照状态")}</button>
+              <button onClick={() => { if (step.timer && !readOnly) { firedRef.current = false; setTimer({ running: true, startedAt: Date.now(), remaining: Math.max(0, remain) + 60, total: (session.timer?.total ?? step.timer) + 60 }) } else { pauseIfRunning(); setHelp('state') } }}
+                className="press flex h-12 flex-col items-center justify-center rounded-[14px] bg-white/10 text-caption font-bold leading-4 text-white"><Plus className="h-4 w-4" aria-hidden />{step.timer ? tr("还没好 +1 分钟") : tr("还没好")}</button>
+              <button onClick={() => { pauseIfRunning(); setHelp('problem') }} className="press flex h-12 flex-col items-center justify-center rounded-[14px] bg-white/10 text-caption font-bold leading-4 text-white"><HelpCircle className="h-4 w-4" aria-hidden />{tr("遇到问题")}</button>
             </div>
+            {!hints.includes('cook-helpers') && (
+              <p className="mt-2 flex items-start gap-2 rounded-[12px] bg-white/[.06] px-3 py-2 text-caption text-white/75">
+                <span className="flex-1">{tr("拿不准时：「对照状态」看完成样子，「还没好」给计时加 1 分钟，「遇到问题」看火候、味道等处理办法。")}</span>
+                <button onClick={() => useApp.getState().markHint('cook-helpers')} className="press-soft -my-1 h-8 shrink-0 font-bold text-sun">{tr("知道了")}</button>
+              </p>
+            )}
           </div>
         )}
         {step.safety && (
@@ -219,5 +251,37 @@ function HelpSheet({ open, entry, onClose, stepNo, step, recipeId, onSafeStop }:
         </SheetContent>
       )}
     </Sheet>
+  )
+}
+
+/** v2 · T5: hands-free basics — keep the screen on, large type, and voice commands where the browser supports them. */
+function CookTools({ large, keepAwake, onVoice }: { large: boolean; keepAwake: boolean; onVoice: (cmd: 'next' | 'back' | 'timer' | 'pause') => void }) {
+  const set = useApp((s) => s.setCookSetting)
+  const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+  const [listening, setListening] = React.useState(false)
+  const recRef = React.useRef<any>(null)
+  const cb = React.useRef(onVoice); cb.current = onVoice
+  React.useEffect(() => () => { try { recRef.current?.stop() } catch { /* noop */ } }, [])
+  const toggleVoice = () => {
+    if (listening) { try { recRef.current?.stop() } catch { /* noop */ } setListening(false); return }
+    const rec = new SR(); rec.lang = 'zh-CN'; rec.continuous = true; rec.interimResults = false
+    rec.onresult = (e: any) => {
+      const text = String(e.results[e.results.length - 1][0].transcript).toLowerCase()
+      if (/下一步|完成|next/.test(text)) cb.current('next')
+      else if (/上一步|back|previous/.test(text)) cb.current('back')
+      else if (/暂停|pause/.test(text)) cb.current('pause')
+      else if (/计时|timer|开始/.test(text)) cb.current('timer')
+    }
+    rec.onend = () => setListening(false)
+    rec.onerror = () => { setListening(false); useApp.getState().showToast({ msg: tr("语音识别不可用，请用按钮操作") }) }
+    try { rec.start(); recRef.current = rec; setListening(true) } catch { setListening(false) }
+  }
+  const chip = (on: boolean) => cn('press flex h-9 items-center gap-1 rounded-full px-3 text-caption font-semibold', on ? 'bg-white text-night' : 'bg-white/10 text-white/80')
+  return (
+    <div className="no-scrollbar -mx-gutter mt-1 flex gap-2 overflow-x-auto px-gutter" role="group" aria-label={tr("厨房模式")}>
+      <button onClick={() => set('keepAwake', !keepAwake)} aria-pressed={keepAwake} className={chip(keepAwake)}><Sun className="h-3.5 w-3.5" aria-hidden />{tr("屏幕常亮")}</button>
+      <button onClick={() => set('largeType', !large)} aria-pressed={large} className={chip(large)}><Type className="h-3.5 w-3.5" aria-hidden />{tr("大字")}</button>
+      {SR && <button onClick={toggleVoice} aria-pressed={listening} className={chip(listening)}>{listening ? <Mic className="h-3.5 w-3.5" aria-hidden /> : <MicOff className="h-3.5 w-3.5" aria-hidden />}{listening ? tr("在听：下一步 / 计时 / 暂停") : tr("语音（实验）")}</button>}
+    </div>
   )
 }

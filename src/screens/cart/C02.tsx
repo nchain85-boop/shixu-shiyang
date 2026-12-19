@@ -84,7 +84,7 @@ export function CartSheet() {
     }, 400)
   }
   const pool = Object.values(INGREDIENTS).filter((i) => q.trim() && (has(i.name, q) || has(i.alias, q))).slice(0, 8)
-  const title = p.mode === 'recipe' ? tr("加入缺料") : p.mode === 'edit' ? tr("调整采购量") : p.mode === 'ingredient' ? tr("加入购物车") : tr("手动添加")
+  const title = p.mode === 'recipe' ? tr("加入购物车") : p.mode === 'edit' ? tr("调整采购量") : p.mode === 'ingredient' ? tr("加入购物车") : tr("手动添加")
 
   return (
     <Sheet open onOpenChange={(o) => !o && close()}>

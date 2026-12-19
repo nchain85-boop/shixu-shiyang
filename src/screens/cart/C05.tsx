@@ -46,14 +46,14 @@ export default function C05({ recipeId }: { recipeId: string }) {
           <Dish art={r.art} bg="night" className="h-20 w-20 shrink-0" rounded="rounded-inner" steam={false} />
           <div className="flex-1"><div className="text-title-3 text-ink">{r.name}</div><div className="text-footnote text-ink-3">{trf("{0} 人份 · 采购快照", serves)}</div>
             <div className="mt-2 flex items-center gap-2"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-violet-soft"><div className="h-full rounded-full bg-action transition-all" style={{ width: `${(p.done / p.total) * 100}%` }} /></div>
-              <span className={cn('tnum text-footnote font-bold', all ? 'text-ok' : 'text-ink')}>{trf("已标备齐 {0}/{1}", p.done, p.total)}</span></div></div>
+              <span className={cn('tnum text-footnote font-bold', all ? 'text-ok' : 'text-ink')}>{trf("已买到 {0}/{1}", p.done, p.total)}</span></div></div>
         </div>
-        <p className="mt-3 text-footnote text-ink-3">{tr("「已标备齐」是采购记录。开做前，准备页还会请你核对手边实物。")}</p>
+        <p className="mt-3 text-footnote text-ink-3">{tr("「已买到」是采购记录。开做前，准备页还会请你核对手边实物。")}</p>
         {(['todo', 'done'] as const).map((k) => {
           const ls = p.lines.filter((l) => (k === 'done') === l.done)
           return (
             <section key={k} className="mt-4">
-              <h2 className="pb-2 text-headline text-ink">{k === 'todo' ? tr("待买") : tr("已标备齐")} · {ls.length}</h2>
+              <h2 className="pb-2 text-headline text-ink">{k === 'todo' ? tr("待买") : tr("已买到")} · {ls.length}</h2>
               {ls.length ? <div className="rounded-card bg-card px-3 shadow-card">{ls.map((l) => <React.Fragment key={l.key}>{Item({ l: l })}</React.Fragment>)}</div>
                 : <p className="rounded-card bg-card p-4 text-center text-footnote text-ink-3 shadow-card">{k === 'todo' ? tr("本菜没有待买食材了") : tr("还没有标记备齐的食材")}</p>}
             </section>

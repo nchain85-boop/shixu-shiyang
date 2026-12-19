@@ -3,7 +3,9 @@ import { RECIPE } from '@/data/recipes'
 import { unitLabel, t } from '@/lib/i18n'
 
 export interface CartSource { recipeId: string | null; serves: number; qty: number } // recipeId null = 手动添加
-export interface CartLine { key: string; ing: string; unit: string; sources: CartSource[]; plan?: number | null; done: boolean; at: number }
+export interface CartLine { key: string; ing: string; unit: string; sources: CartSource[]; plan?: number | null; done: boolean; at: number
+  /** v2: id of the order this line was bought in, while it is on its way (配送中). */
+  ordered?: string }
 
 export const lineNeed = (l: CartLine) => l.sources.reduce((s, x) => s + x.qty, 0)
 export const lineQty = (l: CartLine) => (l.plan ?? null) !== null ? (l.plan as number) : lineNeed(l)

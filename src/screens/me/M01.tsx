@@ -22,6 +22,8 @@ import { recordStats } from '@/screens/me/M09'
 import { METHOD_LABEL } from '@/screens/me/M10'
 import { maskEmail, maskPhone } from '@/screens/auth/Auth'
 import { appNow, ymd } from '@/lib/clock'
+import { DemoNotice, SampleAccountButton } from '@/components/v2'
+import { Users, CalendarRange } from 'lucide-react'
 
 import { lastPeriod, setLastPeriod } from '@/lib/review-period'
 export { lastPeriod }
@@ -61,6 +63,8 @@ export default function M01() {
     return out
   }, [records])
   const thisWeek = records.filter((r) => r.date >= rangeOf(7).start).length
+  const openOrders = counts.ship + counts.receive
+  const orderSub = openOrders ? trf("{0} 个订单进行中 · 地址、客服、售后", openOrders) : tr("订单、地址、客服、售后、活动")
   const last = records[0]
   const goToM08 = (tab: string, extra = {}) => push('M08', { tab, period, ...extra })
   const macroTotal = m.p * 4 + m.f * 9 + m.c * 4 || 1
@@ -70,6 +74,7 @@ export default function M01() {
   return (
     <Page>
       <LargeTitle title={tr("我的")} right={<button aria-label={tr("显示与帮助")} onClick={() => push('M07')} className="press grid h-11 w-11 place-items-center rounded-full"><Settings className="h-[22px] w-[22px]" /></button>} />
+      <div className="px-gutter pb-3 empty:hidden"><DemoNotice /></div>
       {/* Profile: large avatar left, name and masked account details right */}
       <section className="px-gutter pt-1">
         <div className="flex items-center gap-4">
@@ -90,7 +95,7 @@ export default function M01() {
             ? <PillLink onClick={() => push('M10')}>{tr("编辑资料")}</PillLink>
             : <button onClick={() => useApp.getState().openAuth()} className="press h-10 shrink-0 rounded-full bg-ink px-4 text-footnote font-bold text-bg">{tr("登录 / 注册")}</button>}
         </div>
-        <p className="mt-3 text-footnote text-ink-3">{trf("{0} · 常用 {1} 人 · {2}", tr(prefs.city), prefs.serves, joinT(prefs.tastes))}</p>
+        <p className="mt-3 text-footnote text-ink-3">{[tr(prefs.city), trf("常用 {0} 人", prefs.serves), joinT(prefs.tastes)].filter(Boolean).join(" · ")}</p>
       </section>
 
       {user && (<>
@@ -128,58 +133,29 @@ export default function M01() {
               ))}
             </ul>
             <button onClick={() => useApp.getState().openAuth(tr("开始记录"))} className="press mt-4 h-11 w-full rounded-full bg-action text-subhead font-bold text-on-action shadow-cta">{tr("登录 / 注册")}</button>
+            <SampleAccountButton className="mt-2 w-full" label={tr("先看看示例账户的样子")} />
           </div>
         </section>
       )}
 
-      {/* 我的订单 — all shopping orders and after-sales live here (the cart only holds what is still to buy) */}
-      <section className="px-gutter pt-5" aria-labelledby="my-orders">
-        <div className="rounded-panel bg-card p-3 shadow-card">
-          <div className="flex items-start justify-between px-1 pb-1">
-            <h2 id="my-orders" className="pt-1 text-headline text-ink">{tr("我的订单")}</h2>
-            <PillLink onClick={() => push('C08')}>{tr("全部订单")}</PillLink>
-          </div>
-          <div className="grid grid-cols-5 gap-1">
-            {([['待发货', 'box', () => push('C08', { tab: 'ship' }), counts.ship], ['待收货', 'truck', () => push('C08', { tab: 'receive' }), counts.receive], ['待评价', 'star', () => push('C08', { tab: 'review' }), counts.review], ['退款/售后', 'refund', () => push('C11'), counts.afterSale], ['客服', 'chat', () => push('C10'), 0]] as const).map(([l, ic, go, n]) => (
-              <button key={l} onClick={go} className="press relative flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-inner" aria-label={n ? trf("{0}，{1} 项", tr(l), n) : tr(l)}>
-                <ServiceIcon name={ic} />
-                <span className="whitespace-nowrap text-caption text-ink-2">{tr(l)}</span>
-                {n > 0 && <span className="absolute right-[14%] top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-action px-1 text-[10px] font-bold text-on-action ring-2 ring-card">{n}</span>}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 我的服务 — cart, addresses, cooking history and reports */}
-      <section className="px-gutter pt-3" aria-label={tr("我的服务")}>
-        <div className="grid grid-cols-4 gap-1 rounded-panel bg-card p-2 shadow-card">
-          {([
-            [tr("购物车"), ShoppingBasket, () => { const st = useApp.getState(); st.switchTab('cart'); st.popToRoot('cart') }, cartN ? trf("待买 {0}", cartN) : tr("空")],
-            [tr("下厨历史"), History, () => push('M04'), trf("{0} 次", records.length)],
-            [tr("下厨报告"), ChartPie, () => push('M14'), trf("本周 {0} 次", thisWeek)],
-            [tr("收货地址"), MapPin, () => push('C06'), trf("{0} 个", addrN)],
-          ] as const).map(([l, Ic, go, sub]) => (
-            <button key={l} onClick={go} className="press flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-inner px-1 text-center">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-action-soft text-on-action [[data-theme=dark]_&]:text-[#FFF3C4]"><Ic className="h-5 w-5" aria-hidden /></span>
-              <span className="text-caption font-semibold leading-4 text-ink">{l}</span>
-              <span className="tnum text-micro leading-[14px] text-ink-3">{sub}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="px-gutter pt-6">
+      {/* v2 · F11: cooking first — history, favourites, household; commerce grouped into one row below */}
+      <section className="px-gutter pt-5" aria-labelledby="my-cooking">
+        <h2 id="my-cooking" className="pb-2 font-serif text-title-3 text-ink">{tr("我的下厨")}</h2>
         <div className="rounded-card bg-card px-3">
+          <Row onClick={() => push('M04')} icon={<History className="h-5 w-5 text-ink" />} title={tr("下厨历史")} sub={trf("{0} 次 · 本周 {1} 次", records.length, thisWeek)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
           <Row onClick={() => push('M03')} icon={<Heart className="h-5 w-5 text-ink" />} title={tr("我的收藏")} sub={trf("{0} 道菜 / {1} 种食材", favR, favI)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
+          <Row onClick={() => push('M18')} icon={<Users className="h-5 w-5 text-ink" />} title={tr("家庭档案")} sub={trf("{0} 人 · {1}", prefs.serves, prefs.allergyMode === 'none' ? tr("无已知过敏") : prefs.allergyMode === 'unset' ? tr("过敏未设置") : trf("过敏：{0}", joinT(prefs.allergies)))} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
+          <Row onClick={() => push('K04')} icon={<CalendarRange className="h-5 w-5 text-ink" />} title={tr("这周吃什么")} sub={tr("未来 7 天的晚饭计划")} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
+          <Row onClick={() => push('M14')} icon={<ChartPie className="h-5 w-5 text-ink" />} title={tr("下厨报告")} sub={tr("日历、常做菜和营养轮廓")} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
           <Row onClick={() => push('M06')} icon={<NotebookPen className="h-5 w-5 text-ink" />} title={tr("节气观察")} sub={trf("{0} 条", obs)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
-          <Row onClick={() => push('M15')} icon={<Footprints className="h-5 w-5 text-ink" />} title={tr("做饭足迹")} sub={trf("{0} 次下厨的时间线", records.length)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
-          <Row onClick={() => push('M16')} icon={<Trophy className="h-5 w-5 text-ink" />} title={tr("活动中心")} sub={actSub} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
+          <Row onClick={() => push('M15')} icon={<Footprints className="h-5 w-5 text-ink" />} title={tr("做饭足迹")} sub={trf("{0} 次下厨的时间线", records.length)} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
         </div>
         <div className="mt-3 rounded-card bg-card px-3">
-          <Row onClick={() => push('M02')} icon={<SlidersHorizontal className="h-5 w-5 text-ink" />} title={tr("饮食偏好")} sub={trf("{0} · {1}", prefs.allergyMode === 'none' ? tr("无已知过敏") : prefs.allergyMode === 'unset' ? tr("过敏未设置") : trf("过敏：{0}", joinT(prefs.allergies)), joinT(prefs.tools))} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
-          <Row onClick={() => push('M07')} icon={<HelpCircle className="h-5 w-5 text-ink" />} title={tr("显示、语言与帮助")} sub={tr("语言 · 减少动态 · 常见问题")} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
-          <Row onClick={() => push('M17')} icon={<Flag className="h-5 w-5 text-ink" />} title={tr("投诉与举报")} sub={tr("商品、内容或功能问题")} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
+          <Row onClick={() => push('M19')} icon={<ShoppingBasket className="h-5 w-5 text-ink" />} title={tr("订单与服务")} sub={orderSub} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
+        </div>
+        <div className="mt-3 rounded-card bg-card px-3">
+          <Row onClick={() => push('M02')} icon={<SlidersHorizontal className="h-5 w-5 text-ink" />} title={tr("饮食偏好")} sub={trf("{0} · {1}", prefs.tastes.length ? joinT(prefs.tastes) : tr("口味未设置"), joinT(prefs.tools))} right={<ChevronRight className="h-4 w-4 text-ink-3" />} className="border-b border-line" />
+          <Row onClick={() => push('M07')} icon={<HelpCircle className="h-5 w-5 text-ink" />} title={tr("显示、语言与帮助")} sub={tr("语言 · 减少动态 · 常见问题")} right={<ChevronRight className="h-4 w-4 text-ink-3" />} />
         </div>
         {user && last && <p className="pt-4 text-center text-caption text-ink-3">{trf("上一条记录 {0} · 统计口径见「显示与帮助」", mdCN(last.date))}</p>}
       </section>

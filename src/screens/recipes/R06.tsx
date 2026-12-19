@@ -68,7 +68,10 @@ export default function R06({ sessionId }: { sessionId: string }) {
     </Page>
   )
   const r = RECIPE[snap.recipeId]
-  const minutes = Math.max(1, Math.round(r.steps.reduce((a, b) => a + b.min, 0) * 1.1))
+  // v2 · F06/E8: the time shown is measured on the cooking screen; the recipe's figure is labelled as an estimate
+  const estMinutes = r.steps.reduce((a, b) => a + b.min, 0)
+  const measured = (snap.activeMs ?? 0) > 0
+  const minutes = measured ? Math.max(1, Math.round((snap.activeMs ?? 0) / 60000)) : estMinutes
   const recId = 'R-' + snap.id
 
   const save = () => {
@@ -76,7 +79,7 @@ export default function R06({ sessionId }: { sessionId: string }) {
     setState('saving')
     setTimeout(() => {
       const now = appNow()
-      addRecord({ id: recId, date: ymd(now), recipeId: r.id, name: r.name, cat: CAT_TO_RECORD[r.cat], minutes, groups: groupsOf(r), tags: [], serves: snap.serves, note, taste: { 淡: '偏淡', 好: '刚好', 咸: '偏咸' }[taste], photo: !!photo, term: termNameZh(currentTerm(now).id as any) })
+      addRecord({ id: recId, date: ymd(now), recipeId: r.id, name: r.name, cat: CAT_TO_RECORD[r.cat], minutes, measured, estMinutes, groups: groupsOf(r), tags: [], serves: snap.serves, note, taste: { 淡: '偏淡', 好: '刚好', 咸: '偏咸' }[taste], photo: !!photo, term: termNameZh(currentTerm(now).id as any) })
       if (photo) savePhoto(recId, photo)
       endSession(snap.id); setState('saved')
     }, 700)
@@ -103,8 +106,9 @@ export default function R06({ sessionId }: { sessionId: string }) {
           <div className="text-micro font-bold tracking-[0.16em] text-sun">{tr("本次完成")}</div>
           <div className="mt-1 text-title-2">{r.name}</div>
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-            {[[tr('{0} 人').replace('{0}', String(snap.serves)), tr('份量')], [tr('{0} 分钟').replace('{0}', String(minutes)), tr('有效耗时')], [`${r.steps.length}/${r.steps.length}`, tr('已确认步骤')]].map(([v, l]) => <div key={l} className="rounded-inner bg-white/10 py-2.5"><div className="tnum text-headline">{v}</div><div className="text-micro text-white/60">{l}</div></div>)}
+            {[[tr('{0} 人').replace('{0}', String(snap.serves)), tr('份量')], [tr('{0} 分钟').replace('{0}', String(minutes)), measured ? tr('实际用时') : tr('预计用时')], [`${r.steps.length}/${r.steps.length}`, tr('已确认步骤')]].map(([v, l]) => <div key={l} className="rounded-inner bg-white/10 py-2.5"><div className="tnum text-headline">{v}</div><div className="text-micro text-white/60">{l}</div></div>)}
           </div>
+          {measured && <p className="mt-2 text-caption text-white/60">{trf("按跟做页实际计时 · 菜谱预计 {0} 分钟", estMinutes)}</p>}
         </div>
         <h2 className="mt-5 text-headline text-ink">{tr("成品照片")} <span className="text-caption font-normal text-ink-3">{tr("选填")}</span></h2>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) shrinkImage(f).then(setPhoto).catch(() => showToast({ msg: tr("这张照片无法读取，换一张试试") })) }} />

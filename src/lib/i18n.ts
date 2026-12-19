@@ -36,7 +36,9 @@ export function tf(key: string, ...args: React.ReactNode[]): any {
   const tpl = lookup(key)
   const parts = tpl.split(/\{(\d+)\}/)
   if (args.every((a) => a === null || a === undefined || typeof a === 'string' || typeof a === 'number' || typeof a === 'boolean')) {
-    return parts.map((p, i) => (i % 2 ? fmtArg(args[+p]) : p)).join('')
+    const out = parts.map((p, i) => (i % 2 ? fmtArg(args[+p]) : p)).join('')
+    // v2 · F18: English singular for a count of one ("1 servings" → "1 serving")
+    return lang === 'en' ? out.replace(/(^|[^\d.])1 (serving|item|dish|step|record|allerg|time|day|ingredient)(s|ies)\b/g, (_m, a, w, s) => a + '1 ' + w + (s === 'ies' ? 'y' : '')) : out
   }
   return parts.map((p, i) => (i % 2 ? React.createElement(React.Fragment, { key: i }, args[+p] as any) : p))
 }

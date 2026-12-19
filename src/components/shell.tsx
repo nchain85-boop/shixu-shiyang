@@ -101,7 +101,7 @@ export function LargeTitle({ title, sub, right, titleClassName }: { title: React
 export function PillLink({ children, onClick, className }: { children: React.ReactNode; onClick?: () => void; className?: string }) {
   return (
     <button onClick={onClick} className={cn('press -my-1.5 flex h-11 shrink-0 items-center', className)}>
-      <span className="flex h-8 items-center gap-0.5 rounded-full bg-action pl-3 pr-2 text-footnote font-semibold text-on-action">{children}<ChevronLeft className="h-3.5 w-3.5 rotate-180" strokeWidth={2.6} aria-hidden /></span>
+      <span className="flex h-8 items-center gap-0.5 text-footnote font-semibold text-ink-2 underline-offset-4 hover:underline">{children}<ChevronLeft className="h-3.5 w-3.5 rotate-180" strokeWidth={2.6} aria-hidden /></span>
     </button>
   )
 }

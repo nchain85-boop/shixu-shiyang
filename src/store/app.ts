@@ -18,7 +18,14 @@ export interface Session {
   id: string; recipeId: string; serves: number; step: number; done: number[]
   timer: { total: number; remaining: number; running: boolean; startedAt: number | null } | null
   guide: 'detail' | 'focus'; startedAt: number; pausedAt: number | null; measures: Record<string, number[]>
+  /** v2: measured active cooking time. `runSince` is set while the cooking screen is open. */
+  activeMs?: number; runSince?: number | null
+  /** v2: active milliseconds spent on each step (index → ms), for personal timing. */
+  stepMs?: Record<string, number>
 }
+/** v2: everything that belongs to one person's use of the app; swapped out while the sample account is shown. */
+export const OWN_KEYS = ['cart', 'sessions', 'records', 'favRecipes', 'favIngs', 'recent', 'searchHistory', 'observations', 'orders', 'afterSales', 'addresses', 'currentAddressId', 'chat', 'activities', 'complaints', 'plan', 'pantry', 'hiddenTasks'] as const
+export type OwnKey = (typeof OWN_KEYS)[number]
 export interface Observation { id: string; date: string; term: string; title: string; text: string }
 export interface Prefs {
   city: string; serves: number; tastes: string[]; dislikes: string[]
@@ -49,7 +56,37 @@ interface State {
   switchTab: (t: Tab) => void
   popToRoot: (t?: Tab) => void
 
-  settings: { reduceMotion: boolean; reduceTransparency: boolean; lang: Lang; seasonTheme?: 'auto' | Season; seasonManual?: Season; appearance?: 'system' | 'light' | 'dark' }
+  settings: { reduceMotion: boolean; reduceTransparency: boolean; lang: Lang; seasonTheme?: 'auto' | Season; seasonManual?: Season; appearance?: 'system' | 'light' | 'dark'
+    /** v2: on wide screens, 'auto' uses the desktop layout; 'phone' keeps the phone preview frame. */
+    desktop?: 'auto' | 'phone'; largeType?: boolean; keepAwake?: boolean }
+  setDesktop: (v: 'auto' | 'phone') => void
+  setCookSetting: (k: 'largeType' | 'keepAwake', v: boolean) => void
+
+  // ---- v2 ----
+  /** Sample account: when on, the person's own data is kept in `demoBackup` and restored on exit. */
+  demo: boolean
+  demoBackup: Partial<Record<OwnKey, unknown>> | null
+  enterDemo: () => void
+  exitDemo: () => void
+  /** Home welcome card dismissed. */
+  welcomeSeen: boolean
+  dismissWelcome: () => void
+  /** One-time hints already shown (e.g. cooking helper buttons). */
+  hints: string[]
+  markHint: (k: string) => void
+  /** Pantry memory: ingredient id → when it was last confirmed at hand or bought. */
+  pantry: Record<string, number>
+  confirmPantry: (ids: string[]) => void
+  forgetPantry: (id?: string) => void
+  /** Weekly plan (这周吃什么): date (YYYY-MM-DD) → recipe id. */
+  plan: Record<string, string>
+  setPlanDay: (date: string, recipeId: string | null) => void
+  setPlanAll: (p: Record<string, string>) => void
+  /** Cooking clock for measured time. */
+  clockStart: (id: string) => void
+  clockStop: (id: string, step?: number) => void
+  /** Mark ordered lines as arrived. */
+  arrive: (keys: string[]) => void
   setAppearance: (v: 'system' | 'light' | 'dark') => void
   setSeasonTheme: (v: 'auto' | Season) => void
   setLang: (l: Lang) => void
@@ -157,7 +194,7 @@ const stamp = () => { const d = new Date(appNow().getTime() + 8 * 36e5); return 
 const now = Date.now()
 const src = (recipeId: string | null, qty: number, serves = 2): CartSource => ({ recipeId, qty, serves })
 
-const initialCart: CartLine[] = [
+const demoCart: CartLine[] = [
   { key: keyOf('tomato', 'g'), ing: 'tomato', unit: 'g', sources: [src('tomato-egg', 300), src('tomato-tofu-soup', 200)], done: false, at: now - 5e5 },
   { key: keyOf('egg', '枚'), ing: 'egg', unit: '枚', sources: [src('tomato-egg', 2)], done: false, at: now - 4e5 },
   { key: keyOf('tofu', 'g'), ing: 'tofu', unit: 'g', sources: [src('tomato-tofu-soup', 200)], done: false, at: now - 3e5 },
@@ -165,10 +202,27 @@ const initialCart: CartLine[] = [
   { key: keyOf('salt', '包'), ing: 'salt', unit: '包', sources: [src('tomato-tofu-soup', 1)], done: true, at: now - 1e5 },
 ]
 const paused = new Date('2026-11-27T20:16:00+08:00').getTime()
-const initialSessions: Session[] = [
+const demoSessions: Session[] = [
   { id: 's-shiitake', recipeId: 'shiitake-chicken', serves: 2, step: 2, done: [0, 1], guide: 'detail', startedAt: paused - 14 * 60e3, pausedAt: paused,
     timer: { total: 180, remaining: 102, running: false, startedAt: null }, measures: {} },
 ]
+
+/** Sample account data (the v1 seed). Never shown unless the person opens 查看示例账户. */
+function demoData(): Record<OwnKey, unknown> {
+  const plan: Record<string, string> = {}
+  ;[['2026-11-23', 'daikon-chicken'], ['2026-11-25', 'tomato-egg'], ['2026-11-28', 'bamboo-chicken'], ['2026-11-29', 'yanduxian']].forEach(([d, r]) => { plan[d] = r })
+  return {
+    cart: demoCart, sessions: demoSessions, records: RECORDS, favRecipes: ['tomato-egg', 'daikon-chicken', 'yanduxian', 'steamed-bass'], favIngs: ['daikon', 'bamboo', 'tangerine'],
+    recent: ['daikon-chicken', 'tomato-tofu-soup', 'pianerchuan', 'yanduxian'], searchHistory: ['白萝卜', '番茄', '冬笋鸡丁', '20 分钟'], observations: SEED_OBS,
+    orders: SEED_ORDERS, afterSales: SEED_AFTERSALES, addresses: SEED_ADDRESSES, currentAddressId: 'a-home', chat: SEED_CHAT, activities: SEED_ACTIVITY_STATE, complaints: SEED_COMPLAINTS,
+    plan, pantry: { oil: now - 2 * 864e5, salt: now - 2 * 864e5, sugar: now - 5 * 864e5, 'soy-sauce': now - 9 * 864e5 }, hiddenTasks: [],
+  }
+}
+/** A brand-new person's data: nothing cooked, bought or saved yet. */
+function emptyData(): Record<OwnKey, unknown> {
+  return { cart: [], sessions: [], records: [], favRecipes: [], favIngs: [], recent: [], searchHistory: [], observations: [], orders: [], afterSales: [], addresses: [], currentAddressId: '', chat: [], activities: {}, complaints: [], plan: {}, pantry: {}, hiddenTasks: [] }
+}
+const pick = (s: any): Partial<Record<OwnKey, unknown>> => Object.fromEntries(OWN_KEYS.map((k) => [k, s[k]]))
 
 const safeStorage: StateStorage = {
   getItem: (k) => { try { return localStorage.getItem(k) } catch { return null } },
@@ -202,7 +256,28 @@ export const useApp = create<State>()(
       switchTab: (t) => set((s) => (s.tab === t ? { stacks: { ...s.stacks, [t]: s.stacks[t].slice(0, 1) } } : { tab: t })),
       popToRoot: (t) => set((s) => { const k = t ?? s.tab; return { tab: k, stacks: { ...s.stacks, [k]: s.stacks[k].slice(0, 1) } } }),
 
-      settings: { reduceMotion: false, reduceTransparency: false, lang: 'zh', seasonTheme: 'auto', appearance: 'system' },
+      settings: { reduceMotion: false, reduceTransparency: false, lang: 'zh', seasonTheme: 'auto', appearance: 'system', desktop: 'auto', largeType: false, keepAwake: true },
+      setDesktop: (v) => set((s) => ({ settings: { ...s.settings, desktop: v } })),
+      setCookSetting: (k, v) => set((s) => ({ settings: { ...s.settings, [k]: v } })),
+      ...(emptyData() as any),
+      demo: false, demoBackup: null,
+      enterDemo: () => set((s) => (s.demo ? s : { ...(demoData() as any), demo: true, demoBackup: pick(s), stacks: { jieqi: [root('J01')], recipes: [root('R01')], cook: [root('K01')], cart: [root('C01')], me: [root('M01')] } })),
+      exitDemo: () => set((s) => (!s.demo ? s : { ...(emptyData() as any), ...((s.demoBackup ?? {}) as any), demo: false, demoBackup: null, stacks: { jieqi: [root('J01')], recipes: [root('R01')], cook: [root('K01')], cart: [root('C01')], me: [root('M01')] } })),
+      welcomeSeen: false,
+      dismissWelcome: () => set({ welcomeSeen: true }),
+      hints: [],
+      markHint: (k) => set((s) => (s.hints.includes(k) ? s : { hints: [...s.hints, k] })),
+      confirmPantry: (ids) => set((s) => { const p = { ...s.pantry }; const t = Date.now(); ids.forEach((id) => { p[id] = t }); return { pantry: p } }),
+      forgetPantry: (id) => set((s) => { if (!id) return { pantry: {} }; const p = { ...s.pantry }; delete p[id]; return { pantry: p } }),
+      setPlanDay: (date, recipeId) => set((s) => { const p = { ...s.plan }; if (recipeId) p[date] = recipeId; else delete p[date]; return { plan: p } }),
+      setPlanAll: (p) => set({ plan: p }),
+      clockStart: (id) => set((s) => ({ sessions: s.sessions.map((x) => (x.id === id && !x.runSince ? { ...x, runSince: Date.now(), pausedAt: null } : x)) })),
+      clockStop: (id, step) => set((s) => ({ sessions: s.sessions.map((x) => {
+        if (x.id !== id || !x.runSince) return x
+        const d = Math.max(0, Date.now() - x.runSince), k = String(step ?? x.step)
+        return { ...x, runSince: null, activeMs: (x.activeMs ?? 0) + d, stepMs: { ...(x.stepMs ?? {}), [k]: ((x.stepMs ?? {})[k] ?? 0) + d } }
+      }) })),
+      arrive: (keys) => set((s) => ({ cart: s.cart.map((l) => (keys.includes(l.key) ? { ...l, done: true, ordered: undefined, at: Date.now() } : l)), pantry: { ...s.pantry, ...Object.fromEntries(s.cart.filter((l) => keys.includes(l.key)).map((l) => [l.ing, Date.now()])) } })),
       // Screens in other tabs carry titles built in the old language; return those tabs to their roots.
       setLang: (l) => { applyLanguage(l); set((s) => ({ settings: { ...s.settings, lang: l }, records: localizeRecords(s.records, l), observations: localizeObservations(s.observations, l, SEED_OBS),
         stacks: Object.fromEntries((Object.keys(s.stacks) as Tab[]).map((t) => [t, t === s.tab ? s.stacks[t] : s.stacks[t].slice(0, 1)])) as Record<Tab, Route[]> })) },
@@ -210,20 +285,15 @@ export const useApp = create<State>()(
       // Remember the last manual season so switching 依据季节变换 off restores it
       setSeasonTheme: (v) => set((s) => ({ settings: { ...s.settings, seasonTheme: v, ...(v !== 'auto' ? { seasonManual: v } : {}) } })),
       setAppearance: (v) => set((s) => ({ settings: { ...s.settings, appearance: v } })),
-      prefs: { city: '杭州', serves: 2, tastes: ['清淡', '鲜香'], dislikes: ['香菜', '肥肉'], allergyMode: 'none', allergies: [], tools: ['炒锅', '汤锅', '蒸锅'],
-        cuisines: ['zhe', 'yue', 'home'], goals: ['多吃蔬菜', '控制油盐', '每周下厨 3 次'], meals: ['午餐', '晚餐'], spice: 1, personalize: true },
+      prefs: { city: '杭州', serves: 2, tastes: [], dislikes: [], allergyMode: 'unset', allergies: [], tools: ['炒锅', '汤锅', '蒸锅'],
+        cuisines: [], goals: ['多吃蔬菜', '控制油盐', '每周下厨 3 次'], meals: ['午餐', '晚餐'], spice: 1, personalize: true },
       savePrefs: (p) => set((s) => ({ prefs: { ...s.prefs, ...p } })),
 
-      favRecipes: ['tomato-egg', 'daikon-chicken', 'yanduxian', 'steamed-bass'],
-      favIngs: ['daikon', 'bamboo', 'tangerine'],
       toggleFavRecipe: (id) => { const adding = !get().favRecipes.includes(id); set((s) => ({ favRecipes: adding ? [id, ...s.favRecipes] : s.favRecipes.filter((x) => x !== id) })); if (adding) guestSyncHint() },
       toggleFavIng: (id) => { const adding = !get().favIngs.includes(id); set((s) => ({ favIngs: adding ? [id, ...s.favIngs] : s.favIngs.filter((x) => x !== id) })); if (adding) guestSyncHint() },
-      recent: ['daikon-chicken', 'tomato-tofu-soup', 'pianerchuan', 'yanduxian'],
       viewRecipe: (id) => set((s) => ({ recent: [id, ...s.recent.filter((x) => x !== id)].slice(0, 8) })),
-      searchHistory: ['白萝卜', '番茄', '冬笋鸡丁', '20 分钟'],
       setSearchHistory: (h) => set({ searchHistory: h }),
 
-      cart: initialCart,
       upsertSources: (items) => set((s) => {
         const cart = s.cart.map((l) => ({ ...l, sources: [...l.sources] }))
         for (const it of items) {
@@ -240,12 +310,12 @@ export const useApp = create<State>()(
         return { cart }
       }),
       setPlan: (key, plan) => set((s) => ({ cart: s.cart.map((l) => (l.key === key ? { ...l, plan } : l)) })),
-      setDone: (keys, done) => set((s) => ({ cart: s.cart.map((l) => (keys.includes(l.key) ? { ...l, done, at: Date.now() } : l)) })),
+      setDone: (keys, done) => set((s) => ({ cart: s.cart.map((l) => (keys.includes(l.key) ? { ...l, done, ordered: undefined, at: Date.now() } : l)),
+        pantry: done ? { ...s.pantry, ...Object.fromEntries(s.cart.filter((l) => keys.includes(l.key)).map((l) => [l.ing, Date.now()])) } : s.pantry })),
       removeSource: (key, recipeId) => set((s) => ({ cart: s.cart.map((l) => (l.key === key ? { ...l, sources: l.sources.filter((x) => x.recipeId !== recipeId) } : l)).filter((l) => l.sources.length) })),
       removeLine: (key) => set((s) => ({ cart: s.cart.filter((l) => l.key !== key) })),
       setCart: (c) => set({ cart: c }),
 
-      sessions: initialSessions,
       startSession: (recipeId, serves, guide) => {
         const existing = get().sessions.find((x) => x.recipeId === recipeId)
         if (existing) {
@@ -260,17 +330,16 @@ export const useApp = create<State>()(
       updateSession: (id, patch) => set((s) => ({ sessions: s.sessions.map((x) => (x.id === id ? { ...x, ...patch } : x)) })),
       endSession: (id) => set((s) => ({ sessions: s.sessions.filter((x) => x.id !== id) })),
 
-      records: RECORDS,
       addRecord: (r) => set((s) => (s.records.some((x) => x.id === r.id) ? s : { records: [r, ...s.records] })),
       updateRecord: (id, patch) => set((s) => ({ records: s.records.map((x) => (x.id === id ? { ...x, ...patch } : x)) })),
       deleteRecord: (id) => { const r = get().records.find((x) => x.id === id); set((s) => ({ records: s.records.filter((x) => x.id !== id) })); return r },
       restoreRecord: (r) => set((s) => ({ records: [...s.records, r].sort((a, b) => (a.date < b.date ? 1 : -1)) })),
 
-      observations: SEED_OBS,
       saveObservation: (o) => set((s) => ({ observations: [o, ...s.observations.filter((x) => x.id !== o.id)].sort((a, b) => (a.date < b.date ? 1 : -1)) })),
       deleteObservation: (id) => set((s) => ({ observations: s.observations.filter((x) => x.id !== id) })),
 
-      account: { status: 'new', known: {} },
+      // v2: open straight onto home as a guest; sign-in is asked for at the first save
+      account: { status: 'guest', known: {} },
       localAccounts: [],
       auth: null,
       openAuth: (reason) => set({ auth: { reason } }),
@@ -292,7 +361,6 @@ export const useApp = create<State>()(
       markJiaojie: (key) => set((s) => (s.seenJiaojie.includes(key) ? s : { seenJiaojie: [...s.seenJiaojie, key].slice(-30) })),
       setHeroScrolled: (v) => { if (get().heroScrolled !== v) set({ heroScrolled: v }) },
 
-      hiddenTasks: [],
       hideTask: (id) => set((s) => (s.hiddenTasks.includes(id) ? s : { hiddenTasks: [...s.hiddenTasks, id].slice(-20) })),
       placeOrder: (items) => {
         const id = 'o-' + uid(), t = stamp()
@@ -300,14 +368,14 @@ export const useApp = create<State>()(
         const keys = new Set(items.map((x) => x.key))
         set((s) => ({
           orders: [{ id, no, date: t, status: 'ship', addressId: s.currentAddressId, items: items.map(({ ing, qty, unit, price }) => ({ ing, qty, unit, price: Math.round(price * 10) / 10 })), track: [{ t, text: '订单已提交，等待商家发货（模拟）' }] }, ...s.orders],
-          cart: s.cart.map((l) => (keys.has(l.key) ? { ...l, done: true } : l)),
+          // v2: ordered is not the same as in the kitchen — lines wait as 配送中 until they arrive
+          cart: s.cart.map((l) => (keys.has(l.key) ? { ...l, ordered: id, done: false } : l)),
         }))
         return id
       },
-      orders: SEED_ORDERS, afterSales: SEED_AFTERSALES, addresses: SEED_ADDRESSES, currentAddressId: 'a-home', chat: SEED_CHAT,
-      activities: SEED_ACTIVITY_STATE, complaints: SEED_COMPLAINTS,
       setOrder: (id, patch) => set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, ...patch } : o)) })),
-      confirmReceipt: (id) => set((s) => ({ orders: s.orders.map((o) => (o.id === id && o.status === 'receive' ? { ...o, status: 'review', track: [{ t: stamp(), text: '已确认收货（模拟）' }, ...o.track] } : o)) })),
+      confirmReceipt: (id) => set((s) => ({ orders: s.orders.map((o) => (o.id === id && o.status === 'receive' ? { ...o, status: 'review', track: [{ t: stamp(), text: '已确认收货（模拟）' }, ...o.track] } : o)),
+        cart: s.cart.map((l) => (l.ordered === id ? { ...l, done: true, ordered: undefined, at: Date.now() } : l)) })),
       submitReview: (id, r) => set((s) => ({ orders: s.orders.map((o) => (o.id === id && o.status === 'review' ? { ...o, status: 'done', review: r } : o)) })),
       cancelOrder: (id) => set((s) => ({ orders: s.orders.map((o) => (o.id === id && o.status === 'ship' ? { ...o, status: 'cancelled', cancelledAt: stamp(), track: [{ t: stamp(), text: '订单已取消（模拟）' }, ...o.track] } : o)) })),
       remindShip: (id) => set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, remindedAt: stamp(), track: [{ t: stamp(), text: '已提醒商家尽快发货（模拟）' }, ...o.track] } : o)) })),
@@ -341,14 +409,16 @@ export const useApp = create<State>()(
       clearToast: () => set({ toast: null }),
     }),
     {
-      name: 'shixu-shiyang-v1',
+      // v2 keeps its own saved data, so trying v2 never touches what v1 stored on this device
+      name: 'shixu-shiyang-v2',
       version: 1,
       storage: createJSONStorage(() => safeStorage),
       migrate: (persisted) => persisted as any, // v0 → v1: same shape; restored navigation is sanitised in merge
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<State>
         const merged = { ...current, ...p, settings: { ...current.settings, ...(p.settings ?? {}) }, prefs: { ...current.prefs, ...(p.prefs ?? {}) }, account: { ...current.account, ...(p.account ?? {}) } } as State
-        if (!['new', 'guest', 'user'].includes(merged.account.status) || (merged.account.status === 'user' && !merged.account.user)) merged.account = { status: 'new', known: merged.account.known ?? {} }
+        if (!['new', 'guest', 'user'].includes(merged.account.status) || (merged.account.status === 'user' && !merged.account.user)) merged.account = { status: 'guest', known: merged.account.known ?? {} }
+        if (merged.account.status === 'new') merged.account = { ...merged.account, status: 'guest' }
         if (!Array.isArray(merged.localAccounts)) merged.localAccounts = []
         merged.stacks = sanitizeStacks(p.stacks, current.stacks)
         if (!(['jieqi', 'recipes', 'cook', 'cart', 'me'] as Tab[]).includes(merged.tab)) merged.tab = 'jieqi'

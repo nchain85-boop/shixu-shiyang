@@ -34,7 +34,7 @@ export default function C03({ lineKey }: { lineKey: string }) {
   return (
     <Page tabBar={false} bottom={
       <div className="glass rounded-[30px] p-1.5">
-        <Button className="w-full" variant={line.done ? 'outline' : 'default'} onClick={() => { const before = cart; setDone([line.key], !line.done); showToast({ msg: line.done ? tr("已移回待买") : trf("{0}已标备齐", ing.name), undo: () => setCart(before) }); pop() }}>{line.done ? tr("移回待买") : tr("标备齐")}</Button>
+        <Button className="w-full" variant={line.done ? 'outline' : 'default'} onClick={() => { const before = cart; setDone([line.key], !line.done); showToast({ msg: line.done ? tr("已移回待买") : trf("{0}已买到", ing.name), undo: () => setCart(before) }); pop() }}>{line.done ? tr("移回待买") : tr("标为已买到")}</Button>
       </div>}>
       <NavBar title={tr("采购明细")} right={<button aria-label={tr("删除整条")} onClick={() => setDel(true)} className="press grid h-11 w-11 place-items-center"><Trash2 className="h-5 w-5 text-bad" /></button>} />
       <div className="px-gutter">

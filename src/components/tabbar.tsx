@@ -3,6 +3,7 @@ import { Sprout, BookOpenText, ShoppingBasket, CircleUserRound, Undo2, ChefHat }
 import * as React from 'react'
 import { useApp, type Tab } from '@/store/app'
 import { cn } from '@/lib/utils'
+import { RECIPE } from '@/data/recipes'
 
 const TABS: { id: Tab; label: string; Icon: typeof Sprout }[] = [
   { id: 'jieqi', label: tr("节气"), Icon: Sprout },
@@ -20,8 +21,10 @@ const TABS: { id: Tab; label: string; Icon: typeof Sprout }[] = [
 export function TabBar() {
   const tab = useApp((s) => s.tab)
   const switchTab = useApp((s) => s.switchTab)
-  const pending = useApp((s) => s.cart.filter((l) => !l.done).length)
+  const pending = useApp((s) => s.cart.filter((l) => !l.done && !l.ordered).length)
   const cooking = useApp((s) => s.sessions.length > 0)
+  // v2 · section 6: a progress ring (steps done of the most recent session) instead of a red dot
+  const progress = useApp((s) => { const x = s.sessions[s.sessions.length - 1]; const r = x && RECIPE[x.recipeId]; return r ? (x.step + 1) / r.steps.length : 0 })
   const idx = TABS.findIndex((t) => t.id === tab)
   return (
     <nav aria-label={tr("主导航")} className="absolute inset-x-4 z-50" style={{ bottom: 'calc(var(--safe-bottom) - 8px)' }}>
@@ -40,7 +43,7 @@ export function TabBar() {
               className="press relative z-[3] flex flex-1 flex-col items-center justify-end gap-0.5 rounded-full pb-[5px]">
               <span className={cn('absolute -top-[18px] grid h-[52px] w-[52px] place-items-center rounded-full bg-action text-on-action shadow-[0_6px_16px_rgba(201,150,0,.38)] ring-4 ring-bg transition-transform duration-300', on && 'scale-105 bg-action-pressed')}>
                 <ChefHat className="h-[25px] w-[25px]" strokeWidth={2.3} aria-hidden />
-                {cooking && <span className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full bg-bad ring-2 ring-action" aria-hidden />}
+                {cooking && <svg aria-hidden viewBox="0 0 52 52" className="pointer-events-none absolute -inset-[4px] h-[60px] w-[60px] -rotate-90"><circle cx="26" cy="26" r="24" fill="none" strokeWidth="3" className="stroke-ink/15" /><circle cx="26" cy="26" r="24" fill="none" strokeWidth="3" strokeLinecap="round" className="stroke-ok" pathLength={100} strokeDasharray={`${Math.round(progress * 100)} 100`} /></svg>}
               </span>
               <span className={cn('text-[11px] leading-[14px]', on ? 'font-semibold text-ink' : 'font-medium text-ink-2')}>{tr(label)}</span>
             </a>

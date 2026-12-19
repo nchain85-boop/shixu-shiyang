@@ -8,6 +8,10 @@ export interface CookRecord {
   name: string
   cat: string           // 主类别 as saved
   minutes: number | null
+  /** v2: true when `minutes` was measured by the cooking screen (not estimated). */
+  measured?: boolean
+  /** v2: the recipe's estimate at the time, so personal timing can compare. */
+  estMinutes?: number
   groups: Group5[] | null
   tags: string[]        // 常做食材 tags
   serves: number
