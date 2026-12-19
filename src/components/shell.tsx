@@ -37,10 +37,10 @@ export function Page({ children, className, tabBar = true, bottom, bg = 'bg-bg',
           onScroll={(e) => { const y = (e.target as HTMLDivElement).scrollTop; setScrolled(y > 8); onScroll?.(y) }}
         >
           {children}
-          <div style={{ height: (tabBar ? 104 : 24) + (bottom ? 84 : 0) }} />
+          <div style={{ height: `calc(${tabBar ? 'var(--bar-space)' : '24px'} + ${bottom ? 84 : 0}px)` }} />
         </main>
         {bottom && (
-          <div className={cn('absolute inset-x-0 z-30 px-gutter', tabBar ? 'bottom-[96px]' : 'bottom-0 pb-[calc(var(--safe-bottom)+6px)]')}>
+          <div className={cn('absolute inset-x-0 z-30 px-gutter', tabBar ? 'bottom-[var(--bar-offset)]' : 'bottom-0 pb-[calc(var(--safe-bottom)+6px)]')}>
             {bottom}
           </div>
         )}
@@ -153,7 +153,7 @@ export function Stepper({ value, onChange, min = 1, max = 20, step = 1, format, 
 export function Chip({ active, children, onClick, onRemove, className, icon }: { active?: boolean; children: React.ReactNode; onClick?: () => void; onRemove?: () => void; className?: string; icon?: React.ReactNode }) {
   return (
     <span className={cn('inline-flex h-9 shrink-0 items-center rounded-full border text-footnote transition-all duration-300',
-      active ? 'border-action-pressed bg-action font-semibold text-on-action' : 'border-line bg-card font-medium text-ink-2', className)}>
+      active ? 'border-ink bg-card font-semibold text-ink' : 'border-line bg-card font-medium text-ink-2', className)}>
       <button onClick={onClick} aria-pressed={active} className={cn('press-soft flex h-full items-center gap-1.5', onRemove ? 'pl-3.5 pr-1' : 'px-3.5')}>
         {icon}{active && !onRemove && !icon && <Check className="h-3.5 w-3.5" strokeWidth={3} />}{children}
       </button>

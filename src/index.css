@@ -292,3 +292,14 @@ button, input, textarea, select { font-family: inherit; }
 [data-theme="dark"] .bg-action-soft.text-on-action, [data-theme="dark"] .bg-action-soft .text-on-action { color: #FFF3C4; }
 /* Line clamps must win over `block` when both are set (Tailwind emits .block after .line-clamp-*) */
 .block[class*="line-clamp-"] { display: -webkit-box; }
+
+/* v2 · F10: room for the tab bar, as variables so the desktop layout can drop it */
+:root { --bar-offset: 96px; --bar-space: 104px; }
+/* v2 · F10: responsive desktop layout (≥1024 px, unless the person chose the phone preview) */
+.desk-root { --safe-top: 16px; --safe-bottom: 16px; --bar-offset: 20px; --bar-space: 32px; --gutter: 28px; }
+.desk-root .device { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+.desk-root .island, .desk-root .status-bar { display: none !important; }
+
+/* v2 · section 6: the selected tab is a neutral tint, so filled yellow means "press me" only */
+.lens { background: rgb(var(--c-ink) / .08); box-shadow: inset 0 0 0 1px rgb(var(--c-ink) / .12); }
+[data-theme="dark"] .lens { background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18); }

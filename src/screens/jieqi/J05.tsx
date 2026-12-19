@@ -1,4 +1,5 @@
 import { tr, trf } from '@/lib/i18n'
+import { TermPlanPrompt } from '@/screens/cook/plan'
 import * as React from 'react'
 import { ChevronDown, Info, PenLine, BookOpen, ChevronRight } from 'lucide-react'
 import { Page, NavBar, SectionHeader, IngredientTile, RecipeRow } from '@/components/shell'
@@ -73,6 +74,14 @@ export default function J05({ id, year = 2026 }: { id: TermId; year?: number }) 
         )}
         <p className="mt-3 flex items-start gap-1.5 text-caption text-ink-3"><Info className="mt-px h-3.5 w-3.5 shrink-0" />{tr("交节时刻由太阳视黄经计算（Meeus 算法，±15 分钟），农历取自系统中国历法。")}</p>
       </div>
+
+      {isCurrent && (
+        <section aria-labelledby="term-week" className="px-gutter pt-6">
+          <h2 id="term-week" className="text-title-2 text-ink">{trf("这个{0}吃什么", T.name)}</h2>
+          <p className="mb-3 mt-1 text-footnote text-ink-3">{tr("按时令挑 3 道，也可以一键排好这周的晚饭")}</p>
+          <TermPlanPrompt termId={id} />
+        </section>
+      )}
 
       <section className="px-gutter pt-6">
         <h2 className="text-title-2 text-ink">{tr("节令")}</h2>

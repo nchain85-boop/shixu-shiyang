@@ -11,8 +11,10 @@ import { next7, candidates, suggestPlan, addPlanToCart, planIngredients } from '
 import { cn } from '@/lib/utils'
 
 /** K04 这周吃什么 (v2 · T1): pick dinners for the next 7 days from in-season dishes; one combined shopping list. */
-export default function K04() {
+export default function K04({ fill }: { fill?: boolean }) {
   const { term } = useNowTerm()
+  // Opened from 排一下这周吃什么: suggest dinners for the empty days once, so the button does what it says
+  React.useEffect(() => { if (!fill) return; const st = useApp.getState(); if (!next7().some((d) => st.plan[d.date])) st.setPlanAll(suggestPlan(term.id, st.prefs, st.plan)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const plan = useApp((s) => s.plan)
   const prefs = useApp((s) => s.prefs)
   const pantry = useApp((s) => s.pantry)
@@ -63,7 +65,7 @@ export default function K04() {
             )
           })}
         </ol>
-        <p className="mt-3 text-caption text-ink-3">{tr("加入购物车时，30 天内确认过的常备调料会自动跳过。每天计划中的菜会出现在「开始做」。")}</p>
+        <p className="mt-3 text-caption text-ink-3">{tr("加入购物车时只加主料，油盐糖等常备调料默认家里有。每天计划中的菜会出现在「开始做」。")}</p>
       </div>
 
       <Sheet open={!!pickFor} onOpenChange={(o) => !o && setPickFor(null)}>

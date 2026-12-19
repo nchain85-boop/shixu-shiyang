@@ -10,6 +10,7 @@ import { RegionSheet } from '@/screens/jieqi/J03'
 import { ScreenBoundary, NotFound } from '@/components/errors'
 import { useNowTerm } from '@/lib/term'
 import { AuthGate, authVisible } from '@/screens/auth/Auth'
+import { useLayout, LayoutCtx, Sidebar, Rail, LayoutToggle } from '@/components/desktop'
 
 const TABS: Tab[] = ['jieqi', 'recipes', 'cook', 'cart', 'me']
 
@@ -34,6 +35,8 @@ export default function App() {
   // The sign-in page opens on a photograph (light status bar); the profile step is a plain light page.
   const authHero = useApp((s) => (s.account.status === 'new' || !!s.auth) && !(s.account.status === 'user' && s.account.user && !s.account.user.profileDone))
   const top = stacks[tab][stacks[tab].length - 1]
+  const { layout, canDesk } = useLayout()
+  const desk = layout !== 'phone'
   // Mount a tab's screens only once it has been opened, so hidden tabs don't load their images at startup.
   const [visited, setVisited] = React.useState<Tab[]>([tab])
   React.useEffect(() => { setVisited((v) => (v.includes(tab) ? v : [...v, tab])) }, [tab])
@@ -74,7 +77,10 @@ export default function App() {
   }, [pop])
 
   return (
-    <div key={lang} className={cn('flex min-h-full items-center justify-center app-backdrop p-0 sm:p-6', settings.reduceMotion && 'reduce-motion', settings.reduceTransparency && 'reduce-transparency')}>
+    <LayoutCtx.Provider value={layout}>
+    <div key={lang} className={cn('flex min-h-full', desk ? 'desk-root justify-center bg-bg' : 'items-center justify-center app-backdrop p-0 sm:p-6', settings.reduceMotion && 'reduce-motion', settings.reduceTransparency && 'reduce-transparency')}>
+      {desk && !authShown && <Sidebar />}
+      <div className={cn(desk && 'min-w-0 max-w-[820px] flex-1')}>
       <div id="device" className="device">
         <div className="island" aria-hidden />
         <StatusBar light={authHero || (!authShown && meta.lightStatus && !((top.name === 'J01' || top.name === 'R02' || top.name === 'J07') && heroScrolled))} />
@@ -95,13 +101,17 @@ export default function App() {
             })}
           </div>
         ))}
-        {!meta.hideTabBar && !authShown && <TabBar />}
-        <ToastHost lifted={!meta.hideTabBar} />
+        {!desk && !meta.hideTabBar && !authShown && <TabBar />}
+        <ToastHost lifted={!desk && !meta.hideTabBar} />
         <CartSheet />
         <RegionSheet />
         <AuthGate />
-        <div className="pointer-events-none absolute bottom-2 left-1/2 z-[99] h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-ink/80 max-[500px]:hidden" aria-hidden />
+        {!desk && <div className="pointer-events-none absolute bottom-2 left-1/2 z-[99] h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-ink/80 max-[500px]:hidden" aria-hidden />}
       </div>
+      </div>
+      {layout === 'wide' && !authShown && <Rail />}
+      {!desk && canDesk && <LayoutToggle floating />}
     </div>
+    </LayoutCtx.Provider>
   )
 }

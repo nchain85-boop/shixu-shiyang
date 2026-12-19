@@ -45,7 +45,7 @@ export default function M07() {
                 {([['spring', '春', '#A8DAB5'], ['summer', '夏', '#F5C4D3'], ['autumn', '秋', '#EF9166'], ['winter', '冬', '#2453B3']] as const).map(([value, l, sw]) => {
                   const on = auto ? nowSeason === value : settings.seasonTheme === value
                   return (
-                    <button key={value} role="radio" aria-checked={on} disabled={auto} onClick={() => setSeasonTheme(value)} className={'press flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-inner border-2 transition-colors ' + (on ? 'border-action-pressed bg-action-soft' : 'border-transparent')}>
+                    <button key={value} role="radio" aria-checked={on} disabled={auto} onClick={() => setSeasonTheme(value)} className={'press flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-inner border-2 transition-colors ' + (on ? 'border-ink bg-card' : 'border-transparent')}>
                       <span aria-hidden className="h-6 w-6 rounded-full ring-2 ring-card shadow-card" style={{ background: sw }} />
                       <span className={'text-caption font-semibold ' + (on ? 'text-on-action [[data-theme=dark]_&]:text-[#FFF3C4]' : 'text-ink-2')}>{tr(l)}</span>
                     </button>

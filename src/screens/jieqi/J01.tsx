@@ -1,7 +1,8 @@
 import { tr, trf, tSoft, unitLabel, isEn, sep } from '@/lib/i18n'
+import { LayoutCtx } from '@/components/desktop'
 import * as React from 'react'
 import { TermGlyph } from '@/components/term-glyph'
-import { MapPin, ChevronDown, Search, ArrowRight, Play, ChevronRight, CalendarDays, Plus, ShieldCheck, Star, Timer, Carrot, Soup, CakeSlice, BookOpen, Clock, Flame, Users, Wallet, Heart, ChefHat, ClipboardList, CookingPot  , X } from 'lucide-react'
+import { Zap, MapPin, ChevronDown, Search, ArrowRight, Play, ChevronRight, CalendarDays, Plus, ShieldCheck, Star, Timer, Carrot, Soup, CakeSlice, BookOpen, Clock, Flame, Users, Wallet, Heart, ChefHat, ClipboardList, CookingPot  , X } from 'lucide-react'
 import { Page, SectionHeader, RecipeCard, IngredientTile, RecipeRow, PillLink } from '@/components/shell'
 import { Segmented } from '@/components/ui/segmented'
 import { Art, Dish } from '@/art'
@@ -22,15 +23,16 @@ import { RESTAURANTS } from '@/data/restaurants'
 import { TERMS } from '@/data/terms'
 import { CookingTask } from '@/components/cooking-task'
 import { WelcomeCard, DemoNotice } from '@/components/v2'
-import { WeekPlanCard } from '@/screens/cook/plan'
+import { WeekPlanCard, TermPlanPrompt } from '@/screens/cook/plan'
 
-const SHORTCUTS: { label: string; icon: Icon3DName; go: [string, Record<string, any>] }[] = [
-  { label: "时令食材", icon: 'basket', go: ['J06', {}] },
-  { label: "快手菜", icon: 'pan', go: ['R01', { maxTime: 20, title: tr("快手菜") }] },
-  { label: "汤炖", icon: 'stewpot', go: ['R01', { cats: ['soup', 'braise'], title: tr("汤炖") }] },
-  { label: "甜品", icon: 'pudding', go: ['R01', { cats: ['dessert'], title: tr("甜品") }] },
-  { label: "日历", icon: 'calendar', go: ['J04', {}] },
-  { label: "故事", icon: 'book', go: ['J08', {}] },
+// v2 · section 6: line icons, matching the rest of the app (the 3D set was a second style on the same screen)
+const SHORTCUTS: { label: string; icon: typeof Carrot; go: [string, Record<string, any>] }[] = [
+  { label: "时令食材", icon: Carrot, go: ['J06', {}] },
+  { label: "快手菜", icon: Zap, go: ['R01', { maxTime: 20, title: tr("快手菜") }] },
+  { label: "汤炖", icon: Soup, go: ['R01', { cats: ['soup', 'braise'], title: tr("汤炖") }] },
+  { label: "甜品", icon: CakeSlice, go: ['R01', { cats: ['dessert'], title: tr("甜品") }] },
+  { label: "日历", icon: CalendarDays, go: ['J04', {}] },
+  { label: "故事", icon: BookOpen, go: ['J08', {}] },
 ]
 
 /** Hero: the season's showcase dish, shown as a full-bleed photograph that fades into the page. */
@@ -128,6 +130,7 @@ export default function J01() {
   const [limit, setLimit] = React.useState<'all' | '10' | '20' | '30'>('all')
   const [produce, setProduce] = React.useState<'veg' | 'fruit'>('veg')
   const [scrollY, setScrollY] = React.useState(0)
+  const layout = React.useContext(LayoutCtx) // v2 · F10: on wide desktops the right rail shows the cooking task instead
   const [favBump, setFavBump] = React.useState(0)
   // 今日主推 buttons turn yellow while pressed
   const [pressed, setPressed] = React.useState<'view' | 'cook' | null>(null)
@@ -172,7 +175,7 @@ export default function J01() {
 
   return (
     <>
-    <Page onScroll={(y) => { setScrollY(y); useApp.getState().setHeroScrolled(y > 300) }} bottom={task ? <CookingTask sessionId={task.id} floating compact={scrollY > 40} onClose={() => closeTask(task.id)} /> : undefined}>
+    <Page onScroll={(y) => { setScrollY(y); useApp.getState().setHeroScrolled(y > 300) }} bottom={task && layout !== 'wide' ? <CookingTask sessionId={task.id} floating compact={scrollY > 40} onClose={() => closeTask(task.id)} /> : undefined}>
       {/* Hero — full-bleed photograph that dissolves into the page colour (no card, no rounded corners).
           The photo runs under the status bar; padding (not margin, which would collapse) clears it. */}
       <section className="relative" style={{ paddingTop: 'calc(var(--safe-top) - 2px)' }}>
@@ -225,13 +228,17 @@ export default function J01() {
       {/* 今日交节 — shown once, on the first day of a new solar term */}
       {showJiaojie && (
         <div className="px-gutter pt-4">
-          <div className="relative flex animate-fade-up items-center gap-3.5 overflow-hidden rounded-panel bg-night p-4 pr-12 text-white shadow-float">
+          <div className="relative animate-fade-up overflow-hidden rounded-panel bg-night p-4 text-white shadow-float">
+           <div className="flex items-center gap-3.5 pr-8">
             <TermGlyph id={term.id} size={52} onDark />
             <button onClick={() => push('J05', { id: term.id })} className="press-soft min-w-0 flex-1 text-left">
               <span className="block text-micro font-bold tracking-[0.14em] text-sun">{tr("今日交节")}</span>
               <span className="block font-serif text-title-3">{trf("{0}到了", term.name)}</span>
               <span className="block text-caption text-white/70">{trf("北京时间 {0} 交节 · {1}", fmtTime(start), term.hint)}</span>
             </button>
+           </div>
+            {/* v2 · T4: three dishes and a one-tap weekly plan for the new term */}
+            <div className="mt-3"><TermPlanPrompt termId={term.id} onDark /></div>
             <button onClick={() => useApp.getState().markJiaojie(jjKey)} aria-label={tr("关闭")} className="press absolute right-1 top-1 grid h-11 w-11 place-items-center"><X className="h-4 w-4 text-white/70" aria-hidden /></button>
           </div>
         </div>
@@ -244,7 +251,7 @@ export default function J01() {
         <div className="no-scrollbar flex justify-between gap-1 overflow-x-auto px-gutter max-[370px]:justify-start">
           {SHORTCUTS.map((s) => (
             <button key={s.label} onClick={() => push(s.go[0], s.go[1])} className="press flex w-[56px] shrink-0 flex-col items-center gap-1.5">
-              <span className="grid h-[52px] w-[52px] place-items-center"><Icon3D name={s.icon} size={44} /></span>
+              <span className="grid h-[52px] w-[52px] place-items-center rounded-full bg-card shadow-card"><s.icon className="h-6 w-6 text-ink" strokeWidth={1.8} aria-hidden /></span>
               <span className="whitespace-nowrap text-caption font-medium leading-4 text-ink-2">{tr(s.label)}</span>
             </button>
           ))}
@@ -259,7 +266,7 @@ export default function J01() {
         </button>
       </div>
       {/* v2 · T1: 这周吃什么 — the weekly seasonal plan */}
-      <WeekPlanCard />
+      {layout !== 'wide' && <WeekPlanCard />}
       {!hasLocal && (
         <div className="px-gutter pt-3">
           <button onClick={() => push('J06', {})} className="press flex w-full items-center gap-2 rounded-input bg-sun-soft px-3.5 py-2.5 text-footnote text-[#6B4C00]">

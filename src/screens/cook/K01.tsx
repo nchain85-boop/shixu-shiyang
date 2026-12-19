@@ -87,7 +87,7 @@ export default function K01() {
             <p className="mt-1 text-footnote text-ink-3">{tr("正在做的菜、这周的计划和下厨回顾都在这里。先挑一道菜，跟着步骤做一次。")}</p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button onClick={() => useApp.getState().switchTab('recipes')} className="press h-11 rounded-full bg-action text-footnote font-semibold text-on-action">{tr("去食谱找菜")}</button>
-              <button onClick={() => push('K04')} className="press h-11 rounded-full border border-line bg-card text-footnote font-semibold text-ink-2">{tr("排这周吃什么")}</button>
+              <button onClick={() => push('K04', { fill: true })} className="press h-11 rounded-full border border-line bg-card text-footnote font-semibold text-ink-2">{tr("排这周吃什么")}</button>
             </div>
             <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
               <button onClick={() => useApp.getState().openAuth(tr("开始记录"))} className="press-soft h-11 text-footnote font-semibold text-ink-2">{tr("登录后保存下厨记录")}</button>

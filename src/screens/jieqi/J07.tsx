@@ -1,4 +1,6 @@
 import { tr, trf, unitLabel, joinT } from '@/lib/i18n'
+import { appNow } from '@/lib/clock'
+import { PriceTrendDemo } from '@/components/v2'
 import * as React from 'react'
 import { TermGlyph } from '@/components/term-glyph'
 import { ShoppingBasket, ChevronLeft, ChevronRight, AlertTriangle, Sun, Refrigerator, Snowflake, Lightbulb } from 'lucide-react'
@@ -197,6 +199,7 @@ export default function J07({ id, from = 'explore', lineKey }: { id: string; fro
             {highlights.map((h) => <span key={h} className="rounded-full bg-ok-soft px-2.5 py-1 text-caption font-bold text-ok">{h}</span>)}</div>}
           <p className="mt-2 text-caption text-ink-3">{i.nEst ? tr("按常见食物成分参考值估算，仅供参考") : tr("来源：《中国食物成分表（标准版·第 6 版）》参考值")}</p>
           {i.price && <p className="mt-1 text-caption text-ink-3">{trf("参考价 {0} 元/{1} · 杭州 · 2026 年 11 月 · 示例数据", i.price.v, unitLabel(i.price.per))}</p>}
+          {i.price && <PriceTrendDemo id={id} base={i.price.v} per={unitLabel(i.price.per)} months={i.months} nowMonth={appNow().getMonth() + 1} />}
         </section>
       </div>
       {!!related.length && (

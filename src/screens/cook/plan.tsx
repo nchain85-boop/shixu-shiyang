@@ -7,7 +7,6 @@ import { INGREDIENTS } from '@/data/ingredients'
 import { scaleQty, cartUnitFor } from '@/lib/cart'
 import { appNow, ymd } from '@/lib/clock'
 import { useNowTerm } from '@/lib/term'
-import { PANTRY_DAYS } from '@/components/v2'
 import { cn } from '@/lib/utils'
 
 const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
@@ -45,15 +44,15 @@ export function suggestPlan(termId: string, prefs: Prefs, plan: Record<string, s
   return out
 }
 
-/** Main ingredients of every planned dish for the next 7 days, minus staples confirmed in the last 30 days. */
+/** Main ingredients of every planned dish for the next 7 days; seasonings are skipped as pantry staples. */
 export function planIngredients(plan: Record<string, string>, serves: number, pantry: Record<string, number>) {
   const items: { ing: string; unit: string; qty: number; recipeId: string; serves: number }[] = []
   const skipped = new Set<string>()
   for (const d of next7()) {
     const r = RECIPE[plan[d.date]]; if (!r) continue
     for (const x of r.ings) {
-      const recent = pantry[x.id] && Date.now() - pantry[x.id] < PANTRY_DAYS * 864e5
-      if (x.season && recent) { skipped.add(x.id); continue }
+      // Seasonings are treated as pantry staples, as on the prep page (which pre-ticks them and says so)
+      if (x.season) { skipped.add(x.id); continue }
       const q = scaleQty(x.q, r.serves, serves, x.u), c = cartUnitFor(x.id, q, x.u)
       items.push({ ing: x.id, unit: c.unit, qty: c.qty, recipeId: r.id, serves })
     }
@@ -112,5 +111,27 @@ export function WeekPlanCard() {
         )}
       </div>
     </section>
+  )
+}
+
+/** v2 · T4: the term-change moment. Three in-season dishes and a one-tap weekly plan for this term. */
+export function TermPlanPrompt({ termId, onDark }: { termId: string; onDark?: boolean }) {
+  const prefs = useApp((s) => s.prefs)
+  const push = useApp((s) => s.push)
+  const three = candidates(termId, prefs).slice(0, 3)
+  if (!three.length) return null
+  const plan = () => { const st = useApp.getState(); st.setPlanAll(suggestPlan(termId, st.prefs, st.plan)); push('K04') }
+  return (
+    <div>
+      <ul className="grid grid-cols-3 gap-2">
+        {three.map((r) => (
+          <li key={r.id}><button onClick={() => push('R02', { id: r.id })} className="press-soft w-full text-left">
+            <img src={r.art.photo} alt="" className="food-grade aspect-[4/3] w-full rounded-[10px] object-cover" />
+            <span className={cn('mt-1 line-clamp-2 block text-caption font-semibold leading-4', onDark ? 'text-white' : 'text-ink')}>{r.name}</span>
+          </button></li>
+        ))}
+      </ul>
+      <button onClick={plan} className="press mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-action text-footnote font-semibold text-on-action"><CalendarRange className="h-4 w-4" aria-hidden />{tr("用这个节气排一周")}</button>
+    </div>
   )
 }
