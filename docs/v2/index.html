@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0C1730" />
+    <meta name="description" content="时序食养 · Seasonal Table — what to cook in each of the 24 solar terms: seasonal produce, recipes, a shopping list and step-by-step cooking." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>时序食养</title>
+    <meta property="og:title" content="时序食养 · Seasonal Table" />
+    <meta property="og:description" content="跟着二十四节气吃：当季食材、食谱、采购清单与跟做。Eat with the 24 solar terms." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" />
+    <script>
+      /* V2: set the theme before first paint so a refresh never flashes the wrong season or appearance.
+         Mirrors App.tsx; the app re-checks once it has the exact solar-term dates. */
+      (function () {
+        try {
+          var st = JSON.parse(localStorage.getItem('shixu-shiyang-v1') || '{}').state || {}, set = st.settings || {}
+          var d = new Date('2026-11-28T18:40:00+08:00'), m = d.getMonth() + 1, day = d.getDate()
+          var auto = m < 2 || (m === 2 && day < 4) ? 'winter' : m < 5 || (m === 5 && day < 5) ? 'spring' : m < 8 || (m === 8 && day < 7) ? 'summer' : m < 11 || (m === 11 && day < 7) ? 'autumn' : 'winter'
+          var season = !set.seasonTheme || set.seasonTheme === 'auto' ? auto : set.seasonTheme
+          document.documentElement.dataset.season = season
+          var dark = set.appearance === 'dark' || ((!set.appearance || set.appearance === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.dataset.theme = 'dark'
+        } catch (e) { document.documentElement.dataset.season = 'winter' }
+      })()
+    </script>
+    <script type="module" crossorigin src="./assets/index-jy5MM5bf.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CpDi6Lf1.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
